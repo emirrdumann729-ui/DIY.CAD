@@ -24,6 +24,7 @@ func _initialize() -> void:
 	run_json()
 	run_toml()
 	run_files()
+	run_claude_data()
 	run_texts()
 	print("")
 	print("YZ SONUÇ: %d başarılı, %d başarısız" % [passes, fails])
@@ -176,11 +177,77 @@ func run_files() -> void:
 	check(AiClients.claude_code_command("C:\\a b\\x.exe").ends_with("-- \"C:\\a b\\x.exe\"") and AiClients._parse(AiClients.generic_config(EXE))["mcpServers"]["diycad"]["command"] == EXE, "kopyalanan komut ve ayar")
 
 
+## Claude'un kilidini taklit eden süreç: dosyayı Claude gibi açık tutar (kapanınca Windows siler), "stop" dosyası gelince bırakır
+func _hold_lock(dir: String) -> int:
+	var ps := ("$f=New-Object IO.FileStream('%s/lockfile',[IO.FileMode]::Create,[IO.FileAccess]::Write,[IO.FileShare]::Read,4096,[IO.FileOptions]::DeleteOnClose);"
+		+ "$t=Get-Date; while(-not (Test-Path '%s/stop') -and ((Get-Date)-$t).TotalSeconds -lt 30){Start-Sleep -Milliseconds 100}; $f.Close()") % [dir, dir]
+	var pid := OS.create_process("powershell.exe", ["-NoProfile", "-Command", ps])
+	var t0 := Time.get_ticks_msec()
+	while not FileAccess.file_exists(dir + "/lockfile") and Time.get_ticks_msec() - t0 < 15000:
+		OS.delay_msec(50)
+	return pid
+
+
+## Güncel Store sürümü: veriler %LOCALAPPDATA%\\Claude-Data'da, eski klasörlerde ".user-data-left" işareti (0.9.6 burada bağlanamıyordu)
+func run_claude_data() -> void:
+	print("== Claude'un yeni klasörü (Claude-Data) ve açıkken bekleme")
+	var tmp := OS.get_user_data_dir().path_join("test_ai2")
+	if DirAccess.dir_exists_absolute(tmp):
+		_wipe(tmp)
+	AiClients.ENV = {"APPDATA": tmp + "\\roaming", "LOCALAPPDATA": tmp + "\\local", "USERPROFILE": tmp + "\\user"}
+	var data := tmp + "/local/Claude-Data/claude_pzs8"
+	var live := data + "/claude_desktop_config.json"
+	var old1 := tmp + "/roaming/Claude/claude_desktop_config.json"
+	var old2 := tmp + "/local/Packages/Claude_pzs8/LocalCache/Roaming/Claude/claude_desktop_config.json"
+	var wrong := AiClients.generic_config(EXE).to_utf8_buffer()
+	var live_text := "{\n  \"mcpServers\": {\n    \"Roblox_Studio\": {\"command\": \"cmd.exe\", \"args\": [\"/c\", \"a b\"]}\n  },\n  \"preferences\": {\"id\": 12345678901234567890, \"on\": true}\n}"
+	_put(live, live_text.to_utf8_buffer())
+	_put(tmp + "/local/Claude-Data/README.txt", PackedByteArray())
+	DirAccess.make_dir_recursive_absolute(tmp + "/local/Claude-Data/baska")
+	for p: String in [old1, old2]:
+		_put(p, wrong)
+		_put(p.get_base_dir() + "/.user-data-left.claude_pzs8", PackedByteArray())
+	var dirs := AiClients.claude_dirs()
+	check(dirs["used"] == PackedStringArray([data]) and (dirs["left"] as PackedStringArray).size() == 2, "yalnız Claude-Data kullanılır, işaretli eski klasörler bırakılmış sayılır")
+	check(AiClients.claude_status(EXE) == "" and AiClients.claude_has_entry(), "yalnız eski klasördeki kayıt 'bağlı' sayılmaz ama kaldırılabilir")
+	check(AiClients.connect_claude(EXE) == "" and AiClients.claude_status(EXE) == "ok", "bağlandı")
+	var text := FileAccess.get_file_as_string(live)
+	check(text.contains("12345678901234567890") and AiClients._parse(text)["mcpServers"].has("Roblox_Studio") and AiClients._parse(text)["preferences"]["on"] == true, "Roblox Studio sunucusu ve tercihler harfi harfine duruyor")
+	check(AiClients._claude_command(old1) == "" and AiClients._claude_command(old2) == "", "eski klasörlerdeki yanlış kayıtlar temizlendi")
+	check(AiClients.disconnect_claude() == "" and not AiClients.claude_has_entry() and AiClients._parse(FileAccess.get_file_as_string(live)) == AiClients._parse(live_text), "kaldırınca eski içerik")
+
+	DirAccess.remove_absolute(live)
+	check(AiClients.connect_claude(EXE) == "" and AiClients._parse(FileAccess.get_file_as_string(live)) == AiClients._parse(AiClients.generic_config(EXE)), "Claude-Data'da dosya yoksa yalnız DIY.CAD kaydıyla oluşturulur")
+	DirAccess.remove_absolute(old1.get_base_dir() + "/.user-data-left.claude_pzs8")
+	check((AiClients.claude_dirs()["used"] as PackedStringArray).size() == 2 and AiClients.claude_status(EXE) == "", "işaretsiz klasör (Store dışı Claude) da kullanılır; biri eksikse 'bağlı' denmez")
+	check(AiClients.connect_claude(EXE) == "" and AiClients.claude_status(EXE) == "ok", "ikisi de bağlandı")
+
+	check(not AiClients.claude_running(), "kilit yok: Claude kapalı")
+	_put(data + "/lockfile", PackedByteArray())
+	check(not AiClients.claude_running(), "çökmeden kalan sahipsiz kilit dosyası engel olmaz")
+	DirAccess.remove_absolute(data + "/lockfile")
+	var pid := _hold_lock(data)
+	check(FileAccess.file_exists(data + "/lockfile") and AiClients.claude_running(), "kilit tutuluyor: Claude açık")
+	_put(data + "/stop", PackedByteArray())
+	var t0 := Time.get_ticks_msec()
+	while OS.is_process_running(pid) and Time.get_ticks_msec() - t0 < 10000:
+		OS.delay_msec(50)
+	check(not FileAccess.file_exists(data + "/lockfile") and not AiClients.claude_running(), "Claude kapanınca fark edilir")
+	DirAccess.remove_absolute(data + "/stop")
+
+	_wipe(tmp + "/local/Claude-Data")
+	check((AiClients.claude_dirs()["used"] as PackedStringArray).size() == 2 and (AiClients.claude_dirs()["left"] as PackedStringArray).is_empty(), "Claude-Data yoksa (eski sürüm) eski klasörler kullanılır")
+	AiClients.ENV = {}
+	var d := DirAccess.open(tmp + "/local/Packages/Claude_pzs8/LocalCache/Roaming/Claude")
+	d.remove(".user-data-left.claude_pzs8")
+	_wipe(tmp)
+
+
 func run_texts() -> void:
 	print("== Çeviriler")
 	var re := RegEx.new()
 	re.compile("I18n\\.t\\(\"((?:[^\"\\\\]|\\\\.)*)\"|_(?:label|header)\\(box, \"((?:[^\"\\\\]|\\\\.)+)\"|_button\\(h, \"([^\"]+)\"")
-	var keys := {"Yapay zekâ bağlantısı": true, "Yapay zekâ bağlantısı...": true, "YZ: çalışıyor": true, "Bağlı değil": true, "Bağlı": true, "Komutu kopyala": true}
+	var keys := {"Yapay zekâ bağlantısı": true, "Yapay zekâ bağlantısı...": true, "YZ: çalışıyor": true, "Bağlı değil": true, "Bağlı": true, "Komutu kopyala": true, "Claude'un kapanması bekleniyor": true}
 	for f in ["ai_dialog", "ai_bridge", "ai_clients", "ai_tools"]:
 		for m in re.search_all(FileAccess.get_file_as_string("res://src/ai/%s.gd" % f)):
 			for g in [1, 2, 3]:

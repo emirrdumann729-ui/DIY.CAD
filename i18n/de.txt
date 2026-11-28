@@ -2059,3 +2059,7 @@ Kullanıcı klasörü bulunamadı.	Der Benutzerordner wurde nicht gefunden.
 Dosya okunamadı: 	Die Datei konnte nicht gelesen werden: 
 Yedek alınamadığı için değiştirilmedi: 	Nicht geändert, weil keine Sicherung erstellt werden konnte: 
 Dosya yazılamadı: 	Die Datei konnte nicht geschrieben werden: 
+Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i açık bırakın: bağlantı, Claude kapanınca eklenecek.	Claude ist geöffnet. Beenden Sie Claude vollständig (auch im Infobereich) und lassen Sie DIY.CAD geöffnet: Die Verbindung wird hinzugefügt, sobald Claude beendet ist.
+Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i açık bırakın: bağlantı, Claude kapanınca kaldırılacak.	Claude ist geöffnet. Beenden Sie Claude vollständig (auch im Infobereich) und lassen Sie DIY.CAD geöffnet: Die Verbindung wird entfernt, sobald Claude beendet ist.
+Claude'a bağlandı. Şimdi Claude'u açın.	Mit Claude verbunden. Öffnen Sie jetzt Claude.
+Claude'un kapanması bekleniyor	Warten, bis Claude beendet ist

@@ -2059,3 +2059,7 @@ Kullanıcı klasörü bulunamadı.	找不到用户文件夹。
 Dosya okunamadı: 	无法读取文件： 
 Yedek alınamadığı için değiştirilmedi: 	无法创建备份，因此未作更改： 
 Dosya yazılamadı: 	无法写入文件： 
+Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i açık bırakın: bağlantı, Claude kapanınca eklenecek.	Claude 正在运行。请完全退出 Claude（包括系统托盘），并保持 DIY.CAD 打开：Claude 关闭后将添加连接。
+Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i açık bırakın: bağlantı, Claude kapanınca kaldırılacak.	Claude 正在运行。请完全退出 Claude（包括系统托盘），并保持 DIY.CAD 打开：Claude 关闭后将移除连接。
+Claude'a bağlandı. Şimdi Claude'u açın.	已连接 Claude。现在请打开 Claude。
+Claude'un kapanması bekleniyor	正在等待 Claude 关闭

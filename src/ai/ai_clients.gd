@@ -34,48 +34,117 @@ static func generic_config(exe: String) -> String:
 
 # ---------------------------------------------------------------- Claude (masaüstü)
 
-## Ayar dosyası yolları. Store (MSIX) kurulumu kendi klasöründeki kopyayı önce okur, bu yüzden ikisi de yazılır.
-static func claude_files() -> PackedStringArray:
-	var out := PackedStringArray()
+const CLAUDE_FILE := "claude_desktop_config.json"
+
+
+static func _subdirs(dir: String) -> PackedStringArray:
+	return DirAccess.get_directories_at(dir) if DirAccess.dir_exists_absolute(dir) else PackedStringArray()
+
+
+## Claude bu klasörü bırakıp Claude-Data'ya taşınmış mı? (taşınırken ".user-data-left.<paket>" işareti bırakır)
+static func _moved_out(dir: String) -> bool:
+	var d := DirAccess.open(dir)
+	if d == null:
+		return false
+	d.include_hidden = true
+	for f in d.get_files():
+		if f.begins_with(".user-data-left"):
+			return true
+	return false
+
+
+## Claude'un veri klasörleri. "used": Claude'un okudukları, "left": taşınıp bıraktıkları.
+##  - güncel Store sürümü: %LOCALAPPDATA%\Claude-Data\claude_*
+##  - eski Store sürümü:   %LOCALAPPDATA%\Packages\Claude_*\LocalCache\Roaming\Claude
+##  - Store dışı sürüm:    %APPDATA%\Claude
+static func claude_dirs() -> Dictionary:
+	var used := PackedStringArray()
+	var left := PackedStringArray()
+	var older := PackedStringArray()
 	var roaming := _env("APPDATA").replace("\\", "/")
 	if roaming != "" and DirAccess.dir_exists_absolute(roaming.path_join("Claude")):
-		out.append(roaming.path_join("Claude/claude_desktop_config.json"))
+		older.append(roaming.path_join("Claude"))
 	var local := _env("LOCALAPPDATA").replace("\\", "/")
-	if local != "" and DirAccess.dir_exists_absolute(local.path_join("Packages")):
-		for d in DirAccess.get_directories_at(local.path_join("Packages")):
+	if local != "":
+		for d in _subdirs(local.path_join("Claude-Data")):
+			if d.to_lower().begins_with("claude_"):
+				used.append(local.path_join("Claude-Data").path_join(d))
+		for d in _subdirs(local.path_join("Packages")):
 			var dir := local.path_join("Packages").path_join(d).path_join("LocalCache/Roaming/Claude")
-			if d.begins_with("Claude_") and DirAccess.dir_exists_absolute(dir):
-				out.append(dir.path_join("claude_desktop_config.json"))
+			if d.to_lower().begins_with("claude_") and DirAccess.dir_exists_absolute(dir):
+				older.append(dir)
+	var has_new := not used.is_empty()
+	for dir in older:
+		if has_new and _moved_out(dir):
+			left.append(dir)
+		else:
+			used.append(dir)
+	return {"used": used, "left": left}
+
+
+## Claude'un okuduğu ayar dosyaları (henüz olmayabilir)
+static func claude_files() -> PackedStringArray:
+	var out := PackedStringArray()
+	for dir: String in claude_dirs()["used"]:
+		out.append(dir.path_join(CLAUDE_FILE))
 	return out
 
 
-## "" = bağlı değil, "ok" = bağlı, "old" = başka bir klasördeki DIY.CAD'e bağlı
+## Claude açık mı? Açıkken veri klasöründe "lockfile" dosyasını kilitli tutar, kapanınca Windows dosyayı siler.
+## Çökme ya da elektrik kesintisinden kalan sahipsiz dosya açılabilir, yani kilitli sayılmaz.
+## Claude ayar dosyasını açıkken kendisi de yazar; kayıt silinmesin diye değişiklik Claude kapalıyken yapılmalıdır.
+static func claude_running() -> bool:
+	for dir: String in claude_dirs()["used"]:
+		var p := dir.path_join("lockfile")
+		if FileAccess.file_exists(p) and FileAccess.open(p, FileAccess.READ) == null:
+			return true
+	return false
+
+
+## Dosyadaki diycad girdisinin komutu ("" girdi yok)
+static func _claude_command(path: String) -> String:
+	var d: Variant = _parse(str(_read(path).get("text", "")))
+	var servers: Variant = d.get("mcpServers") if d is Dictionary else null
+	var entry: Variant = servers.get(NAME) if servers is Dictionary else null
+	return str(entry.get("command", "?")) if entry is Dictionary else ""
+
+
+## "" = bağlı değil, "ok" = Claude'un okuduğu bütün dosyalarda kayıtlı, "old" = başka bir klasördeki DIY.CAD'e bağlı
 static func claude_status(exe: String) -> String:
-	var res := ""
-	for p in claude_files():
-		var d: Variant = _parse(_read(p).get("text", ""))
-		var servers: Variant = d.get("mcpServers") if d is Dictionary else null
-		var entry: Variant = servers.get(NAME) if servers is Dictionary else null
-		if entry is Dictionary:
-			if str(entry.get("command", "")) != exe:
-				return "old"
-			res = "ok"
-	return res
+	var files := claude_files()
+	var found := 0
+	for p in files:
+		var cmd := _claude_command(p)
+		if cmd != "" and cmd != exe:
+			return "old"
+		found += int(cmd != "")
+	return "ok" if found > 0 and found == files.size() else ""
 
 
-## Dönüş: hata metni ya da ""
+## Kaldırılacak bir kayıt var mı? (Claude'un bıraktığı eski klasörler dahil)
+static func claude_has_entry() -> bool:
+	var dirs := claude_dirs()
+	for dir: String in (dirs["used"] as PackedStringArray) + (dirs["left"] as PackedStringArray):
+		if _claude_command(dir.path_join(CLAUDE_FILE)) != "":
+			return true
+	return false
+
+
+## Dönüş: hata metni ya da "". Claude kapalıyken çağrılmalıdır (claude_running).
 static func connect_claude(exe: String) -> String:
+	var dirs := claude_dirs()
 	var files := claude_files()
 	if files.is_empty():
 		return I18n.t("Claude masaüstü uygulaması bulunamadı. Önce kurup bir kez açın.")
-	var seed_text := str(_read(files[0]).get("text", ""))
 	var todo: Array = []
 	for p in files:
 		var r := _read(p)
 		if r.has("error"):
 			return str(r["error"])
-		# Store kopyası yoksa asıl dosyanın içeriğiyle başlar (yoksa diğer sunucular gizlenirdi)
-		var base := str(r["text"]) if bool(r["exists"]) else seed_text
+		var base := str(r["text"])
+		if not bool(r["exists"]) and p.contains("/Packages/"):
+			# Eski Store sürümünde bu kopya %APPDATA%'daki dosyayı gizler: oradaki diğer sunucular kaybolmasın
+			base = str(_read(_env("APPDATA").replace("\\", "/").path_join("Claude").path_join(CLAUDE_FILE)).get("text", ""))
 		var e := json_set(base, {"command": exe})
 		if e.has("error"):
 			return I18n.t("Ayar dosyası anlaşılamadı, değiştirilmedi: ") + p
@@ -84,20 +153,28 @@ static func connect_claude(exe: String) -> String:
 		var err := _write(t[0], t[1])
 		if err != "":
 			return err
+	for dir: String in dirs["left"]:
+		_remove_entry(dir.path_join(CLAUDE_FILE))     # 0.9.6'nın Claude'un okumadığı klasörlere yazdığı kayıtlar
 	return ""
 
 
+static func _remove_entry(path: String) -> String:
+	var r := _read(path)
+	if r.has("error"):
+		return str(r["error"])
+	if not bool(r["exists"]):
+		return ""
+	var e := json_set(str(r["text"]), null)
+	if e.has("error"):
+		return I18n.t("Ayar dosyası anlaşılamadı, değiştirilmedi: ") + path
+	return _write(path, str(e["text"]))
+
+
+## Dönüş: hata metni ya da "". Claude kapalıyken çağrılmalıdır (claude_running).
 static func disconnect_claude() -> String:
-	for p in claude_files():
-		var r := _read(p)
-		if r.has("error"):
-			return str(r["error"])
-		if not bool(r["exists"]):
-			continue
-		var e := json_set(str(r["text"]), null)
-		if e.has("error"):
-			return I18n.t("Ayar dosyası anlaşılamadı, değiştirilmedi: ") + p
-		var err := _write(p, str(e["text"]))
+	var dirs := claude_dirs()
+	for dir: String in (dirs["used"] as PackedStringArray) + (dirs["left"] as PackedStringArray):
+		var err := _remove_entry(dir.path_join(CLAUDE_FILE))
 		if err != "":
 			return err
 	return ""

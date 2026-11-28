@@ -10,9 +10,15 @@ var folder_label: Label
 var log_label: Label
 var _rows := {}            # "claude" / "codex" -> {state: Label, add: Button, del: Button}
 var _pick: FileDialog
+var _waiting := ""         # Claude kapanınca yapılacak iş: "connect" / "disconnect"
+var _timer: Timer
 
 
 func _init() -> void:
+	_timer = Timer.new()
+	_timer.wait_time = 0.25
+	_timer.timeout.connect(_on_wait)
+	add_child(_timer)
 	title = "Yapay zekâ bağlantısı"
 	ok_button_text = "Kapat"
 	exclusive = false      # yapay zekâ çalışırken pencere açık kalabilsin
@@ -64,7 +70,8 @@ func _init() -> void:
 
 
 func open() -> void:
-	info.text = ""
+	if _waiting == "":
+		info.text = ""
 	refresh()
 	popup_centered_clamped(Vector2i(800, 860), 0.92)     # küçük ekranda içerik kaydırılır
 
@@ -134,7 +141,10 @@ func _connect_client(id: String) -> void:
 	var exe := _helper()
 	if exe == "":
 		return
-	var err := AiClients.connect_claude(exe) if id == "claude" else AiClients.connect_codex(exe)
+	if id == "claude":
+		_claude("connect")
+		return
+	var err := AiClients.connect_codex(exe)
 	if err == "" and not AiBridge.enabled():
 		_set_enabled(true)      # "Bağla" açık bir izindir
 	info.text = err if err != "" else I18n.t("Bağlandı. Şimdi uygulamayı tamamen kapatıp (sistem tepsisinden de) yeniden açın.")
@@ -142,9 +152,53 @@ func _connect_client(id: String) -> void:
 
 
 func _disconnect_client(id: String) -> void:
-	var err := AiClients.disconnect_claude() if id == "claude" else AiClients.disconnect_codex()
+	if id == "claude":
+		_claude("disconnect")
+		return
+	var err := AiClients.disconnect_codex()
 	info.text = err if err != "" else I18n.t("Bağlantı kaldırıldı.")
 	refresh()
+
+
+## Claude açıksa kapanmasını bekler, çünkü kapanırken ayar dosyasını kendi bildiği haliyle yeniden yazabilir.
+## Pencere kapatılsa da bekleme sürer (DIY.CAD açık kaldıkça).
+func _claude(what: String) -> void:
+	_waiting = ""
+	_timer.stop()
+	if AiClients.claude_running():
+		_waiting = what
+		_timer.start()
+		info.text = I18n.t("Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i açık bırakın: bağlantı, Claude kapanınca eklenecek.") if what == "connect" \
+			else I18n.t("Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i açık bırakın: bağlantı, Claude kapanınca kaldırılacak.")
+	else:
+		_claude_now(what)
+	refresh()
+
+
+func _on_wait() -> void:
+	if _waiting != "" and AiClients.claude_running():
+		return
+	var what := _waiting
+	_waiting = ""
+	_timer.stop()
+	if what != "":
+		_claude_now(what)
+		refresh()
+
+
+func _claude_now(what: String) -> void:
+	if what == "connect":
+		var exe := _helper()
+		if exe == "":
+			return
+		var err := AiClients.connect_claude(exe)
+		if err == "" and not AiBridge.enabled():
+			_set_enabled(true)      # "Bağla" açık bir izindir
+		info.text = err if err != "" else I18n.t("Claude'a bağlandı. Şimdi Claude'u açın.")
+	else:
+		var err2 := AiClients.disconnect_claude()
+		info.text = err2 if err2 != "" else I18n.t("Bağlantı kaldırıldı.")
+	app._set_status(info.text)      # pencere kapalıysa da görünsün
 
 
 func _copy(make: Callable) -> void:
@@ -205,6 +259,10 @@ func refresh() -> void:
 		var row: Dictionary = _rows[id]
 		(row["state"] as Label).text = {"": "Bağlı değil", "ok": "Bağlı", "old": "Eski konuma bağlı: yeniden bağlayın"}[st]
 		(row["del"] as Button).disabled = st == ""
+		if id == "claude":
+			if _waiting != "":
+				(row["state"] as Label).text = "Claude'un kapanması bekleniyor"
+			(row["del"] as Button).disabled = not AiClients.claude_has_entry()
 	folder_label.text = AiTools.folder().replace("/", "\\")
 	folder_label.tooltip_text = folder_label.text
 	refresh_log()

@@ -2,6 +2,10 @@
 
 Detailed feature list: [ROADMAP.md](ROADMAP.md). Usage: [README.md](README.md).
 
+## 0.9.7
+- **Fixed: the Claude desktop app did not see DIY.CAD.** Current Microsoft Store versions of Claude keep their settings in a new folder (`%LOCALAPPDATA%\Claude-Data`), but 0.9.6 only wrote to the older folders, which Claude no longer reads, and still showed *Connected*. DIY.CAD now uses the folder that Claude reads, only shows *Connected* when the entry is there, and cleans up the unused entries. **If you connected Claude with 0.9.6, click Connect again.**
+- **Connecting Claude is safer:** Claude also writes this settings file while it is open. If Claude is open, DIY.CAD now waits and adds (or removes) the connection when Claude has closed, so Claude cannot overwrite it.
+
 ## 0.9.6
 - **AI connection**: AI desktop apps (the Claude desktop app, the ChatGPT desktop app / Codex, Claude Code and other MCP clients) can use DIY.CAD with your own account — no API key, Python or Node needed. Turn it on and connect an app under Tools → AI connection. 27 commands: sketches, extrude, revolve, fillet, chamfer, shell, screw holes, patterns, mirror, editing dimensions, materials, variables, screenshots, undo, save and export (STL, 3MF, STEP, IGES, OBJ, GLB, HTML).
 - **Safe by default**: the connection is off until you turn it on, only accepts programs on the same computer that know a random key (new at every start), and has no command that runs code or macros. Files are limited to one work folder; replaced files and unsaved parts are first copied to its Backups folder. Every change is one undo step, and a change that breaks a feature is undone automatically.

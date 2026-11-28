@@ -7,7 +7,7 @@
 Godot 4.7 ile yazılmış, **parametrik ve özellik tabanlı** bir CAD programı.
 Hedef ve aşamalar için: [ROADMAP.md](ROADMAP.md)
 
-**Şu anki sürüm: 0.9.6 — kendi yapay zekâ uygulaman (Claude, ChatGPT...) DIY.CAD'i kullanabilir, yeni logo, eksiksiz Türkçe / İngilizce / Almanca / Rusça / Çince arayüz, tek Dışa Aktar penceresinde 40+ format, STL içe aktarma (eksen bazlı ölçek, bölgesel uzatma, kademeli büyütme, koruma bölgesi) + Faz 9 (tamamlandı): arka planda ağ işleme, büyük montajlar için LOD, eklentiler, Windows paketleme, otomatik kaydetme, kısayollar, fare hareketleri, makrolar** (önceki: Faz 8). Sürüm notları: [CHANGELOG.md](CHANGELOG.md)
+**Şu anki sürüm: 0.9.7 — kendi yapay zekâ uygulaman (Claude, ChatGPT...) DIY.CAD'i kullanabilir, yeni logo, eksiksiz Türkçe / İngilizce / Almanca / Rusça / Çince arayüz, tek Dışa Aktar penceresinde 40+ format, STL içe aktarma (eksen bazlı ölçek, bölgesel uzatma, kademeli büyütme, koruma bölgesi) + Faz 9 (tamamlandı): arka planda ağ işleme, büyük montajlar için LOD, eklentiler, Windows paketleme, otomatik kaydetme, kısayollar, fare hareketleri, makrolar** (önceki: Faz 8). Sürüm notları: [CHANGELOG.md](CHANGELOG.md)
 
 ![DIY.CAD — parça modelleme](docs/screenshots/part.png)
 
@@ -34,7 +34,7 @@ Kendi yapay zekâ uygulaman DIY.CAD'i senin yerine kullanabilir: parça çizer, 
    - **ChatGPT masaüstü uygulaması ve Codex** (aynı ayar dosyasını kullanırlar)
    - **Claude Code**: *Komutu kopyala*'ya bas, komutu terminalde çalıştır ve pencerenin üstündeki anahtarı aç.
    - **Diğer MCP uygulamaları**: *Ayarı kopyala*'ya bas, uygulamanın MCP ayarlarına yapıştır ve anahtarı aç.
-3. **Yapay zekâ uygulamasını tamamen kapat** (sistem tepsisinden de) ve yeniden aç.
+3. **Yapay zekâ uygulamasını tamamen kapat** (sistem tepsisinden de) ve yeniden aç. Claude'da bu sırada DIY.CAD açık kalsın: bağlantı, Claude kapanınca eklenir. Yeniden açmadan önce *Claude'a bağlandı* yazmasını bekle.
 4. Örneğin şunu yaz: *"DIY.CAD'de 80×50×5 mm, dört köşesinde M5 delik olan bir plaka çiz, köşelerini 6 mm yuvarlat ve STL olarak dışa aktar."*
 
 ![Yapay zekâ bağlantısı penceresi](docs/screenshots/ai-connection-tr.png)
@@ -55,6 +55,8 @@ Yapay zekâ uygulaman bir DIY.CAD komutunu kullanmadan önce izin isteyebilir. N
 | Sorun | Ne yapmalı |
 |---|---|
 | Yapay zekâ DIY.CAD'i tanımıyor | **Araçlar → Yapay zekâ bağlantısı** penceresinde uygulamanın yanında *Bağlı* yazdığını kontrol et. Sonra yapay zekâ uygulamasını sistem tepsisinden de tamamen kapatıp yeniden aç. ChatGPT masaüstü uygulamasında ve Claude Code'da `/mcp` bağlı sunucuları gösterir. |
+| Claude'u DIY.CAD 0.9.6 ile bağladım | 0.9.7 ya da daha yeni sürüme geç ve yeniden **Bağla**'ya bas. 0.9.6, güncel Claude sürümlerinin artık okumadığı bir klasörü kullanıyordu. |
+| *Claude'un kapanması bekleniyor* yazısı gitmiyor | Claude hâlâ çalışıyor: sistem tepsisindeki simgesine sağ tıklayıp oradan kapat. Gerekirse Görev Yöneticisi'nden *Claude*'u sonlandır. |
 | "The AI connection is turned off" | Yapay zekâ bağlantısı penceresinin üstündeki anahtarı aç. |
 | "This needs the OpenCASCADE kernel" | `OCC_Kur.bat` dosyasını bir kez çalıştır (Python 3.11–3.13 gerekir), DIY.CAD'i yeniden başlat ve **Araçlar → Geometri çekirdeği**'ni kontrol et. |
 | "The user is drawing a sketch" ya da "A dialog window is open" | DIY.CAD'de açık olan işlemi bitir ya da iptal et, sonra yapay zekâdan tekrar denemesini iste. |

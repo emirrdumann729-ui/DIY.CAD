@@ -2614,6 +2614,53 @@ func ai_call(tool: String, args := {}) -> Dictionary:
 	return {"error": bool(r["isError"]), "text": str(r["content"][0]["text"])}
 
 
+## "Bağla": Claude açıkken yazılmaz; Claude kapanırken ayarını yeniden yazsa da kayıt kalır
+func ai_claude_wait(dlg: AiDialog, tmp: String) -> void:
+	var root := tmp.path_join("claude")
+	var data := root + "/local/Claude-Data/claude_test"
+	var file := data + "/claude_desktop_config.json"
+	DirAccess.make_dir_recursive_absolute(data)
+	AiClients.ENV = {"APPDATA": root + "/roaming", "LOCALAPPDATA": root + "/local", "USERPROFILE": root + "/user"}
+	var write := func(text: String) -> void:
+		var f := FileAccess.open(file, FileAccess.WRITE)
+		f.store_string(text)
+		f.close()
+	write.call("{\"preferences\": {\"a\": 1}}")
+	var ps := ("$f=New-Object IO.FileStream('%s/lockfile',[IO.FileMode]::Create,[IO.FileAccess]::Write,[IO.FileShare]::Read,4096,[IO.FileOptions]::DeleteOnClose);"
+		+ "$t=Get-Date; while(-not (Test-Path '%s/stop') -and ((Get-Date)-$t).TotalSeconds -lt 60){Start-Sleep -Milliseconds 100}; $f.Close()") % [data, data]
+	OS.create_process("powershell.exe", ["-NoProfile", "-Command", ps])
+	var t0 := Time.get_ticks_msec()
+	while not AiClients.claude_running() and Time.get_ticks_msec() - t0 < 15000:
+		await get_tree().create_timer(0.1).timeout
+	check(AiClients.helper_path() != "" and AiClients.claude_running(), "taklit Claude açık (gerekirse önce mcp/build_mcp.bat)")
+	(dlg._rows["claude"]["add"] as Button).pressed.emit()
+	await get_tree().create_timer(0.8).timeout
+	check(not FileAccess.get_file_as_string(file).contains("diycad") and dlg._waiting == "connect" and (dlg._rows["claude"]["state"] as Label).text.contains("bekleniyor") and dlg.info.text.contains("açık bırakın"),
+		"Claude açıkken ayar dosyasına dokunulmaz, ne yapılacağı yazar")
+	dlg.hide()
+	write.call("{\"preferences\": {\"a\": 2}}")     # Claude kapanırken kendi ayarını yazar
+	write = Callable()
+	FileAccess.open(data + "/stop", FileAccess.WRITE).close()
+	t0 = Time.get_ticks_msec()
+	while dlg._waiting != "" and Time.get_ticks_msec() - t0 < 5000:
+		await get_tree().create_timer(0.05).timeout
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+	check(d is Dictionary and d["preferences"]["a"] == 2.0 and d["mcpServers"]["diycad"]["command"] == AiClients.helper_path(),
+		"Claude kapanınca kayıt eklenir (%d ms), Claude'un son yazdığı ayar korunur" % (Time.get_ticks_msec() - t0))
+	check(AiBridge.enabled() and app.ai.is_running() and app.status_label.text.contains("Claude"), "izin açıldı, pencere kapalıyken sonuç durum çubuğunda")
+	app._cmd("ai")
+	check((dlg._rows["claude"]["state"] as Label).text == "Bağlı", "pencerede 'Bağlı'")
+	(dlg._rows["claude"]["del"] as Button).pressed.emit()
+	check(not FileAccess.get_file_as_string(file).contains("diycad.exe") and not AiClients.claude_has_entry() and (dlg._rows["claude"]["del"] as Button).disabled, "Claude kapalıyken kaldırma hemen yapılır")
+	dlg.toggle.button_pressed = false
+	AiClients.ENV = {}
+	for f in [file, file + ".diycad-backup", data + "/stop"]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(f)
+	for dd in [data, root + "/local/Claude-Data", root + "/local", root]:
+		DirAccess.remove_absolute(dd)
+
+
 func phase_ai() -> void:
 	print("== Yapay zekâ bağlantısı: kullanıcı çalışırken bekleme, izin anahtarı")
 	var old_cfg := AppSettings.PATH
@@ -2706,6 +2753,7 @@ func phase_ai() -> void:
 	var info2: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 	check(st["enabled"] == false and info2["token"] != info["token"], "her açılışta yeni anahtar")
 	dlg.toggle.button_pressed = false
+	await ai_claude_wait(dlg, tmp)
 	dlg.hide()
 	app.ai.changed.disconnect(app._on_ai_changed)
 	for f in ["ai/state.json", "settings.cfg"]:

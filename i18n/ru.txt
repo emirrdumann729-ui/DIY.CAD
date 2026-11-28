@@ -2059,3 +2059,7 @@ Kullanıcı klasörü bulunamadı.	Папка пользователя не на
 Dosya okunamadı: 	Не удалось прочитать файл: 
 Yedek alınamadığı için değiştirilmedi: 	Не изменено, так как не удалось создать резервную копию: 
 Dosya yazılamadı: 	Не удалось записать файл: 
+Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i açık bırakın: bağlantı, Claude kapanınca eklenecek.	Claude открыт. Полностью закройте Claude (в том числе в области уведомлений) и не закрывайте DIY.CAD: подключение будет добавлено, когда Claude закроется.
+Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i açık bırakın: bağlantı, Claude kapanınca kaldırılacak.	Claude открыт. Полностью закройте Claude (в том числе в области уведомлений) и не закрывайте DIY.CAD: подключение будет удалено, когда Claude закроется.
+Claude'a bağlandı. Şimdi Claude'u açın.	Claude подключён. Теперь откройте Claude.
+Claude'un kapanması bekleniyor	Ожидание закрытия Claude

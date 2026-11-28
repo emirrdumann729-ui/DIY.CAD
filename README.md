@@ -7,7 +7,7 @@
 A **parametric, feature-based** CAD program written in Godot 4.7.
 Goals and phases: [ROADMAP.md](ROADMAP.md)
 
-**Current version: 0.9.6 — your own AI app (Claude, ChatGPT...) can use DIY.CAD, new logo, complete Turkish / English / German / Russian / Chinese UI, one Export dialog for 40+ formats, STL import (per-axis scale, regional stretch, tapered growth, protected region) + Phase 9 (complete): background mesh processing, LOD for large assemblies, plugins, Windows packaging, auto-save, keyboard shortcuts, mouse gestures, macros** (previous: Phase 8). Release notes: [CHANGELOG.md](CHANGELOG.md)
+**Current version: 0.9.7 — your own AI app (Claude, ChatGPT...) can use DIY.CAD, new logo, complete Turkish / English / German / Russian / Chinese UI, one Export dialog for 40+ formats, STL import (per-axis scale, regional stretch, tapered growth, protected region) + Phase 9 (complete): background mesh processing, LOD for large assemblies, plugins, Windows packaging, auto-save, keyboard shortcuts, mouse gestures, macros** (previous: Phase 8). Release notes: [CHANGELOG.md](CHANGELOG.md)
 
 The user interface is Turkish by default; switch to English, German, Russian or Chinese under **Tools → Options → General → Language** (applies instantly) or start with `--lang=en` (`de`, `ru`, `zh`). Menu and tool names below are given as they appear in the English UI.
 
@@ -36,7 +36,7 @@ Your own AI app can use DIY.CAD for you: it draws parts, changes dimensions, che
    - **ChatGPT desktop app and Codex** (they share one settings file)
    - **Claude Code**: click *Copy command*, run the command in a terminal and turn on the switch at the top of the window.
    - **Other MCP apps**: click *Copy settings*, paste them into the app's MCP settings and turn on the switch.
-3. **Quit the AI app completely** (also from the system tray) and open it again.
+3. **Quit the AI app completely** (also from the system tray) and open it again. For Claude, keep DIY.CAD open meanwhile: the connection is added when Claude has closed. Wait for *Connected to Claude* before you open it again.
 4. Write, for example: *"In DIY.CAD, draw an 80×50×5 mm plate with an M5 hole in each corner, round the corners to 6 mm and export it as STL."*
 
 ![AI connection window](docs/screenshots/ai-connection.png)
@@ -57,6 +57,8 @@ Give dimensions in mm, say where holes and cuts go, and ask for a screenshot at 
 | Problem | What to do |
 |---|---|
 | The AI does not know about DIY.CAD | Check that **Tools → AI connection** shows *Connected* next to your app. Then quit the AI app completely, also from the system tray, and open it again. In the ChatGPT desktop app and in Claude Code, `/mcp` lists the connected servers. |
+| Claude was connected with DIY.CAD 0.9.6 | Update to 0.9.7 or later and click **Connect** again. 0.9.6 used a folder that current Claude versions no longer read. |
+| *Waiting for Claude to close* does not go away | Claude is still running: right-click its icon in the system tray and quit it there. If needed, end *Claude* in Task Manager. |
 | "The AI connection is turned off" | Turn on the switch at the top of the AI connection window. |
 | "This needs the OpenCASCADE kernel" | Run `OCC_Kur.bat` once (it needs Python 3.11–3.13), restart DIY.CAD and check **Tools → Geometry kernel**. |
 | "The user is drawing a sketch" or "A dialog window is open" | Finish or cancel what is open in DIY.CAD, then ask the AI to try again. |

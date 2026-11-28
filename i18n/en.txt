@@ -2058,3 +2058,7 @@ Kullanıcı klasörü bulunamadı.	The user folder was not found.
 Dosya okunamadı: 	The file could not be read: 
 Yedek alınamadığı için değiştirilmedi: 	Not changed, because a backup could not be made: 
 Dosya yazılamadı: 	The file could not be written: 
+Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i açık bırakın: bağlantı, Claude kapanınca eklenecek.	Claude is open. Quit Claude completely (also from the system tray) and keep DIY.CAD open: the connection will be added when Claude has closed.
+Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i açık bırakın: bağlantı, Claude kapanınca kaldırılacak.	Claude is open. Quit Claude completely (also from the system tray) and keep DIY.CAD open: the connection will be removed when Claude has closed.
+Claude'a bağlandı. Şimdi Claude'u açın.	Connected to Claude. Now open Claude.
+Claude'un kapanması bekleniyor	Waiting for Claude to close
