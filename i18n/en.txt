@@ -2014,3 +2014,47 @@ devre dışı	disabled
 Eşdoğrusal	Collinear
 %s seçildi. 'Taslak' ile çizime başlayın.	%s selected. Start drawing with 'Sketch'.
 %s seçildi (%s). Çift tık: düzenle.	%s selected (%s). Double-click: edit.
+Yapay zekâ bağlantısı	AI connection
+Yapay zekâ bağlantısı...	AI connection...
+Yapay zekâ bağlantısı açık (tıklayın: ayarlar, kapatma)	AI connection is on (click for settings or to turn it off)
+YZ: çalışıyor	AI: working
+YZ: bağlı	AI: connected
+YZ: açık	AI: on
+Yapay zekâ (%s): %s	AI (%s): %s
+Claude ya da ChatGPT gibi bir yapay zekâ uygulaması DIY.CAD'i sizin yerinize kullanabilir: parça çizer, ölçü değiştirir, ekran görüntüsüne bakar, dosya kaydeder. Kendi hesabınızı kullanırsınız; API anahtarı gerekmez.	An AI app such as Claude or ChatGPT can use DIY.CAD for you: it draws parts, changes dimensions, looks at screenshots and saves files. You use your own account; no API key is needed.
+Yapay zekâ uygulamaları DIY.CAD'i kullanabilsin	Allow AI apps to use DIY.CAD
+1. Uygulamanızı bağlayın	1. Connect your app
+Claude (masaüstü uygulaması)	Claude (desktop app)
+ChatGPT (masaüstü uygulaması) ve Codex	ChatGPT (desktop app) and Codex
+Komutu kopyala	Copy command
+Diğer MCP uygulamaları	Other MCP apps
+Ayarı kopyala	Copy settings
+2. Uygulamayı tamamen kapatıp yeniden açın	2. Quit the app completely and open it again
+Sonra örneğin şunu yazın: "DIY.CAD'de 80x50x5 mm, dört köşesinde M5 delik olan bir plaka çiz." ChatGPT'nin ve Claude'un web siteleri bilgisayarınızdaki programlara bağlanamaz; masaüstü uygulaması gerekir.	Then write, for example: "In DIY.CAD, draw an 80x50x5 mm plate with an M5 hole in each corner." The ChatGPT and Claude websites cannot connect to programs on your computer; you need the desktop app.
+Dosyalar	Files
+Klasörü aç	Open folder
+Değiştir...	Change...
+Bağla	Connect
+Kaldır	Remove
+Çalışma klasörü	Work folder
+Son komutlar	Latest commands
+Bu bağlantıyla yapay zekâ yalnızca bu klasördeki dosyaları açıp kaydedebilir; program ya da makro çalıştıramaz. Açık parçanın bilgileri ve ekran görüntüleri kullandığınız yapay zekâ hizmetine gönderilir. Değişiklikleri Ctrl+Z ile geri alabilirsiniz.	Through this connection the AI can only open and save files in this folder; it cannot run programs or macros. Information about the open part and screenshots are sent to the AI service you use. You can undo changes with Ctrl+Z.
+diycad-mcp.exe bulunamadı. Zip'i bir klasöre tamamen çıkarın ya da kurulumu yeniden çalıştırın.	diycad-mcp.exe was not found. Extract the whole zip to a folder or run the installer again.
+Bağlandı. Şimdi uygulamayı tamamen kapatıp (sistem tepsisinden de) yeniden açın.	Connected. Now quit the app completely (also from the system tray) and open it again.
+Bağlantı kaldırıldı.	The connection was removed.
+Panoya kopyalandı. Yukarıdaki izin anahtarını da açmayı unutmayın.	Copied to the clipboard. Remember to turn on the switch above as well.
+Panoya kopyalandı.	Copied to the clipboard.
+Bağlantı açılamadı (hata %d).	The connection could not be turned on (error %d).
+Durum: kapalı	Status: off
+Durum: açık, henüz bağlanan uygulama yok (uygulama ilk komutta bağlanır)	Status: on, no app is connected yet (an app connects with its first command)
+Durum: bağlı — %s	Status: connected — %s
+Henüz komut yok.	No commands yet.
+Bağlı değil	Not connected
+Bağlı	Connected
+Eski konuma bağlı: yeniden bağlayın	Connected to an old location: connect again
+Claude masaüstü uygulaması bulunamadı. Önce kurup bir kez açın.	The Claude desktop app was not found. Install it and open it once first.
+Ayar dosyası anlaşılamadı, değiştirilmedi: 	The settings file could not be understood and was not changed: 
+Kullanıcı klasörü bulunamadı.	The user folder was not found.
+Dosya okunamadı: 	The file could not be read: 
+Yedek alınamadığı için değiştirilmedi: 	Not changed, because a backup could not be made: 
+Dosya yazılamadı: 	The file could not be written: 

@@ -7,7 +7,7 @@
 Godot 4.7 ile yazılmış, **parametrik ve özellik tabanlı** bir CAD programı.
 Hedef ve aşamalar için: [ROADMAP.md](ROADMAP.md)
 
-**Şu anki sürüm: 0.9.5 — yeni logo, eksiksiz Türkçe / İngilizce / Almanca / Rusça / Çince arayüz, tek Dışa Aktar penceresinde 40+ format, STL içe aktarma (eksen bazlı ölçek, bölgesel uzatma, kademeli büyütme, koruma bölgesi) + Faz 9 (tamamlandı): arka planda ağ işleme, büyük montajlar için LOD, eklentiler, Windows paketleme, otomatik kaydetme, kısayollar, fare hareketleri, makrolar** (önceki: Faz 8). Sürüm notları: [CHANGELOG.md](CHANGELOG.md)
+**Şu anki sürüm: 0.9.6 — kendi yapay zekâ uygulaman (Claude, ChatGPT...) DIY.CAD'i kullanabilir, yeni logo, eksiksiz Türkçe / İngilizce / Almanca / Rusça / Çince arayüz, tek Dışa Aktar penceresinde 40+ format, STL içe aktarma (eksen bazlı ölçek, bölgesel uzatma, kademeli büyütme, koruma bölgesi) + Faz 9 (tamamlandı): arka planda ağ işleme, büyük montajlar için LOD, eklentiler, Windows paketleme, otomatik kaydetme, kısayollar, fare hareketleri, makrolar** (önceki: Faz 8). Sürüm notları: [CHANGELOG.md](CHANGELOG.md)
 
 ![DIY.CAD — parça modelleme](docs/screenshots/part.png)
 
@@ -23,6 +23,57 @@ Son sürüm **[Releases](https://github.com/emirrdumann729-ui/DIY.CAD/releases/l
 Program dahili CSG çekirdeğiyle hemen çalışır (taslak, ekstrüzyon / döndürme / kesme, STL çıktısı...). OpenCASCADE çekirdeği isteyen özellikler (köşe yuvarlatma, kabuk, STEP, teknik resim, sac metal...) için Python 3.11–3.13 gerekir: kurulumda "OpenCASCADE çekirdeğini kur" kutusunu işaretle ya da `OCC_Kur.bat`'ı bir kez çalıştır. Dosyalar kod imzalı olmadığı için Windows SmartScreen ilk açılışta uyarabilir ("Ek bilgi → Yine de çalıştır").
 
 Godot yalnızca kaynak koddan çalıştırmak veya kodu değiştirmek için gerekir (aşağıda).
+
+## Yapay zekân DIY.CAD'i kullansın (Claude, ChatGPT)
+
+Kendi yapay zekâ uygulaman DIY.CAD'i senin yerine kullanabilir: parça çizer, ölçü değiştirir, ekran görüntüsüyle işini kontrol eder, dosya kaydedip dışa aktarır; sen de DIY.CAD penceresinden izlersin. Model Context Protocol (MCP) ile ve **kendi hesabınla** çalışır; API anahtarı, Python ya da Node gerekmez.
+
+1. DIY.CAD'i aç, **Araçlar → Yapay zekâ bağlantısı...** seç.
+2. Uygulamanın yanındaki **Bağla**'ya bas. Bu, bağlantıyı da açar.
+   - **Claude masaüstü uygulaması**
+   - **ChatGPT masaüstü uygulaması ve Codex** (aynı ayar dosyasını kullanırlar)
+   - **Claude Code**: *Komutu kopyala*'ya bas, komutu terminalde çalıştır ve pencerenin üstündeki anahtarı aç.
+   - **Diğer MCP uygulamaları**: *Ayarı kopyala*'ya bas, uygulamanın MCP ayarlarına yapıştır ve anahtarı aç.
+3. **Yapay zekâ uygulamasını tamamen kapat** (sistem tepsisinden de) ve yeniden aç.
+4. Örneğin şunu yaz: *"DIY.CAD'de 80×50×5 mm, dört köşesinde M5 delik olan bir plaka çiz, köşelerini 6 mm yuvarlat ve STL olarak dışa aktar."*
+
+![Yapay zekâ bağlantısı penceresi](docs/screenshots/ai-connection-tr.png)
+
+Yapay zekâ uygulaman bir DIY.CAD komutunu kullanmadan önce izin isteyebilir. Ne yapmak istediğine bak, sonra izin ver.
+
+**Başka neler isteyebilirsin**
+- *"40×30×20 mm, et kalınlığı 2 mm, üstü açık bir kutu yap, malzemesini PETG seç ve 3MF olarak dışa aktar."*
+- *"DIY.CAD'de açık olan parçaya bak. Boyutları ve kütlesi ne kadar?"*
+- *"Plakanın kalınlığını 8 mm yap ve ekran görüntüsünü göster."*
+- *"Dört dikey köşeyi 5 mm yuvarlat. Olmazsa olabilecek en büyük yarıçapı kullan."*
+- *"Parçayı braket adıyla kaydet ve STEP olarak dışa aktar."*
+
+Ölçüleri mm olarak ver, deliklerin ve kesimlerin yerini söyle, sonunda ekran görüntüsü iste.
+
+**Çalışmazsa**
+
+| Sorun | Ne yapmalı |
+|---|---|
+| Yapay zekâ DIY.CAD'i tanımıyor | **Araçlar → Yapay zekâ bağlantısı** penceresinde uygulamanın yanında *Bağlı* yazdığını kontrol et. Sonra yapay zekâ uygulamasını sistem tepsisinden de tamamen kapatıp yeniden aç. ChatGPT masaüstü uygulamasında ve Claude Code'da `/mcp` bağlı sunucuları gösterir. |
+| "The AI connection is turned off" | Yapay zekâ bağlantısı penceresinin üstündeki anahtarı aç. |
+| "This needs the OpenCASCADE kernel" | `OCC_Kur.bat` dosyasını bir kez çalıştır (Python 3.11–3.13 gerekir), DIY.CAD'i yeniden başlat ve **Araçlar → Geometri çekirdeği**'ni kontrol et. |
+| "The user is drawing a sketch" ya da "A dialog window is open" | DIY.CAD'de açık olan işlemi bitir ya da iptal et, sonra yapay zekâdan tekrar denemesini iste. |
+| *Eski konuma bağlı* | DIY.CAD taşınmış ya da yeniden kurulmuş: **Bağla**'ya bas ve yapay zekâ uygulamasını yeniden başlat. |
+| `diycad-mcp.exe` bulunamadı | Zip'in tamamını bir klasöre çıkar (DIY.CAD'i zip'in içinden başlatma) ya da kurulumu yeniden çalıştır. |
+| Ayar dosyası anlaşılamadı | Dosya değiştirilmedi. Claude: *Ayarı kopyala*'ya bas ve `diycad` girdisini dosyaya kendin ekle. ChatGPT masaüstü uygulaması: **Settings → MCP servers → Add server → STDIO** yolunu izle ve komut olarak `diycad-mcp.exe` dosyasının tam yolunu yaz. |
+
+DIY.CAD kapalıysa, yapay zekâ kullanmak istediğinde kendiliğinden açılır. ChatGPT'nin ve Claude'un **web siteleri ve telefon uygulamaları bağlanamaz**, çünkü bilgisayarındaki programlara ulaşamazlar. Yerel MCP sunucularının hangi planlarda çalıştığını uygulamanın üreticisi belirler. DIY.CAD'i başka bir klasöre taşırsan yeniden **Bağla**'ya bas. Programı kaldırmadan önce **Kaldır**'a bas.
+
+**Yapay zekâ neler yapabilir:** düzleme ve yüze taslak, ekstrüzyon, döndürme, köşe yuvarlatma, pah, kabuk, standart vida delikleri, doğrusal ve dairesel çoğaltma, aynalama, özellik düzenleme / bastırma / silme, malzeme, değişkenler, geri al / yinele, ekran görüntüsü, parça kaydetme ve açma, STL, 3MF, STEP, IGES, OBJ, GLB ve HTML olarak dışa aktarma. Yuvarlatma, pah, kabuk, vida deliği, çoğaltma, aynalama, yüze taslak, STEP ve IGES için OpenCASCADE çekirdeği gerekir. Montaj, teknik resim, sac metal, kaynaklı konstrüksiyon, yüzeyler ve analiz henüz kullanılamıyor.
+
+**Güvenlik**
+- Bağlantı **varsayılan olarak kapalıdır**. Açıkken durum çubuğunda "YZ" yazar; tıklayınca ayarlar açılır, oradan kapatabilirsin.
+- Yalnız kendi bilgisayarından (127.0.0.1) ve rastgele bir anahtarı bilen programlardan bağlantı kabul eder. Anahtar DIY.CAD her açıldığında değişir. Kendi Windows hesabında çalışan programlar bu anahtarı okuyabilir.
+- Yapay zekâ bu bağlantıyla program, kod ya da makro çalıştıramaz. (Claude Code ve Codex gibi bazı uygulamaların kendi araçları da vardır; onlar o uygulamanın izin ayarlarına uyar.)
+- Yalnız tek bir çalışma klasöründeki (varsayılan: `Belgeler\DIY.CAD`) dosyaları açıp kaydedebilir. Üzerine yazılan dosyalar ve kaydedilmemiş parçalar önce içindeki `Backups` klasörüne alınır. Başka bir klasörden açtığın parçanın yalnız kopyası kaydedilir.
+- Her değişiklik tek bir geri alma adımıdır (Ctrl+Z). Bir özelliği bozan değişiklik kendiliğinden geri alınır. Sen taslak çizerken ya da özellik düzenlerken yapay zekâ parçayı değiştiremez.
+- Açık parçanın bilgileri ve ekran görüntüleri kullandığın yapay zekâ hizmetine gönderilir. Yapay zekâ hata yapabilir: parçayı üretmeden önce ölçüleri kontrol et.
+- **Bağla**, yapay zekâ uygulamasının ayar dosyasına yalnız `diycad` girdisini ekler ve önce dosyanın bir kopyasını yanına kaydeder (`.diycad-backup`).
 
 ## Ekran görüntüleri
 
@@ -301,13 +352,15 @@ occ/          OpenCASCADE sunucusu (Python, OCP) — occ_env içindeki Python il
 src/view/     3B görünüm, CAD kamerası, taslak editörü (boyut/ilişki çizimi), eksen göstergesi
 src/ui/       Özellik ağacı, özellik paneli, sayı alanı, SVG ikonlar, kısayollar (Keymap), fare hareketleri (MouseGesture), tema (UiTheme), dil (I18n), Seçenekler penceresi
 src/io/       Dışa aktarma formatları (ExportFormats: ağ, resim, XML / ZIP yazıcıları), STL, OBJ, DXF, SVG dışa aktarma; STL içe aktarma
+src/ai/       Yapay zekâ bağlantısı: yerel kapı (AiBridge), komutlar (AiTools), uygulamalara bağlama (AiClients), pencere (AiDialog)
+mcp/          MCP sunucusu diycad-mcp.exe (C#): kaynak, araç listesi (tools.json), build_mcp.bat
 src/special/  Faz 8: sac metal (SheetMetal), kaynaklı konstrüksiyon (Weldment), konfigürasyonlar (Configs), yüzeyler (Surfaces), statik analiz + eğim analizi (Fea), CAM (Cam), arayüz + görselleştirme (SpecialUI)
 src/assembly/ Montaj: belge (CadAssembly), eşleştirme çözücüsü (MateSolver), referans geometrisi (MateGeom), görünüm (AssemblyView), mod denetleyicisi (AssemblyMode), bağlantı elemanları (Toolbox), LOD (AsmLod)
 src/drawing/  Teknik resim: veri modeli ve izdüşüm geometrisi (Drawing), sayfa çizimi (DrawingRender), PDF/SVG/DXF (DrawingExport), tuval (DrawingCanvas)
 branding/     Logo, simge ve açılış ekranı görselleri (tools/make_icon.gd bunlardan icon.ico üretir)
 plugins/      Örnek eklentiler (Hızlı Kutu, Parça Bilgisi); src/core/plugin_api.gd + plugins.gd
 macros/       Örnek makrolar; i18n/ sözlükler ve yardım (en, de, ru, zh); installer/ Inno Setup betiği; tools/ simge üretici
-tests/        selftest.gd (birim), solver_test.gd (kısıt çözücü), ops_test.gd (taslak işlemleri), drawing_test.gd (teknik resim), assembly_test.gd (montaj çözücüsü), special_test.gd (sac metal, kaynak, konfigürasyon, CAM, analiz), pro_test.gd (ayarlar, kısayollar, makro, dil), occ_test.gd (B-rep), ui_flow.gd (uçtan uca)
+tests/        selftest.gd (birim), solver_test.gd (kısıt çözücü), ops_test.gd (taslak işlemleri), drawing_test.gd (teknik resim), assembly_test.gd (montaj çözücüsü), special_test.gd (sac metal, kaynak, konfigürasyon, CAM, analiz), pro_test.gd (ayarlar, kısayollar, makro, dil), ai_test.gd (yapay zekâ bağlantısı), occ_test.gd (B-rep), ui_flow.gd (uçtan uca), mcp_test.py (yapay zekâ bağlantısı, uçtan uca)
 ```
 
 Dosya formatı `.dcad` okunabilir JSON'dur.

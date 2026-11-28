@@ -2,6 +2,11 @@
 
 Detailed feature list: [ROADMAP.md](ROADMAP.md). Usage: [README.md](README.md).
 
+## 0.9.6
+- **AI connection**: AI desktop apps (the Claude desktop app, the ChatGPT desktop app / Codex, Claude Code and other MCP clients) can use DIY.CAD with your own account — no API key, Python or Node needed. Turn it on and connect an app under Tools → AI connection. 27 commands: sketches, extrude, revolve, fillet, chamfer, shell, screw holes, patterns, mirror, editing dimensions, materials, variables, screenshots, undo, save and export (STL, 3MF, STEP, IGES, OBJ, GLB, HTML).
+- **Safe by default**: the connection is off until you turn it on, only accepts programs on the same computer that know a random key (new at every start), and has no command that runs code or macros. Files are limited to one work folder; replaced files and unsaved parts are first copied to its Backups folder. Every change is one undo step, and a change that breaks a feature is undone automatically.
+- New file next to DIY.CAD.exe: `diycad-mcp.exe`, a small MCP server (source in `mcp/`). It supports MCP versions 2024-11-05 to 2026-07-28.
+
 ## 0.9.5
 - **New logo and banner**: application / installer icon (small sizes use the logo mark without text), window icon, a DIY.CAD startup splash instead of the engine logo, and the banner at the top of the README.
 - **Complete translation**: the remaining ~550 interface texts (status and error messages, sketch tool messages, selection hints, drawing tool help, feature summaries, import / STL options, material, mate, hole and GD&T names, file dialog titles and filters) are now translated into English, German, Russian and Chinese. Drawing sheets (title block, view labels, BOM / revision headers, default notes) follow the UI language; Russian and Chinese sheets use English because DXF is written in code page 1254 and PDFs embed Arial without Chinese glyphs. German characters are now encoded in DXF text.

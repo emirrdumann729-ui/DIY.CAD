@@ -1,5 +1,5 @@
 @echo off
-rem Builds the DIY.CAD Windows package: build\DIY.CAD.exe (+ occ, macros, plugins) and, if available, an Inno Setup installer.
+rem Builds the DIY.CAD Windows package: build\DIY.CAD.exe (+ diycad-mcp.exe, occ, macros, plugins) and, if available, an Inno Setup installer.
 rem Required: Godot 4.7.1 export templates (Godot editor: Editor > Manage Export Templates > Download).
 rem Optional: Inno Setup 6 (https://jrsoftware.org/isdl.php) -> build\installer\DIY.CAD-<version>-setup.exe
 cd /d "%~dp0"
@@ -17,6 +17,13 @@ type nul > build\.gdignore
 "%G%" --headless --path . --export-release "Windows" build\DIY.CAD.exe
 if errorlevel 1 (
   echo Export failed.
+  pause
+  exit /b 1
+)
+for /f "tokens=3" %%v in ('findstr /c:"#define AppVersion" installer\DIYCAD.iss') do set VER=%%~v
+call mcp\build_mcp.bat %VER%
+if errorlevel 1 (
+  echo The MCP server could not be built.
   pause
   exit /b 1
 )

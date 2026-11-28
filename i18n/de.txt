@@ -2015,3 +2015,47 @@ devre dışı	deaktiviert
 Eşdoğrusal	Kollinear
 %s seçildi. 'Taslak' ile çizime başlayın.	%s gewählt. Beginnen Sie mit „Skizze“ zu zeichnen.
 %s seçildi (%s). Çift tık: düzenle.	%s gewählt (%s). Doppelklick: bearbeiten.
+Yapay zekâ bağlantısı	KI-Verbindung
+Yapay zekâ bağlantısı...	KI-Verbindung...
+Yapay zekâ bağlantısı açık (tıklayın: ayarlar, kapatma)	KI-Verbindung ist aktiv (Klick: Einstellungen, Ausschalten)
+YZ: çalışıyor	KI: arbeitet
+YZ: bağlı	KI: verbunden
+YZ: açık	KI: ein
+Yapay zekâ (%s): %s	KI (%s): %s
+Claude ya da ChatGPT gibi bir yapay zekâ uygulaması DIY.CAD'i sizin yerinize kullanabilir: parça çizer, ölçü değiştirir, ekran görüntüsüne bakar, dosya kaydeder. Kendi hesabınızı kullanırsınız; API anahtarı gerekmez.	Eine KI-App wie Claude oder ChatGPT kann DIY.CAD für Sie bedienen: Sie zeichnet Teile, ändert Maße, sieht sich Bildschirmfotos an und speichert Dateien. Sie verwenden Ihr eigenes Konto; ein API-Schlüssel ist nicht nötig.
+Yapay zekâ uygulamaları DIY.CAD'i kullanabilsin	KI-Apps dürfen DIY.CAD bedienen
+1. Uygulamanızı bağlayın	1. Verbinden Sie Ihre App
+Claude (masaüstü uygulaması)	Claude (Desktop-App)
+ChatGPT (masaüstü uygulaması) ve Codex	ChatGPT (Desktop-App) und Codex
+Komutu kopyala	Befehl kopieren
+Diğer MCP uygulamaları	Andere MCP-Apps
+Ayarı kopyala	Einstellung kopieren
+2. Uygulamayı tamamen kapatıp yeniden açın	2. Beenden Sie die App vollständig und öffnen Sie sie erneut
+Sonra örneğin şunu yazın: "DIY.CAD'de 80x50x5 mm, dört köşesinde M5 delik olan bir plaka çiz." ChatGPT'nin ve Claude'un web siteleri bilgisayarınızdaki programlara bağlanamaz; masaüstü uygulaması gerekir.	Schreiben Sie dann zum Beispiel: "Zeichne in DIY.CAD eine 80x50x5 mm große Platte mit einer M5-Bohrung in jeder Ecke." Die Websites von ChatGPT und Claude können keine Programme auf Ihrem Computer erreichen; Sie brauchen die Desktop-App.
+Dosyalar	Dateien
+Klasörü aç	Ordner öffnen
+Değiştir...	Ändern...
+Bağla	Verbinden
+Kaldır	Entfernen
+Çalışma klasörü	Arbeitsordner
+Son komutlar	Letzte Befehle
+Bu bağlantıyla yapay zekâ yalnızca bu klasördeki dosyaları açıp kaydedebilir; program ya da makro çalıştıramaz. Açık parçanın bilgileri ve ekran görüntüleri kullandığınız yapay zekâ hizmetine gönderilir. Değişiklikleri Ctrl+Z ile geri alabilirsiniz.	Über diese Verbindung kann die KI nur Dateien in diesem Ordner öffnen und speichern; Programme oder Makros kann sie nicht ausführen. Angaben zum geöffneten Teil und Bildschirmfotos werden an den von Ihnen genutzten KI-Dienst gesendet. Änderungen können Sie mit Strg+Z rückgängig machen.
+diycad-mcp.exe bulunamadı. Zip'i bir klasöre tamamen çıkarın ya da kurulumu yeniden çalıştırın.	diycad-mcp.exe wurde nicht gefunden. Entpacken Sie das gesamte ZIP in einen Ordner oder führen Sie die Installation erneut aus.
+Bağlandı. Şimdi uygulamayı tamamen kapatıp (sistem tepsisinden de) yeniden açın.	Verbunden. Beenden Sie die App jetzt vollständig (auch im Infobereich) und öffnen Sie sie erneut.
+Bağlantı kaldırıldı.	Die Verbindung wurde entfernt.
+Panoya kopyalandı. Yukarıdaki izin anahtarını da açmayı unutmayın.	In die Zwischenablage kopiert. Vergessen Sie nicht, auch den Schalter oben einzuschalten.
+Panoya kopyalandı.	In die Zwischenablage kopiert.
+Bağlantı açılamadı (hata %d).	Die Verbindung konnte nicht eingeschaltet werden (Fehler %d).
+Durum: kapalı	Status: aus
+Durum: açık, henüz bağlanan uygulama yok (uygulama ilk komutta bağlanır)	Status: ein, noch keine App verbunden (eine App verbindet sich beim ersten Befehl)
+Durum: bağlı — %s	Status: verbunden — %s
+Henüz komut yok.	Noch keine Befehle.
+Bağlı değil	Nicht verbunden
+Bağlı	Verbunden
+Eski konuma bağlı: yeniden bağlayın	Mit altem Speicherort verbunden: neu verbinden
+Claude masaüstü uygulaması bulunamadı. Önce kurup bir kez açın.	Die Claude-Desktop-App wurde nicht gefunden. Installieren Sie sie und öffnen Sie sie einmal.
+Ayar dosyası anlaşılamadı, değiştirilmedi: 	Die Einstellungsdatei konnte nicht gelesen werden und wurde nicht geändert: 
+Kullanıcı klasörü bulunamadı.	Der Benutzerordner wurde nicht gefunden.
+Dosya okunamadı: 	Die Datei konnte nicht gelesen werden: 
+Yedek alınamadığı için değiştirilmedi: 	Nicht geändert, weil keine Sicherung erstellt werden konnte: 
+Dosya yazılamadı: 	Die Datei konnte nicht geschrieben werden: 

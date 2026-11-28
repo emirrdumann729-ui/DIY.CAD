@@ -7,7 +7,7 @@ extends Control
 ##   feature : özellik paneli açık (Ekstrüzyon / Döndürme / Yuvarlatma / Pah / Kabuk), canlı önizleme
 
 const APP_NAME := "DIY.CAD"
-const APP_VERSION := "0.9.5 — Faz 9"
+const APP_VERSION := "0.9.6 — Faz 9"
 const STL_PRESETS := [["Kaba", 0.1, 20.0], ["Normal", 0.02, 10.0], ["İnce", 0.005, 5.0], ["Çok ince", 0.001, 2.0]]
 
 var doc := CadDocument.new()
@@ -82,6 +82,9 @@ var _plugin_panel_api: PluginApi = null
 var _macro_src := ""
 var _cmdline_macro := ""
 var gesture: MouseGesture
+var ai: AiBridge                 # yapay zekâ bağlantısı (varsayılan kapalı)
+var ai_dialog: AiDialog
+var ai_btn: Button
 
 
 func _ready() -> void:
@@ -134,6 +137,7 @@ func _ready() -> void:
 	if _test_mode:
 		autosave.enabled = false
 		autosave.reload_settings.call_deferred()
+	_setup_ai()
 	_update_kernel_label()
 	_on_doc_changed()
 	_set_status("Hazır. Bir düzlem seçip 'Taslak' komutuyla çizime başlayın.")
@@ -193,6 +197,7 @@ func _build_ui() -> void:
 		["Malzeme...", "material"], ["Belge Özellikleri (birimler)...", "doc_props"], [],
 		["Geometri çekirdeği ve dışa aktarma...", "kernel_options"], [],
 		["Makro çalıştır...", "macro_run"], ["Makro kaydını başlat / durdur", "macro_record"], ["Parçayı makro olarak kaydet...", "macro_export"], [],
+		["Yapay zekâ bağlantısı...", "ai"],
 		["Seçenekler (kısayollar, fare, tema, dil)...", "options"]])
 	_menu(menu_row, "Yardım", [["Fare ve kısayollar", "help"], ["Yol haritası", "roadmap"], ["Hakkında", "about"]])
 	menu_row.add_child(VSeparator.new())
@@ -402,6 +407,13 @@ func _build_ui() -> void:
 	kernel_label.pressed.connect(_cmd.bind("kernel_options"))
 	sb.add_child(kernel_label)
 	sb.add_child(VSeparator.new())
+	ai_btn = Button.new()
+	ai_btn.flat = true
+	ai_btn.focus_mode = Control.FOCUS_NONE
+	ai_btn.visible = false
+	ai_btn.tooltip_text = "Yapay zekâ bağlantısı açık (tıklayın: ayarlar, kapatma)"
+	ai_btn.pressed.connect(_cmd.bind("ai"))
+	sb.add_child(ai_btn)
 	units_btn = MenuButton.new()
 	units_btn.flat = true
 	units_btn.tooltip_text = "Birim sistemi (tıklayın: değiştir)"
@@ -545,6 +557,42 @@ func show_options(tab := 0) -> void:
 		options_dialog.app = self
 		add_child(options_dialog)
 	options_dialog.open_tab(tab)
+
+
+## Yapay zekâ bağlantısı. Testlerde kapalıdır; --ai-test=<klasör> yalnız o klasörü kullanarak açar (ayarlar değişmez).
+func _setup_ai() -> void:
+	ai = AiBridge.new()
+	ai.app = self
+	add_child(ai)
+	var test_dir := _arg_value("--ai-test=")
+	if test_dir != "":
+		AppSettings.PATH = test_dir.path_join("settings.cfg")
+		Autosave.DIR = test_dir.path_join("autosave")
+		AiBridge.DIR = test_dir.path_join("ai")
+		AppSettings.set_v("ai", "folder", test_dir.path_join("work"))
+		AppSettings.set_v("ai", "enabled", true)
+	elif _test_mode:
+		ai.tools = AiTools.new(self)
+		return
+	ai.changed.connect(_on_ai_changed)
+	ai.setup()
+	_on_ai_changed()
+
+
+func _show_ai() -> void:
+	if ai_dialog == null:
+		ai_dialog = AiDialog.new()
+		ai_dialog.app = self
+		add_child(ai_dialog)
+	ai_dialog.open()
+
+
+func _on_ai_changed() -> void:
+	ai_btn.visible = ai.is_running()
+	var names := ai.client_names()
+	ai_btn.text = I18n.t("YZ: çalışıyor") if ai.running_tool != "" else (I18n.t("YZ: bağlı") if not names.is_empty() else I18n.t("YZ: açık"))
+	if ai_dialog != null and ai_dialog.visible:
+		ai_dialog.refresh()
 
 
 func _on_language_changed() -> void:
@@ -750,6 +798,8 @@ func _cmd(c: String) -> void:
 			_enter_aux_mode("kernel")
 		"options":
 			show_options()
+		"ai":
+			_show_ai()
 		"macro_run":
 			file_dialog.current_dir = AppSettings.app_dir("macros")
 			_file_dialog(false, ["*.gd ; DIY.CAD makrosu (GDScript)"], I18n.t("Makro çalıştır"), "macro_run")
@@ -3736,6 +3786,8 @@ func _setup_shot_mode() -> void:
 	match _shot_mode:
 		"options_keys", "options_mouse", "options_general":
 			show_options({"options_general": 0, "options_keys": 1, "options_mouse": 2}[_shot_mode])
+		"ai":
+			_show_ai()
 		"export":
 			export_dlg.open(_export_reason, "step214")
 		"plugin_info":

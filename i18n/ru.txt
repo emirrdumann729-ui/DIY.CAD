@@ -2015,3 +2015,47 @@ devre dışı	отключен
 Eşdoğrusal	Коллинеарность
 %s seçildi. 'Taslak' ile çizime başlayın.	Выбрано: %s. Начните рисовать командой «Эскиз».
 %s seçildi (%s). Çift tık: düzenle.	Выбрано: %s (%s). Двойной щелчок: редактировать.
+Yapay zekâ bağlantısı	Подключение ИИ
+Yapay zekâ bağlantısı...	Подключение ИИ...
+Yapay zekâ bağlantısı açık (tıklayın: ayarlar, kapatma)	Подключение ИИ включено (щёлкните: настройки, отключение)
+YZ: çalışıyor	ИИ: работает
+YZ: bağlı	ИИ: подключён
+YZ: açık	ИИ: включён
+Yapay zekâ (%s): %s	ИИ (%s): %s
+Claude ya da ChatGPT gibi bir yapay zekâ uygulaması DIY.CAD'i sizin yerinize kullanabilir: parça çizer, ölçü değiştirir, ekran görüntüsüne bakar, dosya kaydeder. Kendi hesabınızı kullanırsınız; API anahtarı gerekmez.	Приложение ИИ, например Claude или ChatGPT, может работать в DIY.CAD за вас: чертить детали, менять размеры, смотреть снимки экрана и сохранять файлы. Вы используете свою учётную запись; ключ API не нужен.
+Yapay zekâ uygulamaları DIY.CAD'i kullanabilsin	Разрешить приложениям ИИ работать в DIY.CAD
+1. Uygulamanızı bağlayın	1. Подключите своё приложение
+Claude (masaüstü uygulaması)	Claude (приложение для компьютера)
+ChatGPT (masaüstü uygulaması) ve Codex	ChatGPT (для компьютера) и Codex
+Komutu kopyala	Копировать команду
+Diğer MCP uygulamaları	Другие приложения MCP
+Ayarı kopyala	Копировать настройку
+2. Uygulamayı tamamen kapatıp yeniden açın	2. Полностью закройте приложение и откройте его снова
+Sonra örneğin şunu yazın: "DIY.CAD'de 80x50x5 mm, dört köşesinde M5 delik olan bir plaka çiz." ChatGPT'nin ve Claude'un web siteleri bilgisayarınızdaki programlara bağlanamaz; masaüstü uygulaması gerekir.	Затем напишите, например: "Начерти в DIY.CAD пластину 80x50x5 мм с отверстием M5 в каждом углу." Сайты ChatGPT и Claude не могут подключаться к программам на вашем компьютере; нужно приложение для компьютера.
+Dosyalar	Файлы
+Klasörü aç	Открыть папку
+Değiştir...	Изменить...
+Bağla	Подключить
+Kaldır	Удалить
+Çalışma klasörü	Рабочая папка
+Son komutlar	Последние команды
+Bu bağlantıyla yapay zekâ yalnızca bu klasördeki dosyaları açıp kaydedebilir; program ya da makro çalıştıramaz. Açık parçanın bilgileri ve ekran görüntüleri kullandığınız yapay zekâ hizmetine gönderilir. Değişiklikleri Ctrl+Z ile geri alabilirsiniz.	Через это подключение ИИ может открывать и сохранять файлы только в этой папке; запускать программы и макросы он не может. Сведения об открытой детали и снимки экрана отправляются в используемый вами сервис ИИ. Изменения можно отменить с помощью Ctrl+Z.
+diycad-mcp.exe bulunamadı. Zip'i bir klasöre tamamen çıkarın ya da kurulumu yeniden çalıştırın.	Файл diycad-mcp.exe не найден. Полностью распакуйте zip-архив в папку или запустите установку ещё раз.
+Bağlandı. Şimdi uygulamayı tamamen kapatıp (sistem tepsisinden de) yeniden açın.	Подключено. Теперь полностью закройте приложение (в том числе в области уведомлений) и откройте его снова.
+Bağlantı kaldırıldı.	Подключение удалено.
+Panoya kopyalandı. Yukarıdaki izin anahtarını da açmayı unutmayın.	Скопировано в буфер обмена. Не забудьте также включить переключатель выше.
+Panoya kopyalandı.	Скопировано в буфер обмена.
+Bağlantı açılamadı (hata %d).	Не удалось включить подключение (ошибка %d).
+Durum: kapalı	Состояние: выключено
+Durum: açık, henüz bağlanan uygulama yok (uygulama ilk komutta bağlanır)	Состояние: включено, приложений пока нет (приложение подключается при первой команде)
+Durum: bağlı — %s	Состояние: подключено — %s
+Henüz komut yok.	Команд пока нет.
+Bağlı değil	Не подключено
+Bağlı	Подключено
+Eski konuma bağlı: yeniden bağlayın	Подключено к старому расположению: подключите снова
+Claude masaüstü uygulaması bulunamadı. Önce kurup bir kez açın.	Приложение Claude для компьютера не найдено. Сначала установите его и один раз откройте.
+Ayar dosyası anlaşılamadı, değiştirilmedi: 	Не удалось разобрать файл настроек, он не изменён: 
+Kullanıcı klasörü bulunamadı.	Папка пользователя не найдена.
+Dosya okunamadı: 	Не удалось прочитать файл: 
+Yedek alınamadığı için değiştirilmedi: 	Не изменено, так как не удалось создать резервную копию: 
+Dosya yazılamadı: 	Не удалось записать файл: 

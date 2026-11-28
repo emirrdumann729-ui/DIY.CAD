@@ -3,7 +3,7 @@
 ; install folder with OCC_Kur.bat.
 
 #define AppName "DIY.CAD"
-#define AppVersion "0.9.5"
+#define AppVersion "0.9.6"
 #define AppExe "DIY.CAD.exe"
 
 [Setup]
@@ -37,6 +37,7 @@ Name: "occ"; Description: "Install the OpenCASCADE (B-rep) kernel — requires P
 [Files]
 Source: "..\build\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build\DIY.CAD.console.exe"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "..\build\diycad-mcp.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\occ\*.py"; DestDir: "{app}\occ"; Flags: ignoreversion
 Source: "..\macros\*.gd"; DestDir: "{app}\macros"; Flags: ignoreversion
 Source: "..\plugins\*.gd"; DestDir: "{app}\plugins"; Flags: ignoreversion
@@ -69,3 +70,24 @@ Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\occ_env"
 Type: filesandordirs; Name: "{app}\occ\__pycache__"
+
+[Code]
+{ AI applications keep the MCP server running, so it is stopped before its file is replaced or removed. }
+procedure StopMcpServer;
+var
+  ResultCode: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM diycad-mcp.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  StopMcpServer;
+  Result := '';
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usUninstall then
+    StopMcpServer;
+end;

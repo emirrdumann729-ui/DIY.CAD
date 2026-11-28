@@ -806,6 +806,7 @@ func _run() -> void:
 	await phase8b()
 	await phase9()
 	await phase9b()
+	await phase_ai()
 
 	print("")
 	print("UI SONUÇ: %d başarılı, %d başarısız" % [passes, fails])
@@ -2605,4 +2606,112 @@ func phase9b() -> void:
 	app.info_dialog.hide()
 	I18n.set_language("tr", false)
 	app._on_language_changed()
+	app.doc.dirty = false
+
+
+func ai_call(tool: String, args := {}) -> Dictionary:
+	var r: Dictionary = await app.ai.tools.call_tool(tool, args)
+	return {"error": bool(r["isError"]), "text": str(r["content"][0]["text"])}
+
+
+func phase_ai() -> void:
+	print("== Yapay zekâ bağlantısı: kullanıcı çalışırken bekleme, izin anahtarı")
+	var old_cfg := AppSettings.PATH
+	var old_dir := AiBridge.DIR
+	var tmp := OS.get_user_data_dir().path_join("uitest/ai_%d" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(tmp)
+	AppSettings.PATH = tmp.path_join("settings.cfg")
+	AiBridge.DIR = tmp.path_join("ai")
+	check(not app.ai.is_running() and not app.ai_btn.visible and not AiBridge.enabled(), "varsayılan: kapalı, durum çubuğunda görünmez")
+	await fresh_doc()
+	await rect_sketch("top", Vector2(-20, -10), Vector2(20, 10))
+	if app.mode == "sketch":
+		app._exit_sketch()
+	await settle()
+	var sid: int = app.doc.sketches()[0].id
+	var n: int = app.doc.features.size()
+
+	app._edit_sketch(app.doc.get_feature(sid))
+	await settle()
+	var r: Dictionary = await ai_call("extrude", {"sketch_id": sid, "depth": 5})
+	check(app.mode == "sketch" and r["error"] and r["text"].contains("sketch") and app.doc.features.size() == n, "taslak çizilirken değişiklik yapılmaz")
+	r = await ai_call("new_part", {"name": "x"})
+	check(r["error"] and app.mode == "sketch" and app.doc.features.size() == n, "taslak çizilirken yeni parça açılmaz")
+	r = await ai_call("get_state")
+	check(not r["error"] and r["text"].contains("\"can_edit\":false") and app.mode == "sketch", "durum okunur ve nedeni söylenir")
+	app._exit_sketch()
+	await settle()
+
+	app._select({"kind": "feature", "id": sid})
+	app._cmd("extrude")
+	await settle()
+	r = await ai_call("undo")
+	check(app.mode == "feature" and r["error"] and r["text"].contains("feature"), "özellik düzenlenirken değişiklik yapılmaz")
+	app._cancel_feature()
+	await settle()
+
+	app.info_dialog.popup_centered()
+	await frames(2)
+	r = await ai_call("extrude", {"sketch_id": sid, "depth": 5})
+	check(r["error"] and r["text"].contains("dialog") and app.doc.features.size() == n, "pencere açıkken değişiklik yapılmaz")
+	app.info_dialog.hide()
+	app._cmd("mass")
+	await settle()
+	app._cmd("ai")
+	await frames(2)
+	r = await ai_call("extrude", {"sketch_id": sid, "depth": 5})
+	check(not r["error"] and app.mode == "idle" and absf(volume() - 4000.0) < 1.0, "bağlantı penceresi ve kütle paneli engel değil (%.1f)" % volume())
+	app._cmd("undo")
+	await settle()
+	check(app.doc.features.size() == n, "kullanıcı Ctrl+Z ile tek adımda geri alır")
+
+	app.doc.dirty = false
+	app._cmd("new_asm")
+	await settle()
+	var asm_open: bool = app.asm_mode.is_open()
+	r = await ai_call("new_part", {"name": "x"})
+	check(asm_open and r["error"] and r["text"].contains("assembly") and app.asm_mode.is_open(), "montaj açıkken değişiklik yapılmaz")
+	app.asm_mode.asm.dirty = false
+	await fresh_doc()
+	check(not app.asm_mode.is_open(), "montaj kapandı")
+
+	app.ai.changed.connect(app._on_ai_changed)
+	var dlg: AiDialog = app.ai_dialog
+	check(dlg.visible and not dlg.toggle.button_pressed, "pencerede anahtar kapalı")
+	dlg.toggle.button_pressed = true
+	await frames(2)
+	var file := AiBridge.DIR.path_join("bridge_%d.json" % OS.get_process_id())
+	check(app.ai.is_running() and AiBridge.enabled() and app.ai_btn.visible and FileAccess.file_exists(file), "anahtar açınca bağlantı açılır, durum çubuğunda görünür")
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	var peer := StreamPeerTCP.new()
+	peer.connect_to_host("127.0.0.1", int(info["port"]))
+	for i in 30:
+		peer.poll()
+		await get_tree().process_frame
+	peer.put_data((JSON.stringify({"hello": AiBridge.PROTO, "token": info["token"], "client": "Test"}) + "\n").to_utf8_buffer())
+	await frames(10)
+	peer.poll()
+	var reply := peer.get_utf8_string(peer.get_available_bytes())     # okunmamış veri varken Godot kopmayı bildirmez
+	check(reply.contains("DIY.CAD") and app.ai.client_names() == PackedStringArray(["Test"]) and dlg.status.text.contains("Test"), "bağlanan uygulamanın adı görünür")
+	dlg.toggle.button_pressed = false
+	var t0 := Time.get_ticks_msec()
+	while peer.get_status() == StreamPeerTCP.STATUS_CONNECTED and Time.get_ticks_msec() - t0 < 2000:
+		peer.poll()
+		await get_tree().process_frame
+	check(not app.ai.is_running() and not AiBridge.enabled() and not app.ai_btn.visible and not FileAccess.file_exists(file), "anahtar kapatınca bağlantı kapanır, anahtar dosyası silinir")
+	check(peer.get_status() != StreamPeerTCP.STATUS_CONNECTED and app.ai.client_names().is_empty(), "bağlı uygulama hemen kopar (%d ms)" % (Time.get_ticks_msec() - t0))
+	var st: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(AiBridge.DIR.path_join("state.json")))
+	dlg.toggle.button_pressed = true
+	await frames(2)
+	var info2: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	check(st["enabled"] == false and info2["token"] != info["token"], "her açılışta yeni anahtar")
+	dlg.toggle.button_pressed = false
+	dlg.hide()
+	app.ai.changed.disconnect(app._on_ai_changed)
+	for f in ["ai/state.json", "settings.cfg"]:
+		DirAccess.remove_absolute(tmp.path_join(f))
+	DirAccess.remove_absolute(tmp.path_join("ai"))
+	DirAccess.remove_absolute(tmp)
+	AppSettings.PATH = old_cfg
+	AiBridge.DIR = old_dir
 	app.doc.dirty = false
