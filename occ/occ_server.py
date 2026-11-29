@@ -216,6 +216,12 @@ def volume_of(shape):
     return p.Mass()
 
 
+def area_of(shape):
+    p = GProp_GProps()
+    BRepGProp.SurfaceProperties_s(shape, p)
+    return p.Mass()
+
+
 def centroid_of(shape):
     p = GProp_GProps()
     BRepGProp.VolumeProperties_s(shape, p)
@@ -683,6 +689,18 @@ def _face_point(face):
     if d.IsDone() and d.NbSolution() > 0:
         return vec3(d.PointOnShape2(1))
     return vec3(c)
+
+
+def _inner_point(face):
+    """Yüzün kesinlikle içinde (kenarında ya da deliğinde olmayan) bir nokta; bulunamazsa None."""
+    from OCP.BOPTools import BOPTools_AlgoTools3D
+    from OCP.IntTools import IntTools_Context
+    from OCP.gp import gp_Pnt2d
+    p = gp_Pnt()
+    try:
+        return vec3(p) if BOPTools_AlgoTools3D.PointInFace_s(face, p, gp_Pnt2d(), IntTools_Context()) == 0 else None
+    except Exception:
+        return None
 
 
 def resolve_face(part, ref, exclude=()):
@@ -2963,7 +2981,15 @@ def feat_emboss(part, f, upd):
     si_b.Load(part.shape, 1e-7)
     keep = []
     for comp in comps:
-        c = centroid_of(comp)
+        # Işın parçanın gerçekten içinden geçmeli: D, O, Y gibi harflerde ağırlık merkezi parçanın dışında kalır
+        c = None
+        for fc in sorted(faces_of(comp), key=area_of, reverse=True):
+            q = _inner_point(fc)
+            if q is not None and dot3(face_normal_at(fc, q), dn) < -0.1:
+                c = q
+                break
+        if c is None:
+            c = centroid_of(comp)
         t = dot3([c[k] - pl.o[k] for k in range(3)], dn)
         start = [c[k] - dn[k] * t for k in range(3)]
         si_b.Perform(gp_Lin(gp_Pnt(*start), gp_Dir(*dn)), -1e-6, 1e9)
@@ -3873,7 +3899,8 @@ def cmd_fea(req):
         u[free] = spla.spsolve(Kff.tocsc(), F[free], permc_spec="MMD_AT_PLUS_A")
     except Exception as exc:
         return {"ok": False, "error": "Çözücü hatası: %s" % exc}
-    if not np.all(np.isfinite(u)):
+    fn = float(np.linalg.norm(F[free]))
+    if not np.all(np.isfinite(u)) or float(np.linalg.norm(Kff @ u[free] - F[free])) > 1e-3 * max(fn, 1e-12):
         return {"ok": False, "error": "Çözüm kararsız: parça yeterince sabitlenmemiş"}
     ue = u[dofs]                       # ne x 24
     eps = ue @ B0.T                    # ne x 6

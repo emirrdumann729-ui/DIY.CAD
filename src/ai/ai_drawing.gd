@@ -4,7 +4,7 @@ extends RefCounted
 ## genel ölçüler, delik çapları, isteğe bağlı kesit ve ek ölçüler; montajda parça listesi ve balonlar.
 ## Sayfa PDF / DXF / SVG olarak çalışma klasörüne yazılır.
 
-const FORMATS := {"pdf": "dw_pdf", "dxf": "dw_dxf", "svg": "dw_svg"}
+const FORMATS := {"pdf": "dw_pdf", "dxf": "dw_dxf", "svg": "dw_svg", "ai": "dw_pdf"}      # ai: PDF uyumlu Illustrator dosyası
 const MAX_HOLES := 8
 
 const HANDLERS := {"create_drawing": ["_create", "both"]}

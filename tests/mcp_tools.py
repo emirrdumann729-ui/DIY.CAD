@@ -8,6 +8,8 @@ PI = math.pi
 
 
 class Suite:
+    GROUPS = ["bodies", "measuring", "parametric", "shapes", "pictures", "arm"]
+
     def __init__(self, mcp, work, check, shots, read_dir):
         self.m, self.work, self.check, self.shots, self.read_dir = mcp, work, check, shots, read_dir
 
@@ -694,10 +696,10 @@ class Suite:
         self.check(st["can_edit"] and st["document"] == "part", "resimden sonra parça düzenlenebilir")
 
     def run(self):
-        for step in (self.bodies, self.measuring, self.parametric, self.shapes, self.pictures, self.arm):
+        for name in self.GROUPS:
             try:
-                step()
+                getattr(self, name)()
             except Exception as exc:      # bir bölümün hatası diğerlerini durdurmasın
-                self.check(False, "%s bölümü durdu: %s: %s" % (step.__name__, type(exc).__name__, exc))
+                self.check(False, "%s bölümü durdu: %s: %s" % (name, type(exc).__name__, exc))
                 import traceback
                 traceback.print_exc()

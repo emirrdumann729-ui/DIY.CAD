@@ -7,7 +7,7 @@ extends Control
 ##   feature : özellik paneli açık (Ekstrüzyon / Döndürme / Yuvarlatma / Pah / Kabuk), canlı önizleme
 
 const APP_NAME := "DIY.CAD"
-const APP_VERSION := "0.10.0 — Faz 9"
+const APP_VERSION := "0.11.0 — Faz 9"
 const STL_PRESETS := [["Kaba", 0.1, 20.0], ["Normal", 0.02, 10.0], ["İnce", 0.005, 5.0], ["Çok ince", 0.001, 2.0]]
 
 var doc := CadDocument.new()
@@ -1112,6 +1112,7 @@ func _has_expressions() -> bool:
 
 func _on_built(mesh: ArrayMesh) -> void:
 	viewport.set_model_mesh(mesh, viewport.kernel.brep)
+	special.fit_shadows()
 	if viewport.kernel.occ.plane_moved:
 		viewport.kernel.occ.plane_moved = false
 		_draw_sketches()
@@ -3742,7 +3743,11 @@ func _handle_cmdline() -> void:
 			_shot_mode = a.substr(12)
 		elif a == "--uitest":
 			_test_mode = true
-			var t: Node = load("res://tests/ui_flow.gd").new()
+			var script: GDScript = load("res://tests/ui_flow.gd")
+			if script == null or not script.can_instantiate():
+				get_tree().quit(1)      # test dosyası bozuksa program açık kalıp beklemesin
+				return
+			var t: Node = script.new()
 			t.set("app", self)
 			add_child(t)
 

@@ -14,7 +14,8 @@ const NAME_CHARS := "A-Za-z0-9_ğüşıöçĞÜŞİÖÇ"
 ## Denkleme bağlanabilen özellik değerleri: params anahtarı -> tür. Denklem "<anahtar>_expr" alanında tutulur.
 const FEATURE_KEYS := {"depth": "length", "depth2": "length", "angle": "angle", "r": "length", "r2": "length", "d": "length",
 	"d2": "length", "t": "length", "spacing1": "length", "spacing2": "length", "spacing": "length", "dist": "signed",
-	"offset": "signed", "height": "length", "pitch": "length", "turns": "number", "count": "count", "count1": "count", "count2": "count"}
+	"offset": "signed", "height": "length", "pitch": "length", "turns": "number", "count": "count", "count1": "count", "count2": "count",
+	"thin": "length", "T": "length", "L": "length", "face_off": "signed", "off": "signed"}
 
 static var _int_re: RegEx
 

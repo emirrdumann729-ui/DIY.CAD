@@ -2323,9 +2323,21 @@ func phase8b() -> void:
 	var sun: DirectionalLight3D = sp._render_nodes["sun"]
 	check(we.environment.background_mode == Environment.BG_SKY and sun.visible and sun.shadow_enabled and (sp._render_nodes["ground"] as Node3D).visible, "stüdyo ortamı: gökyüzü, gölgeli güneş, zemin")
 	check(app.viewport.model_mat.roughness < 0.9, "PBR yüzey ayarı")
+	# Gölge haritası kamera ile model arasını kaplar: kamera yakında olmalı ama modeli kırpmamalı
+	var cam: CadCamera = app.viewport.camera
+	var fits := func() -> bool:
+		var ok := cam.global_position.distance_to(cam.target) < 5000.0 and sun.directional_shadow_fade_start == 1.0
+		for i in 8:
+			var corner: Vector3 = cam.global_transform.affine_inverse() * app.viewport.model.aabb.get_endpoint(i)
+			var depth := -corner.z
+			ok = ok and depth > cam.near and depth < minf(cam.far, sun.directional_shadow_max_distance)
+		return ok
+	check(not cam.perspective and fits.call(), "gölge mesafesi modele göre")
+	cam.animate_to(CadCamera.standard_basis("back"), Vector3(300, 0, -200), 20.0, false)
+	check(fits.call(), "kaydırılmış ve yakınlaştırılmış görünümde de")
 	sp.render_st["env"] = "default"
 	sp.apply_render()
-	check(we.environment.background_mode == bg0 and not sun.visible, "CAD görünümüne geri dönüldü")
+	check(we.environment.background_mode == bg0 and not sun.visible and cam.global_position.distance_to(cam.target) > 49000.0, "CAD görünümüne geri dönüldü")
 	app._escape()
 	check(app.mode == "idle", "Esc ile görselleştirmeden çıkılır")
 	app.doc.dirty = false

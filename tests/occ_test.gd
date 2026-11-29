@@ -1071,6 +1071,13 @@ func run_5b() -> void:
 	em.params["etype"] = "deboss"
 	await build(d8)
 	check(em.error == "" and near(vol(), 8000.0 - PI * 25.0 * 2.0, 1e-6), "gravür (yalnızca üst yüz, alt yüz etkilenmez): %.4f %s" % [vol(), em.error])
+	# Ağırlık merkezi kendi dışında kalan profil (D, O, Y gibi harfler): halka
+	e8s.sketch.add_circle(e8s.sketch.add_point(Vector2.ZERO), 3.0)
+	await build(d8)
+	check(em.error == "" and near(vol(), 8000.0 - PI * 16.0 * 2.0, 1e-6), "halka biçimli profil oyulur: %.4f %s" % [vol(), em.error])
+	em.params["etype"] = "emboss"
+	await build(d8)
+	check(em.error == "" and near(vol(), 8000.0 + PI * 16.0 * 2.0, 1e-6), "halka biçimli profil kabartılır: %.4f %s" % [vol(), em.error])
 	var d9 := new_doc()
 	var s9 := sketch(d9, SketchPlane.standard("top"))
 	s9.sketch.add_circle(s9.sketch.add_point(Vector2.ZERO), 20.0)

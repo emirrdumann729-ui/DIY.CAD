@@ -263,7 +263,12 @@ func run_cam() -> void:
 	check(not tp.has("error") and (tp["paths"] as Array).size() == 1, "dış kontur: tek yol")
 	var a := absf(Drawing.polygon_area(tp["paths"][0]))
 	var want := 40.0 * 20.0 + 2.0 * 3.0 * 60.0 + PI * 9.0
-	check(near(a, want, 6.0), "dış kontur takım merkezi r=3 ofset (alan %.1f ≈ %.1f)" % [a, want])
+	var near_corner := 1e9
+	var pts0: PackedVector2Array = tp["paths"][0]
+	for i in pts0.size():
+		near_corner = minf(near_corner, Geometry2D.get_closest_point_to_segment(Vector2(40, 20), pts0[i], pts0[(i + 1) % pts0.size()]).distance_to(Vector2(40, 20)))
+	check(near_corner > 2.99, "takım dış köşeye girmez (en yakın %.4f mm, r = 3)" % near_corner)
+	check(near(a, want, 0.1), "dış kontur takım merkezi r=3 ofset (alan %.1f ≈ %.1f)" % [a, want])
 	p["op"] = "inside"
 	var ti := Cam.toolpaths(s.sketch, p)
 	check(not ti.has("error") and near(absf(Drawing.polygon_area(ti["paths"][0])), PI * 4.0, 0.5), "iç kontur: Ø10 delikte r=3 → r=2 yol")
@@ -271,6 +276,25 @@ func run_cam() -> void:
 	p["stepover"] = 50.0
 	var tk := Cam.toolpaths(s.sketch, p)
 	check(not tk.has("error") and (tk["paths"] as Array).size() >= 2, "cep: halkalar (%d yol, ada çevresinde)" % (tk["paths"] as Array).size())
+	# Cebin ortasındaki ada: çevresi tam yarıçap mesafesinden dolaşılır, hiçbir yol parçaya girmez
+	var s2 := sketch(doc, SketchPlane.standard("top"))
+	var mid := s2.sketch.add_point(Vector2.ZERO)
+	s2.sketch.add_circle(mid, 30.0)
+	s2.sketch.add_circle(mid, 10.0)
+	var tc: Array = Cam.toolpaths(s2.sketch, p)["paths"]
+	var r_min := 1e9
+	var r_max := 0.0
+	var hugging := false
+	for path in tc:
+		var lo := 1e9
+		var hi := 0.0
+		for i in path.size():
+			lo = minf(lo, Geometry2D.get_closest_point_to_segment(Vector2.ZERO, path[i], path[(i + 1) % path.size()]).length())
+			hi = maxf(hi, path[i].length())
+		r_min = minf(r_min, lo)
+		r_max = maxf(r_max, hi)
+		hugging = hugging or lo > 12.98 and hi < 13.02
+	check(hugging and r_min > 12.98 and r_max < 27.01, "cepteki adanın çevresi işlenir (yollar %.3f – %.3f mm arasında)" % [r_min, r_max])
 	p["op"] = "outside"
 	p["depth"] = 5.0
 	p["step"] = 2.0

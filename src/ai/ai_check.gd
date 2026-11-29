@@ -3,12 +3,19 @@ extends RefCounted
 ## Yapay zekâ komutları: geometri listesi, ölçme, çakışma / boşluk denetimi, görüntü ve dışa aktarma
 ## (parça ve montajda çalışır).
 
-const EXPORTS := {"stl": "stl", "3mf": "3mf", "step": "step214", "iges": "iges", "obj": "obj", "glb": "glb", "html": "html"}
+const EXPORTS := {"stl": "stl", "3mf": "3mf", "step": "step214", "step_ap203": "step203", "step_ap242": "step242", "iges": "iges", "brep": "brep",
+	"obj": "obj", "glb": "glb", "gltf": "gltf", "html": "html", "amf": "amf", "ply": "ply", "off": "off", "fbx": "fbx", "vrml": "wrl", "xaml": "xaml",
+	"ifc": "ifc", "xml_report": "xml", "zip_package": "zip", "sketch_dxf": "sk_dxf", "sketch_svg": "sk_svg", "part_template": "dcadt",
+	"assembly_template": "dasmt", "library_part": "dclfp", "forming_tool": "dcftp", "drawing_file": "ddrw",
+	"drawing_template": "ddrwt", "png": "png", "jpg": "jpg", "bmp": "bmp", "tiff": "tif", "psd": "psd"}
+const NATIVE := ["part_template", "library_part", "forming_tool", "drawing_file", "drawing_template"]
+const PIECES := ["stl", "3mf", "step", "step_ap203", "step_ap242", "iges", "brep", "obj", "glb", "gltf", "html", "amf", "ply", "off", "fbx", "vrml", "xaml", "ifc"]
+const STEPS := ["step", "step_ap203", "step_ap242"]
 
 const HANDLERS := {
 	"list_geometry": ["_list_geometry", "read"], "measure": ["_measure", "read"],
 	"check_interference": ["_check_interference", "read"], "screenshot": ["_screenshot", "read"],
-	"export_part": ["_export_part", "both"],
+	"export_part": ["_export_part", "both"], "mass_properties": ["_mass", "read"],
 }
 
 var t: AiTools
@@ -312,6 +319,47 @@ static func _named(owner: Array, names: Dictionary, i: Variant) -> Dictionary:
 	return {"id": id, "name": names.get(id, "")}
 
 
+# ---------------------------------------------------------------- kütle
+
+func _mass(a: Dictionary) -> Dictionary:
+	if t.in_assembly():
+		if a.get("coordinate_system_id") != null:
+			return AiTools.fail("coordinate_system_id can only be used with a part.")
+		var mt: Dictionary = app.asm_mode.mass_totals()
+		return AiTools.ok({"mass_g": AiTools.r(float(mt["mass"])), "volume_mm3": AiTools.r(float(mt["volume"])), "center_of_mass": AiTools.a3(mt["center"]),
+			"note": "Moments of inertia are only available for parts."})
+	var m: ModelMesh = app.viewport.model
+	if m.is_empty():
+		return AiTools.fail("There is no solid model yet.")
+	var mp := BodyProps.mass(app.doc, m)
+	var cs := {}
+	if a.get("coordinate_system_id") != null:
+		var f := t.feature_of(a, "coordinate_system_id")
+		cs = RefGeom.csys_of(app.doc, f) if f != null and f.type == "refcsys" else {}
+		if cs.is_empty():
+			return AiTools.fail("coordinate_system_id must be a coordinate system made with create_reference.")
+	var c: Vector3 = mp["center"]
+	var ten: Array = mp["tensor"]
+	if not cs.is_empty():
+		var rows := [cs["x"], cs["y"], cs["z"]]
+		var d0: Vector3 = c - (cs["o"] as Vector3)
+		c = Vector3(d0.dot(rows[0]), d0.dot(rows[1]), d0.dot(rows[2]))
+		var turned := [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
+		for i in 3:
+			for j in 3:
+				for p in 3:
+					for q in 3:
+						turned[i][j] += float(rows[i][p]) * float(ten[p][q]) * float(rows[j][q])
+		ten = turned
+	var d := {"volume_mm3": AiTools.r(float(mp["volume"])), "area_mm2": AiTools.r(float(mp["area"])), "mass_g": AiTools.r(float(mp["mass"])),
+		"center_of_mass": AiTools.a3(c), "inertia_tensor_g_mm2": ten.map(func(row: Array) -> Array: return row.map(func(v: Variant) -> float: return AiTools.r(float(v)))),
+		"principal_moments_g_mm2": (mp["principal"] as Array).map(func(v: Variant) -> float: return AiTools.r(float(v))),
+		"note": "The inertia tensor is at the center of mass%s." % (", along the axes of the coordinate system" if not cs.is_empty() else ", along the part axes")}
+	if app.doc.material == "" and not BodyProps.has_materials(app.doc):
+		d["warning"] = "No material is set, so the density is 1 g/cm3."
+	return AiTools.ok(d)
+
+
 # ---------------------------------------------------------------- görüntü
 
 func _screenshot(a: Dictionary) -> Dictionary:
@@ -332,7 +380,11 @@ func _screenshot(a: Dictionary) -> Dictionary:
 	var section := _section(a)
 	if not t.errs.is_empty():
 		return t.bad_args()
-	var items := _items(only, marked)
+	var exploded := t.boolean(a, "exploded", false)
+	if exploded and (not t.in_assembly() or app.asm_mode.asm.explode.is_empty()):
+		t.errs.append("'exploded' needs an assembly with an exploded view (see exploded_view).")
+	var off: Dictionary = (t.modules[3] as AiAssembly).explode_offsets() if exploded and t.errs.is_empty() else {}
+	var items := _items(only, marked, off)
 	var lines: Array = []
 	if not t.in_assembly() and (items.is_empty() or t.boolean(a, "show_sketches", false)):
 		lines = _sketch_lines()
@@ -346,7 +398,7 @@ func _screenshot(a: Dictionary) -> Dictionary:
 		var c := t.point(a, "center")
 		box = AABB(c - Vector3.ONE * size * 0.5, Vector3.ONE * size)
 	elif not zoom.is_empty():
-		box = AiShot.bounds(_items(zoom, []))
+		box = AiShot.bounds(_items(zoom, [], off))
 	else:
 		box = AiShot.bounds(items)
 		for k in lines.size():
@@ -402,7 +454,7 @@ func _section(a: Dictionary) -> Dictionary:
 
 
 ## Çizilecek modeller. only / marked: parçada gövde, montajda bileşen kimlikleri.
-func _items(only: Array, marked: Array) -> Array:
+func _items(only: Array, marked: Array, off := {}) -> Array:
 	var out: Array = []
 	if t.in_assembly():
 		var am: AssemblyMode = app.asm_mode
@@ -416,7 +468,7 @@ func _items(only: Array, marked: Array) -> Array:
 			if p.get("model") == null or (not only.is_empty() and not only.has(id)) or bool(c.get("suppressed", false)) or (bool(c.get("hidden", false)) and not only.has(id)):
 				continue
 			var col: Variant = p.get("color")
-			out.append({"model": p["model"], "xf": c["xf"], "color": AiShot.MARK if marked.has(id) else (col if col is Color else AssemblyView.PALETTE[idx % AssemblyView.PALETTE.size()])})
+			out.append({"id": id, "material": str(p.get("material", "")), "model": p["model"], "xf": (c["xf"] as Transform3D).translated(off.get(id, Vector3.ZERO)), "color": AiShot.MARK if marked.has(id) else (col if col is Color else AssemblyView.PALETTE[idx % AssemblyView.PALETTE.size()])})
 		return out
 	var m: ModelMesh = app.viewport.model
 	if m.is_empty():
@@ -473,23 +525,39 @@ func _export_part(a: Dictionary) -> Dictionary:
 			t.errs.append("body_ids can only be used with a part. In an assembly use separate.")
 		else:
 			t.check_revision(a)
+	var sketch: CadFeature = null
+	if fmt.begins_with("sketch_"):
+		sketch = (t.modules[1] as AiPart)._sketch_of(a)
 	if not t.errs.is_empty():
 		return t.bad_args()
-	if not app._export_has_mesh():
+	if (separate or not only.is_empty()) and not fmt in PIECES:
+		return AiTools.fail("This format cannot be written as separate bodies.")
+	if fmt == "assembly_template" and not t.in_assembly() or (fmt in NATIVE or sketch != null) and t.in_assembly():
+		return AiTools.fail("This format is for %s." % ("assemblies" if fmt == "assembly_template" else "parts"))
+	if fmt in ["drawing_file", "drawing_template"] and (app.doc.drawings as Array).is_empty():
+		return AiTools.fail("This part has no drawing yet. Use create_drawing first.")
+	var image: bool = str(f["need"]) == "image"
+	if image and DisplayServer.get_name() == "headless":
+		return AiTools.fail("No picture is available because DIY.CAD is running without a window.")
+	if sketch == null and not image and not fmt in NATIVE + ["assembly_template"] and not app._export_has_mesh():
 		return AiTools.fail("There is no solid model to export.")
 	var why := t.brep_problem()
 	if why != "" and (str(f["need"]) == "brep" or separate or not only.is_empty()):
 		return AiTools.fail(why)
 	if separate or not only.is_empty():
 		return await _export_pieces(n.get_basename(), fmt, ext, overwrite, separate, only)
-	if t.in_assembly() and fmt == "iges":
-		return AiTools.fail("Assemblies cannot be exported as IGES. Use step.")
+	if t.in_assembly() and fmt in ["iges", "brep"]:
+		return AiTools.fail("Assemblies cannot be exported in this format. Use step.")
 	var out := t.output_file(n, overwrite)
 	if out.has("error"):
 		return AiTools.fail(out["error"])
 	var p := str(out["path"])
 	var k: GeoKernel = app.viewport.kernel
-	var waits := why == "" and (fmt in ["step", "iges", "stl"] if not t.in_assembly() else fmt == "step")
+	if sketch != null:
+		var err := Exporters.write_dxf(p, sketch.sketch) if fmt == "sketch_dxf" else Exporters.write_svg(p, sketch.sketch)
+		var sres := t.written(out) if err == OK else {}
+		return AiTools.ok({"status": "exported"}.merged(sres)) if not sres.is_empty() else AiTools.fail("The sketch could not be written.")
+	var waits := why == "" and (fmt in STEPS + ["iges", "brep", "stl"] if not t.in_assembly() else fmt in STEPS)
 	if waits:
 		# OpenCASCADE arka planda yazar: sonucu bekle
 		var results: Array = []
@@ -569,9 +637,11 @@ func _export_pieces(base: String, fmt: String, ext: String, overwrite: bool, sep
 
 
 func _write_piece(j: Dictionary, fmt: String, path: String) -> String:
-	if fmt in ["stl", "step", "iges"]:
+	if fmt in STEPS + ["stl", "iges", "brep"]:
 		var k: GeoKernel = app.viewport.kernel
 		var opts := {"bodies": j["bodies"]}
+		if fmt in STEPS:
+			opts["schema"] = str(ExportFormats.by_id(str(EXPORTS[fmt]))["schema"])
 		if j["store"] != "":
 			opts["store"] = j["store"]
 		if fmt == "stl":
@@ -580,7 +650,7 @@ func _write_piece(j: Dictionary, fmt: String, path: String) -> String:
 		var results: Array = []
 		var on_done := func(res: Dictionary) -> void: results.append(res)
 		k.export_done.connect(on_done)
-		if k.request_export(fmt, path, opts):
+		if k.request_export("step" if fmt in STEPS else fmt, path, opts):
 			while results.is_empty() and t.left():
 				await app.get_tree().process_frame
 		k.export_done.disconnect(on_done)

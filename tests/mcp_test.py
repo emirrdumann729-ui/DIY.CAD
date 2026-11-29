@@ -21,7 +21,7 @@ import tempfile
 import threading
 import time
 
-import mcp_tools
+import mcp_more
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HELPER = os.path.join(ROOT, "build", "diycad-mcp.exe")
@@ -508,7 +508,7 @@ def main():
                     test_modeling(m, work, kernel == "occ", os.path.join(tmp, "shot_%s.png" % kernel))
                     test_files(m, work)
                 if kernel == "occ":
-                    suite = mcp_tools.Suite(m, work, check, tmp, read_dir)
+                    suite = mcp_more.More(m, work, check, tmp, read_dir)
                     if a.only:
                         m.good("save_part", name="plaka")
                         getattr(suite, a.only)()

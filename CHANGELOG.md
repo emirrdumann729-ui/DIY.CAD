@@ -2,6 +2,23 @@
 
 Detailed feature list: [ROADMAP.md](ROADMAP.md). Usage: [README.md](README.md).
 
+## 0.11.0
+- **The AI connection can now use almost every feature of DIY.CAD** (80 commands, previously 60). Only macros, plugins, program settings and folder access stay closed to it, on purpose:
+  - **Sketches:** ellipses, parabolas and text; trim, extend, offset, mirror, fillet, chamfer, move, patterns, blocks, and edges projected from the model. Several edits are made in one step, and if one fails, nothing changes.
+  - **Modeling:** extrudes up to a face, the next face or a point, in two directions, as thin walls and from selected regions; revolves around a sketch line or an axis; sweeps with a guide curve; domes, raised and engraved shapes and text, also wrapped around cylinders; curves projected onto faces; inch holes; patterns in two directions, along curves, at given positions and of whole bodies; tangent planes, axes from faces, points and coordinate systems; feature order and rollback; units; mass properties with inertia; per-axis scaling and stretching of imported models.
+  - **Sheet metal, weldments and surfaces:** flanges, hems, flat patterns and their DXF files, structural members with a cut list, and every surface command.
+  - **Assemblies:** component patterns, exploded views and motion studies. A motion study moves a joint or component step by step, also in closed loops and with gears, can check for collisions at every step, and puts everything back.
+  - **Drawings:** reading and editing existing sheets: detail, auxiliary and broken views, all dimension types with tolerances, notes, geometric tolerances, surface finish, weld and datum symbols, revisions, title block and sheet settings.
+  - **Analysis and manufacturing:** static stress analysis with a color picture, draft analysis, G-code files (with warnings; nothing is sent to a machine), and configurations with a CSV table.
+  - **Output:** every format that DIY.CAD can write, opening templates and drawing files, and realistic pictures with lighting, materials and decals.
+- **Fixed: some letters were missing from raised or engraved text.** Shapes whose center of mass lies outside them, such as D, O and Y, were left out.
+- **Fixed: CAM toolpaths could cut up to 0.25 mm into outside corners.** Rounded corners were too coarse; toolpaths are now accurate to about 0.005 mm. **If you made G-code with an older version, create it again.**
+- **Fixed: CAM pockets could leave uncut material around islands.** There is now a pass around each island.
+- **Safer G-code:** a part name can no longer become a machine command in the G-code file.
+- **Fixed: shadows in Visualization** were blurred, faded or in the wrong place in the normal (parallel) view, and lighter than the floor or blue. They are now sharp, in the right place and dark.
+- **Fixed: signs of tolerances in drawings.** A negative upper deviation was written as "+-0.02", and a positive lower deviation gave the wrong limit dimension. Check drawings with such tolerances.
+- **Stress analysis reports parts that are not held firmly enough** instead of showing unusable results.
+
 ## 0.10.0
 - **The AI connection can now build whole products, not just single parts** (60 commands, previously 27):
   - **Assemblies:** insert parts, sub-assemblies and standard parts (bolts, nuts, washers, pins, bearings) at an exact position and rotation, add and edit mates, and save and open assemblies. A new mate moves as little as possible: first one component, then everything with the joint values kept.

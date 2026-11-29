@@ -12,6 +12,9 @@ var target := Vector3.ZERO
 var view_size := 200.0          # görünen yükseklik (mm)
 var orient := Basis.IDENTITY    # kamera yönelimi (x sağ, y yukarı, z geriye)
 var perspective := false
+## Gerçekçi görünümde gölge düşüren her şeyi kapsar, yoksa boştur. Gölge haritası kameradan modele kadar olan
+## mesafeye yayılır: paralel görünümün 50 m uzaktaki kamerasıyla gölgeler bulanık lekelere dönüşür.
+var shadow_box := AABB()
 
 var _anim_t := 1.0
 var _anim_dur := 0.35
@@ -64,6 +67,11 @@ func apply() -> void:
 		dist = ORTHO_DIST
 		near = 10.0
 		far = ORTHO_DIST * 2.0
+		if shadow_box.size.length() > 0.0:
+			var reach := maxf(shadow_box.size.length() * 4.0, view_size * 2.0)
+			dist = (shadow_box.get_center() - target).dot(orient.z) + reach
+			near = reach * 0.001
+			far = reach * 2.0
 	global_transform = Transform3D(orient, target + orient.z * dist)
 	view_changed.emit()
 

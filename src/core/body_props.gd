@@ -21,7 +21,7 @@ static func exact_box(model: ModelMesh) -> AABB:
 	for b in raw:
 		lo = lo.min(ModelMesh._v3(b["min"]))
 		hi = hi.max(ModelMesh._v3(b["max"]))
-	return AABB(lo, hi - lo)
+	return AABB(lo, hi - lo).merge(model.aabb)      # katıların yanında yüzey gövdeleri de olabilir
 
 
 ## Yüzün en büyük üçgeninin ortası (yüzün kesinlikle üzerinde)

@@ -394,10 +394,10 @@ static func dim_text(a: Dictionary, value: float) -> Dictionary:
 		"sym":
 			extra = " ±" + _len(up)
 		"dev":
-			stack = ["+" + _len(up), ("-" if lo > 0 else "+") + _len(absf(lo))]
+			stack = [("+" if up >= 0.0 else "-") + _len(absf(up)), ("-" if lo > 0.0 else "+") + _len(absf(lo))]
 		"limit":
 			var lu := _len(value + up)
-			var ll := _len(value - absf(lo))
+			var ll := _len(value - lo)      # lo: alt sapmanın eksi işaretlisi (0.1 → −0.1)
 			main = pre
 			stack = [lu, ll]
 		"fit":

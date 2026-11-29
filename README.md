@@ -7,7 +7,7 @@
 A **parametric, feature-based** CAD program written in Godot 4.7.
 Goals and phases: [ROADMAP.md](ROADMAP.md)
 
-**Current version: 0.10.0 — your own AI app (Claude, ChatGPT...) can design parts, assemblies with joints and technical drawings in DIY.CAD, new logo, complete Turkish / English / German / Russian / Chinese UI, one Export dialog for 40+ formats, STL import (per-axis scale, regional stretch, tapered growth, protected region) + Phase 9 (complete): background mesh processing, LOD for large assemblies, plugins, Windows packaging, auto-save, keyboard shortcuts, mouse gestures, macros** (previous: Phase 8). Release notes: [CHANGELOG.md](CHANGELOG.md)
+**Current version: 0.11.0 — your own AI app (Claude, ChatGPT...) can use almost every modeling, assembly, drawing, sheet metal, analysis and export feature of DIY.CAD, new logo, complete Turkish / English / German / Russian / Chinese UI, one Export dialog for 40+ formats, STL import (per-axis scale, regional stretch, tapered growth, protected region) + Phase 9 (complete): background mesh processing, LOD for large assemblies, plugins, Windows packaging, auto-save, keyboard shortcuts, mouse gestures, macros** (previous: Phase 8). Release notes: [CHANGELOG.md](CHANGELOG.md)
 
 The user interface is Turkish by default; switch to English, German, Russian or Chinese under **Tools → Options → General → Language** (applies instantly) or start with `--lang=en` (`de`, `ru`, `zh`). Menu and tool names below are given as they appear in the English UI.
 
@@ -28,7 +28,7 @@ Godot is only needed to run from source or to change the code (see below).
 
 ## Let your AI use DIY.CAD (Claude, ChatGPT)
 
-Your own AI app can use DIY.CAD for you: it creates parts, assemblies and technical drawings, changes dimensions, measures and checks its work, and saves and exports files while you watch in the DIY.CAD window. It works through the Model Context Protocol (MCP) with **your own account**; no API key, Python or Node is needed.
+Your own AI app can use DIY.CAD for you: it creates parts, assemblies, sheet metal and technical drawings, changes dimensions, measures, analyzes and checks its work, and saves and exports files while you watch in the DIY.CAD window. It works through the Model Context Protocol (MCP) with **your own account**; no API key, Python or Node is needed.
 
 1. Open DIY.CAD and choose **Tools → AI connection...**
 2. Click **Connect** next to your app. This also turns the connection on.
@@ -52,6 +52,10 @@ Your AI app may ask for permission before it uses a DIY.CAD command. Check what 
 - *"Design a robot arm with three joints. Save each part, put them together with joints and limits, check several poses for collisions, then make a PDF drawing with a parts list and an STL file of each part."*
 - *"Put M8 bolts in the holes of this assembly, tell me if anything overlaps and show me a section."*
 - *"Make the wall thickness a variable, so I can change it later in one place."*
+- *"Make a bracket from 2 mm sheet metal, tell me its flat size and export the flat pattern as DXF."*
+- *"Hold this face, push this one with 200 N and show me where the stress is highest."*
+- *"Engrave my name on the top, 0.5 mm deep, and make a realistic picture of the part."*
+- *"Add tolerances, a section view and notes to this drawing, and save it as a PDF."*
 
 Give dimensions in mm, say where holes and cuts go, and ask for a screenshot at the end.
 
@@ -71,13 +75,16 @@ Give dimensions in mm, say where holes and cuts go, and ask for a screenshot at 
 
 If DIY.CAD is closed, it opens by itself when the AI needs it. The ChatGPT and Claude **websites and phone apps cannot connect**, because they cannot reach programs on your computer. Which plans include local MCP servers is decided by the maker of the AI app. If you move DIY.CAD to another folder, click **Connect** again. Click **Remove** before you uninstall it.
 
-**What the AI can do** (60 commands)
-- **Parts:** sketches with dimensions and relations on any plane or face; extrude, revolve, sweep, loft, fillet, chamfer, shell, draft, rib, screw holes, external threads, helixes and springs; patterns and mirrors about any axis or plane; separate bodies (combine, split, move, name, material); variables and equations; STEP, IGES and STL import.
-- **Assemblies:** insert parts, sub-assemblies and standard parts, add mates and joints with limits, and move the joints.
-- **Checks:** overlaps and gaps, distances and angles, size, mass, degrees of freedom, and screenshots with sections, highlighting and zoom.
-- **Files:** save and open parts and assemblies; export to STL, 3MF, STEP, IGES, OBJ, GLB and HTML, also as a separate file for each body or part; technical drawings as PDF, DXF or SVG; parts lists as CSV.
+**What the AI can do** (80 commands)
+- **Sketches:** all shapes including text, dimensions and relations, on any plane or face; trim, extend, offset, mirror, fillet, chamfer, move, patterns, blocks, and edges projected from the model.
+- **Parts:** extrude (also up to a face, in two directions and as thin walls), revolve, sweep (also with a guide curve), loft, fillet, chamfer, shell, draft, rib, dome, raised and engraved text and shapes (also wrapped around a cylinder), metric and inch screw holes, external threads, helixes and springs; patterns along lines, circles and curves, and at given positions; mirrors; separate bodies; variables, equations and configurations with a CSV table; feature order and rollback; units; STEP, IGES and STL import.
+- **Sheet metal, weldments and surfaces:** flanges, hems and flat patterns as DXF; structural members with a cut list; creating, trimming, knitting and thickening surfaces.
+- **Assemblies:** insert parts, sub-assemblies and standard parts, add mates and joints with limits, move the joints, pattern components and make exploded views.
+- **Checks:** overlaps and gaps, distances and angles, size, mass and inertia, degrees of freedom, motion studies (also for closed loops and gears) that check for collisions at every step, static stress analysis, draft analysis, and screenshots with sections, highlighting and zoom.
+- **Drawings:** new and existing sheets; standard, projected, section, detail, auxiliary and broken views; dimensions with tolerances, notes, geometric tolerances, surface finish, weld and datum symbols, balloons, parts lists, title blocks and revisions; saved as PDF, DXF, SVG or Illustrator (`.ai`) files.
+- **Files:** save and open parts, assemblies, templates and drawing files; every export format that DIY.CAD can write (3D formats also as a separate file for each body or part); G-code for 2.5-axis milling; realistic pictures with lighting, materials and decals.
 
-Most of this needs the OpenCASCADE kernel. Without it, only basic commands such as sketches on the standard planes, extrude and revolve work. The AI cannot use sheet metal, weldments, surfaces, analysis or CAM yet.
+Most of this needs the OpenCASCADE kernel. Without it, only basic commands such as sketches on the standard planes, extrude and revolve work. The AI cannot use macros, plugins or program settings, and only you can let it read other folders.
 
 **Safety**
 - The connection is **off by default**. When it is on, "AI" is shown in the status bar; click it to change settings or turn the connection off.
@@ -86,7 +93,7 @@ Most of this needs the OpenCASCADE kernel. Without it, only basic commands such 
 - It can only write files to one work folder (`Documents\DIY.CAD` by default). It can only open files in this folder and in folders that you add in the AI connection window, not in their subfolders. Only you can add or remove these folders. An assembly that it opens still loads the parts it uses, even from other folders.
 - Replaced files and unsaved work are first copied to the `Backups` folder inside the work folder. A part or assembly that you opened from another folder is only saved as a copy.
 - Every change is one undo step (Ctrl+Z), and a change that breaks a feature or a mate is undone automatically. While you are drawing a sketch, editing a feature or selecting mates, the AI cannot change anything.
-- Information about the open part or assembly and screenshots of it are sent to the AI service you use. AI can make mistakes: check dimensions, fits and joint limits before you manufacture anything.
+- Information about the open part or assembly and screenshots of it are sent to the AI service you use. AI can make mistakes: check dimensions, fits and joint limits before you manufacture anything. The stress analysis is an estimate and cannot replace an engineer's check for parts that people's safety depends on. DIY.CAD never controls a machine: check G-code in a simulator, along with the tool, clamps, zero point and cutting values, before you use it.
 - **Connect** only adds a `diycad` entry to the AI app's settings file and first saves a copy of the file next to it (`.diycad-backup`).
 
 ## Screenshots
@@ -366,7 +373,7 @@ occ/          OpenCASCADE server (Python, OCP) — runs with the Python in occ_e
 src/view/     3D view, CAD camera, sketch editor (dimension/relation drawing), axis triad
 src/ui/       Feature tree, property panel, number field, SVG icons, shortcuts (Keymap), mouse gestures (MouseGesture), theme (UiTheme), language (I18n), Options window
 src/io/       Export formats (ExportFormats: mesh, image, XML / ZIP writers), STL, OBJ, DXF, SVG export; STL import
-src/ai/       AI connection: local bridge (AiBridge), shared command code (AiTools), commands for parts (AiPart), measuring / checks / export (AiCheck), assemblies and joints (AiAssembly) and drawings (AiDrawing), offscreen screenshots (AiShot), connecting AI apps (AiClients), window (AiDialog)
+src/ai/       AI connection: local bridge (AiBridge), shared command code (AiTools), commands for parts (AiPart), measuring / checks / export (AiCheck), assemblies and joints (AiAssembly), drawings (AiDrawing, AiSheets), editing sketches (AiSketch), sheet metal / weldments / surfaces / analysis / CAM / configurations (AiSpecial) and realistic pictures (AiRender), offscreen pictures (AiShot), connecting AI apps (AiClients), window (AiDialog)
 mcp/          MCP server diycad-mcp.exe (C#): source, tool list (make_tools.py writes tools.json), build_mcp.bat
 src/special/  Phase 8: sheet metal (SheetMetal), weldments (Weldment), configurations (Configs), surfaces (Surfaces), static + draft analysis (Fea), CAM (Cam), UI + visualization (SpecialUI)
 src/assembly/ Assembly: document (CadAssembly), mate solver (MateSolver), reference geometry (MateGeom), view (AssemblyView), mode controller (AssemblyMode), fasteners (Toolbox), LOD (AsmLod)
@@ -374,7 +381,7 @@ src/drawing/  Drawings: data model and projection geometry (Drawing), sheet rend
 branding/     Logo, icon and splash images (tools/make_icon.gd builds icon.ico from them)
 plugins/      Sample plugins (Quick Box, Part Info); src/core/plugin_api.gd + plugins.gd
 macros/       Sample macros; i18n/ dictionaries and help (en, de, ru, zh); installer/ Inno Setup script; tools/ icon generator
-tests/        selftest.gd (unit), solver_test.gd (constraint solver), ops_test.gd (sketch operations), drawing_test.gd (drawings), assembly_test.gd (mate solver), special_test.gd (sheet metal, weldments, configurations, CAM, analysis), pro_test.gd (settings, shortcuts, macros, language, STL import), ai_test.gd (AI connection), occ_test.gd (B-rep), ui_flow.gd (end-to-end), mcp_test.py + mcp_tools.py (AI connection end-to-end, including a robot arm)
+tests/        selftest.gd (unit), solver_test.gd (constraint solver), ops_test.gd (sketch operations), drawing_test.gd (drawings), assembly_test.gd (mate solver), special_test.gd (sheet metal, weldments, configurations, CAM, analysis), pro_test.gd (settings, shortcuts, macros, language, STL import), ai_test.gd (AI connection), occ_test.gd (B-rep), ui_flow.gd (end-to-end), mcp_test.py + mcp_tools.py + mcp_more.py (AI connection end-to-end, including a robot arm; results are compared with calculated values)
 ```
 
 The `.dcad` file format is human-readable JSON. Source code comments are in Turkish.

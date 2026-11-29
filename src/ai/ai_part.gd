@@ -9,14 +9,26 @@ const OPERATIONS := ["add", "cut", "new_body"]
 
 ## Özellik türü -> {araç parametresi: CadFeature.params anahtarı}. get_state gösterir, edit_feature ve set_equation kullanır.
 const FIELDS := {
-	"extrude": {"depth": "depth", "reverse": "reverse"},
+	"extrude": {"depth": "depth", "depth2": "depth2", "thin": "thin", "face_offset": "face_off", "reverse": "reverse"},
 	"revolve": {"angle": "angle", "reverse": "reverse"},
 	"fillet": {"radius": "r", "end_radius": "r2"},
 	"chamfer": {"distance": "d", "distance2": "d2", "angle": "angle"},
 	"shell": {"thickness": "t"},
 	"hole": {"depth": "depth"},
-	"lpattern": {"spacing": "spacing1", "count": "count1", "reverse": "rev1"},
+	"lpattern": {"spacing": "spacing1", "count": "count1", "reverse": "rev1", "spacing2": "spacing2", "count2": "count2", "reverse2": "rev2"},
 	"cpattern": {"count": "count", "angle": "angle"},
+	"cvpattern": {"count": "count", "spacing": "spacing"},
+	"dome": {"height": "height"},
+	"wrap": {"depth": "depth"},
+	"emboss": {"depth": "depth", "reverse": "reverse"},
+	"sm_base": {"thickness": "T", "bend_radius": "R", "k_factor": "K", "depth": "depth", "reverse": "reverse", "flip": "flip"},
+	"sm_edge": {"length": "L", "angle": "A", "bend_radius": "R", "start_gap": "off1", "end_gap": "off2", "flip": "flip"},
+	"weld": {"rotation": "rot"},
+	"srf_extrude": {"depth": "depth", "reverse": "reverse"},
+	"srf_revolve": {"angle": "angle"},
+	"srf_offset": {"offset": "d"},
+	"srf_thicken": {"thickness": "t", "flip": "flip"},
+	"srf_trim": {"offset": "off", "flip": "flip"},
 	"refplane": {"offset": "dist", "angle": "angle"},
 	"helix": {"pitch": "pitch", "turns": "turns", "height": "height"},
 	"draft": {"angle": "angle", "reverse": "reverse"},
@@ -28,7 +40,14 @@ const FIELDS := {
 const RELATIONS := ["horizontal", "vertical", "parallel", "perpendicular", "collinear", "equal", "concentric", "tangent",
 	"coincident", "midpoint", "symmetric", "fix"]
 
+const ENDS := {"blind": "blind", "midplane": "midplane", "through": "through", "to_next": "next", "to_vertex": "vertex",
+	"to_face": "face", "offset_from_face": "face_offset"}
+const THIN_SIDES := {"middle": "mid", "side_1": "a", "side_2": "b"}
+
 const HANDLERS := {
+	"shape_face": ["_shape_face", "part"], "custom_pattern": ["_custom_pattern", "part"],
+	"create_reference": ["_create_reference", "part"], "arrange_features": ["_arrange_features", "part"],
+	"set_units": ["_set_units", "part"],
 	"create_sketch": ["_create_sketch", "part"], "update_sketch": ["_update_sketch", "part"], "move_sketch": ["_move_sketch", "part"],
 	"get_sketch": ["_get_sketch", "read"], "edit_constraints": ["_edit_constraints", "part"],
 	"extrude": ["_extrude", "part"], "revolve": ["_revolve", "part"], "sweep": ["_sweep", "part"], "loft": ["_loft", "part"],
@@ -81,7 +100,25 @@ func feature_info(f: CadFeature) -> Dictionary:
 	if f.type in ["extrude", "revolve", "sweep", "loft"]:
 		d["operation"] = "cut" if f.is_cut() else ("add" if bool(f.params.get("merge", true)) else "new_body")
 	if f.type in ["extrude", "hole"]:
-		d["end"] = str(f.params.get("end", "blind"))
+		var end := str(f.params.get("end", "blind"))
+		d["end"] = str(ENDS.find_key(end)) if ENDS.values().has(end) else end
+	if f.type == "extrude" and bool(f.params.get("dir2", false)):
+		d["end2"] = str(ENDS.find_key(str(f.params.get("end2", "blind"))))
+	if f.params.get("guide") is Dictionary and (f.params["guide"] as Dictionary).has("id"):
+		d["guide_id"] = int(f.params["guide"]["id"])
+	if f.params.get("curve") is Dictionary and (f.params["curve"] as Dictionary).has("id"):
+		d["path_id"] = int(f.params["curve"]["id"])
+	for k in {"wtype": "style", "etype": "style", "ptype": "profile", "psize": "size", "corner": "corner"}:
+		if f.params.has(k):
+			d[{"wtype": "style", "etype": "style", "ptype": "profile", "psize": "size", "corner": "corner"}[k]] = str(f.params[k])
+	if f.type == "sm_base" and bool(f.params.get("flat", false)):
+		d["flat_pattern_shown"] = true
+	if f.type == "refpoint":
+		d["point"] = AiTools.a3(RefGeom.point_of(f))
+	if f.type == "refcsys":
+		var cs := RefGeom.csys_of(app.doc, f)
+		if not cs.is_empty():
+			d.merge({"origin": AiTools.a3(cs["o"]), "x_axis": AiTools.a3(cs["x"]), "y_axis": AiTools.a3(cs["y"]), "z_axis": AiTools.a3(cs["z"])})
 	if f.type == "hole":
 		d["size"] = str(f.params.get("size", ""))
 	var exprs := Equations.feature_exprs(f)
@@ -100,6 +137,29 @@ func feature_info(f: CadFeature) -> Dictionary:
 func _fields(f: CadFeature) -> Dictionary:
 	var out: Dictionary = (FIELDS.get(f.type, {}) as Dictionary).duplicate()
 	match f.type:
+		"extrude":
+			var end := str(f.params.get("end", "blind"))
+			if not end in ["blind", "midplane"]:
+				out.erase("depth")
+			if end != "face_offset":
+				out.erase("face_offset")
+			if not bool(f.params.get("dir2", false)) or str(f.params.get("end2", "blind")) != "blind":
+				out.erase("depth2")
+			if float(f.params.get("thin", 0.0)) <= 0.0:
+				out.erase("thin")
+		"lpattern":
+			if not bool(f.params.get("use2", false)):
+				for k in ["spacing2", "count2", "reverse2"]:
+					out.erase(k)
+		"cvpattern":
+			if bool(f.params.get("equal", true)):
+				out.erase("spacing")
+		"wrap":
+			if str(f.params.get("wtype", "")) == "scribe":
+				out.clear()
+		"sm_edge":
+			if float(f.params.get("R", -1.0)) <= 0.0:
+				out.erase("bend_radius")
 		"refplane":
 			out.erase("angle" if str(f.params.get("mode", "offset")) != "angle" else "offset")
 			if not str(f.params.get("mode", "offset")) in ["offset", "angle"]:
@@ -412,11 +472,46 @@ static func _add_entity(sk: Sketch, e: Dictionary, cache: Dictionary) -> String:
 				if not pids.is_empty() and pids[pids.size() - 1] == id:
 					return "two neighbouring points are the same."
 				pids.append(id)
-			sk.add_spline(pids)
+			sk.add_spline(pids, bool(e.get("construction", false)))
+		"ellipse":
+			var rx := _size(e, "radius_x")
+			var ry := _size(e, "radius_y")
+			var er: Variant = e.get("rotation", 0.0)
+			if c == null or rx <= 0.0 or ry <= 0.0 or not AiTools.is_num(er):
+				return "an ellipse needs center [x, y], radius_x and radius_y (at least 0.001); rotation is in degrees."
+			var dir := deg_to_rad(float(er)) + (0.0 if rx >= ry else PI * 0.5)      # büyük eksen yönü
+			sk.add_ellipse(sk.add_point(c), sk.add_point((c as Vector2) + Vector2.from_angle(dir) * maxf(rx, ry)), minf(rx, ry),
+				bool(e.get("construction", false)))
+		"parabola":
+			var pv: Variant = AiTools.vec2(e.get("vertex"))
+			var pf: Variant = AiTools.vec2(e.get("focus"))
+			var half := _size(e, "half_width")
+			if pv == null or pf == null or half <= 0.0 or (pv as Vector2).distance_to(pf) < 0.001:
+				return "a parabola needs two different points, vertex and focus, and half_width (from the axis to each end)."
+			var fl := (pv as Vector2).distance_to(pf)
+			var u := ((pf as Vector2) - (pv as Vector2)) / fl
+			var fr := {"v": pv, "u": u, "w": Vector2(-u.y, u.x), "fl": fl}
+			var ea := _pt(sk, Sketch.parabola_point(fr, -half), cache)
+			var eb := _pt(sk, Sketch.parabola_point(fr, half), cache)
+			sk.add_parabola(sk.add_point(pv), sk.add_point(pf), ea, eb, bool(e.get("construction", false)))
+			if e.get("closed") == true:
+				sk.add_line(eb, ea)
+		"text":
+			var tp: Variant = AiTools.vec2(e.get("position", [0, 0]))
+			var th := _size(e, "height")
+			var tx: Variant = e.get("text")
+			if tp == null or th <= 0.0 or not (tx is String) or (tx as String).strip_edges() == "" or (tx as String).length() > 100:
+				return "a text needs position [x, y] (the left end of its baseline), height and text (1 to 100 characters)."
+			for ch in tx as String:
+				if AiTools.hidden_char(ch.unicode_at(0)):
+					return "the text must not contain control or invisible characters."
+			if TextOutline.loops(tx, th).is_empty():
+				return "this text has no outlines in the font."
+			sk.add_text(sk.add_point(tp), tx, th)
 		"path":
 			return _add_path(sk, e, cache)
 		_:
-			return "type must be rectangle, circle, polygon, slot, line, path or spline."
+			return "type must be rectangle, circle, ellipse, polygon, slot, line, path, spline, parabola or text."
 	return ""
 
 
@@ -476,9 +571,18 @@ func _get_sketch(a: Dictionary) -> Dictionary:
 		var d := {"id": int(e["id"]), "type": str(e["type"]), "point_ids": Sketch.entity_point_ids(e)}
 		if bool(e.get("construction", false)):
 			d["construction"] = true
-		if str(e["type"]) in ["circle", "arc"]:
-			d["radius"] = AiTools.r(sk.entity_radius(e))
-			d["center_id"] = int(e["c"])
+		match str(e["type"]):
+			"circle", "arc":
+				d["radius"] = AiTools.r(sk.entity_radius(e))
+				d["center_id"] = int(e["c"])
+			"ellipse":
+				d.merge({"center_id": int(e["c"]), "major_end_id": int(e["m"]), "minor_radius": AiTools.r(float(e["rb"]))})
+			"parabola":
+				d.merge({"vertex_id": int(e["v"]), "focus_id": int(e["f"])})
+			"text":
+				d.merge({"text": str(e["text"]), "height": AiTools.r(float(e["h"]))})
+		if sk.block_of_entity(int(e["id"])) >= 0:
+			d["block"] = str(sk.blocks[sk.block_of_entity(int(e["id"]))].get("name", ""))
 		ents.append(d)
 	var cons: Array = []
 	for c in sk.constraints.slice(0, 300):
@@ -697,34 +801,86 @@ func _solid(type: String, prefix: String, p: Dictionary, op: String) -> Dictiona
 	return await t.add_feature(type, prefix + ("-Kesme" if op == "cut" else ""), p, {"solid": true})
 
 
+func _regions(a: Dictionary, f: CadFeature, p: Dictionary) -> void:
+	if a.get("regions") == null:
+		return
+	var raw: Variant = a["regions"]
+	if not (raw is Array) or (raw as Array).is_empty() or (raw as Array).size() > 100:
+		t.errs.append("'regions' must be a list of 1 to 100 points [x, y].")
+		return
+	var out: Array = []
+	for q in raw:
+		var v: Variant = AiTools.vec2(q)
+		if v == null:
+			t.errs.append("Every point in 'regions' must be [x, y].")
+			return
+		out.append([(v as Vector2).x, (v as Vector2).y])
+	if f != null and CsgKernel.region_loops(f.sketch, out).is_empty():
+		t.errs.append("There is no closed region at these points.")
+	p["regions"] = out
+
+
 func _extrude(a: Dictionary) -> Dictionary:
-	var f := _closed_sketch(a)
+	var thin := t.num(a, "thin", 0.001, AiTools.MAX_COORD) if a.get("thin") != null else 0.0
+	var f := _sketch_of(a) if thin > 0.0 or a.get("regions") != null else _closed_sketch(a)
 	var op := t.choice(a, "operation", OPERATIONS, "add")
-	var end := t.choice(a, "end", ["blind", "midplane", "through"], "blind")
-	var depth := t.num(a, "depth", 0.001, AiTools.MAX_COORD, 10.0 if end == "through" else null)
+	var end := t.choice(a, "end", ENDS.keys(), "blind")
+	var needs_depth := end in ["blind", "midplane"]
+	var depth := t.num(a, "depth", 0.001, AiTools.MAX_COORD, null if needs_depth else 10.0)
 	var rev := t.boolean(a, "reverse", false)
 	var draft := t.num(a, "draft_angle", -80.0, 80.0, 0.0)
 	if end == "through" and op != "cut":
 		t.errs.append("end 'through' can only be used with operation 'cut'.")
-	if draft != 0.0 and t.brep_problem() != "":
-		t.errs.append(t.brep_problem())
 	var p := {}
+	match end:
+		"to_vertex":
+			p["vertex"] = app._arr3(t.point(a, "vertex"))
+		"to_face", "offset_from_face":
+			t.check_revision(a)
+			var fid := t.integer(a, "face_id", 0, 1000000)
+			if t.errs.is_empty():
+				p["face"] = t.face_ref(fid, false)
+			if end == "offset_from_face":
+				p["face_off"] = t.num(a, "face_offset", -AiTools.MAX_COORD, AiTools.MAX_COORD)
+	if a.get("end2") != null:
+		if end == "midplane":
+			t.errs.append("end2 cannot be used with end 'midplane'.")
+		var end2 := t.choice(a, "end2", ["blind", "through", "to_next"])
+		p.merge({"dir2": true, "end2": ENDS[end2], "depth2": t.num(a, "depth2", 0.001, AiTools.MAX_COORD, null if end2 == "blind" else 10.0)})
+		if end2 == "through" and op != "cut":
+			t.errs.append("end2 'through' can only be used with operation 'cut'.")
+	if thin > 0.0:
+		p.merge({"thin": thin, "thin_side": THIN_SIDES[t.choice(a, "thin_side", THIN_SIDES.keys(), "middle")]})
+	_regions(a, f, p)
+	if (draft != 0.0 or thin > 0.0 or p.has("dir2") or not end in ["blind", "midplane", "through", "to_vertex"]) and t.brep_problem() != "":
+		t.errs.append(t.brep_problem())
 	_targets(a, op, p)
 	if not t.errs.is_empty():
 		return t.bad_args()
-	p.merge({"sketch": f.id, "depth": depth, "end": end, "reverse": rev})
+	p.merge({"sketch": f.id, "depth": depth, "end": ENDS[end], "reverse": rev})
 	if draft != 0.0:
 		p.merge({"draft": absf(draft), "draft_out": draft < 0.0})
 	return await _solid("extrude", "Ekstrüzyon", p, op)
 
 
 func _revolve(a: Dictionary) -> Dictionary:
-	var f := _closed_sketch(a)
+	var f := _sketch_of(a) if a.get("regions") != null else _closed_sketch(a)
 	var op := t.choice(a, "operation", OPERATIONS, "add")
-	var axis := t.choice(a, "axis", ["x", "y"], "y")
+	var axis: Variant = "y"
+	if a.get("axis_line_id") != null:
+		axis = t.integer(a, "axis_line_id", 0, 1000000000)
+		if f != null and str(f.sketch.get_entity(axis).get("type", "")) != "line":
+			t.errs.append("'axis_line_id' must be a line of this sketch (see get_sketch).")
+	elif a.get("axis_id") != null:
+		axis = t.axis_value(a)
+		if t.errs.is_empty() and CsgKernel.revolve_axis(f, axis, app.doc).is_empty():
+			t.errs.append("The axis must lie in the plane of the sketch.")
+	else:
+		axis = t.choice(a, "axis", ["x", "y"], "y")
 	var angle := t.num(a, "angle", 0.1, 360.0, 360.0)
 	var rev := t.boolean(a, "reverse", false)
 	var p := {}
+	_regions(a, f, p)
 	_targets(a, op, p)
 	if not t.errs.is_empty():
 		return t.bad_args()
@@ -756,6 +912,12 @@ func _sweep(a: Dictionary) -> Dictionary:
 	if not t.errs.is_empty():
 		return t.bad_args()
 	p.merge({"sketch": f.id, "path": path})
+	if a.get("guide_id") != null:
+		p["guide"] = _path_ref(a, "guide_id")
+		if not t.errs.is_empty():
+			return t.bad_args()
+		if twist != 0.0:
+			return AiTools.fail("Use either guide_id or twist, not both.")
 	if twist != 0.0:
 		p["twist"] = twist
 	return await _solid("sweep", "Süpürme", p, op)
@@ -782,6 +944,8 @@ func _loft(a: Dictionary) -> Dictionary:
 
 ## Uzayda doğru parçalarından yol; köşeler istenirse küçük doğrularla yuvarlatılır
 func _create_path(a: Dictionary) -> Dictionary:
+	if a.get("project_sketch_id") != null:
+		return await _project_curve(a)
 	var raw: Variant = a.get("points")
 	var rad := t.num(a, "corner_radius", 0.0, AiTools.MAX_COORD, 0.0)
 	if not (raw is Array) or (raw as Array).size() < 2 or (raw as Array).size() > 200:
@@ -822,6 +986,22 @@ func _create_path(a: Dictionary) -> Dictionary:
 		doc.add_feature(f)
 		return f.id
 	return await t.apply(change, {"segments": pts.size() - 1})
+
+
+## Taslak eğrisini, taslağın normali yönünde bir yüze izdüşürür
+func _project_curve(a: Dictionary) -> Dictionary:
+	var why := t.brep_problem()
+	if why != "":
+		return AiTools.fail(why)
+	var f := _sketch_of(a, "project_sketch_id")
+	t.check_revision(a)
+	var fid := t.integer(a, "face_id", 0, 1000000)
+	if t.errs.is_empty() and f.sketch.curve_chains().is_empty():
+		t.errs.append("This sketch has no curve.")
+	var ref := t.face_ref(fid, false) if t.errs.is_empty() else {}
+	if not t.errs.is_empty():
+		return t.bad_args()
+	return await t.add_feature("projcurve", "ProjeksiyonEğrisi", {"sketch": f.id, "face": ref})
 
 
 ## Köşeyi yay üzerindeki noktalarla değiştirir (yarıçap sığmazsa boş)
@@ -1032,6 +1212,34 @@ func _draft(a: Dictionary) -> Dictionary:
 	return await t.add_feature("draft", "Eğim", {"angle": angle, "faces": refs, "neutral": nref, "reverse": rev}, {"solid": true})
 
 
+## Kubbe (düz yüz), kabartma / oyma / çizgi (taslaktan; face_id silindir ise yüzeye sarılır)
+func _shape_face(a: Dictionary) -> Dictionary:
+	var why := t.brep_problem()
+	if why != "":
+		return AiTools.fail(why)
+	var type := t.choice(a, "type", ["dome", "emboss", "deboss", "scribe"])
+	var ref := {}
+	if a.get("face_id") != null or type in ["dome", "scribe"]:
+		t.check_revision(a)
+		var fid := t.integer(a, "face_id", 0, 1000000)
+		if t.errs.is_empty():
+			ref = t.face_ref(fid, type == "dome")
+		if t.errs.is_empty() and type != "dome" and str(app.viewport.model.brep_faces[fid].get("type", "")) != "cylinder":
+			t.errs.append("To wrap a sketch, face_id must be a cylindrical face. For other faces, leave out face_id: emboss and deboss then follow the faces that the sketch normal hits.")
+	var size := t.num(a, "depth", 0.001, AiTools.MAX_COORD) if type != "scribe" else 1.0
+	if type == "dome":
+		if not t.errs.is_empty():
+			return t.bad_args()
+		return await t.add_feature("dome", "Kubbe", {"face": ref, "height": size}, {"solid": true})
+	var f := _closed_sketch(a)
+	var rev := t.boolean(a, "reverse", false)
+	if not t.errs.is_empty():
+		return t.bad_args()
+	if not ref.is_empty():
+		return await t.add_feature("wrap", "Sarma", {"sketch": f.id, "face": ref, "wtype": type, "depth": size}, {} if type == "scribe" else {"solid": true})
+	return await t.add_feature("emboss", "Kabartma", {"sketch": f.id, "depth": size, "etype": type, "reverse": rev}, {"solid": true})
+
+
 func _rib(a: Dictionary) -> Dictionary:
 	var why := t.brep_problem()
 	if why != "":
@@ -1049,7 +1257,7 @@ func _hole(a: Dictionary) -> Dictionary:
 		return AiTools.fail(why)
 	t.check_revision(a)
 	var fid := t.integer(a, "face_id", 0, 1000000)
-	var size := t.choice(a, "size", HoleTable.ISO_ORDER)
+	var size := t.choice(a, "size", HoleTable.ISO_ORDER + HoleTable.ANSI_ORDER)
 	var type := t.choice(a, "type", HOLE_TYPES.keys(), "clearance")
 	var fit := t.choice(a, "fit", HoleTable.FITS, "normal")
 	var end := t.choice(a, "end", ["through", "blind"], "through")
@@ -1073,18 +1281,20 @@ func _hole(a: Dictionary) -> Dictionary:
 		if absf(dist) > 0.5:
 			return AiTools.fail("Position %s is %s mm away from the plane of face %d." % [JSON.stringify(q), str(AiTools.r(absf(dist))), fid])
 		pts.append(app._arr3((p as Vector3) - n * dist))
-	return await t.add_feature("hole", "Delik", {"std": "ISO", "htype": HOLE_TYPES[type], "size": size, "fit": fit, "end": end,
+	return await t.add_feature("hole", "Delik", {"std": "ANSI" if size in HoleTable.ANSI_ORDER else "ISO", "htype": HOLE_TYPES[type], "size": size, "fit": fit, "end": end,
 		"depth": depth, "face": ref, "points": pts}, {"solid": true})
 
 
 # ---------------------------------------------------------------- çoğaltma, referans geometri
 
-func _seeds(a: Dictionary, min_count: int) -> Array:
-	var list := t.ids(a, "feature_ids", min_count, 50)
+func _seeds(a: Dictionary) -> Array:
+	var list := t.ids(a, "feature_ids", 0, 50)
 	for id in list:
 		var f: CadFeature = app.doc.get_feature(id)
 		if f == null or not f.type in PATTERN_SEEDS:
 			t.errs.append("Feature %d cannot be repeated: only extrude, revolve, sweep, loft and hole features can." % id)
+	if list.is_empty() and app.viewport.model.is_empty():
+		t.errs.append("There is no solid model yet.")
 	return list
 
 
@@ -1092,53 +1302,88 @@ func _linear_pattern(a: Dictionary) -> Dictionary:
 	var why := t.brep_problem()
 	if why != "":
 		return AiTools.fail(why)
-	var list := _seeds(a, 1)
+	var list := _seeds(a)
 	var dir := t.axis_value(a, null, "direction")
 	var spacing := t.num(a, "spacing", 0.001, AiTools.MAX_COORD)
 	var count := t.integer(a, "count", 2, 200)
 	var rev := t.boolean(a, "reverse", false)
+	var p := {"features": list, "bodies": list.is_empty(), "dir1": dir, "rev1": rev, "spacing1": spacing,
+		"count1": count, "use2": false, "dir2": "z", "spacing2": 10.0, "count2": 2}
+	if a.get("count2") != null:
+		p.merge({"use2": true, "count2": t.integer(a, "count2", 2, 200), "spacing2": t.num(a, "spacing2", 0.001, AiTools.MAX_COORD),
+			"rev2": t.boolean(a, "reverse2", false),
+			"dir2": t.axis_value({"direction2": a.get("direction2"), "axis_id": a.get("axis2_id")}, null, "direction2")}, true)
+		if t.errs.is_empty() and count * int(p["count2"]) > 1000:
+			t.errs.append("A pattern can have at most 1000 copies.")
 	if not t.errs.is_empty():
 		return t.bad_args()
-	return await t.add_feature("lpattern", "Doğrusal Çoğaltma", {"features": list, "bodies": false, "dir1": dir, "rev1": rev, "spacing1": spacing,
-		"count1": count, "use2": false, "dir2": "z", "spacing2": 10.0, "count2": 2}, {"solid": true})
+	return await t.add_feature("lpattern", "Doğrusal Çoğaltma", p, {"solid": true})
 
 
 func _circular_pattern(a: Dictionary) -> Dictionary:
 	var why := t.brep_problem()
 	if why != "":
 		return AiTools.fail(why)
-	var list := _seeds(a, 1)
+	var list := _seeds(a)
 	var axis := t.axis_value(a)
 	var count := t.integer(a, "count", 2, 200)
 	var angle := t.num(a, "angle", 0.1, 360.0, 360.0)
 	if not t.errs.is_empty():
 		return t.bad_args()
-	return await t.add_feature("cpattern", "Dairesel Çoğaltma", {"features": list, "bodies": false, "axis": axis, "count": count,
+	return await t.add_feature("cpattern", "Dairesel Çoğaltma", {"features": list, "bodies": list.is_empty(), "axis": axis, "count": count,
 		"angle": angle, "equal": true}, {"solid": true})
+
+
+## Bir eğri boyunca (path_id) ya da verilen konumlara (offsets) kopyalar
+func _custom_pattern(a: Dictionary) -> Dictionary:
+	var why := t.brep_problem()
+	if why != "":
+		return AiTools.fail(why)
+	var list := _seeds(a)
+	if (a.get("path_id") == null) == (a.get("offsets") == null):
+		t.errs.append("Give either path_id or offsets.")
+	if not t.errs.is_empty():
+		return t.bad_args()
+	var p := {"features": list, "bodies": list.is_empty()}
+	if a.get("offsets") != null:
+		var raw: Variant = a["offsets"]
+		if not (raw is Array) or (raw as Array).is_empty() or (raw as Array).size() > 500:
+			return AiTools.fail("'offsets' must be a list of 1 to 500 vectors [x, y, z].")
+		var out: Array = []
+		for q in raw:
+			var v: Variant = AiTools.vec3(q)
+			if v == null:
+				return AiTools.fail("Every offset must be [x, y, z].")
+			out.append(app._arr3(v))
+		p["offsets"] = out
+		return await t.add_feature("tpattern", "TabloÇoğaltma", p, {"solid": true})
+	p.merge({"curve": _path_ref(a, "path_id"), "count": t.integer(a, "count", 2, 200), "equal": a.get("spacing") == null,
+		"spacing": t.num(a, "spacing", 0.001, AiTools.MAX_COORD, 10.0), "align": t.boolean(a, "follow_curve", true)})
+	if not t.errs.is_empty():
+		return t.bad_args()
+	return await t.add_feature("cvpattern", "EğriÇoğaltma", p, {"solid": true})
 
 
 func _mirror(a: Dictionary) -> Dictionary:
 	var why := t.brep_problem()
 	if why != "":
 		return AiTools.fail(why)
-	var list := _seeds(a, 0)
+	var list := _seeds(a)
 	var plane := t.plane_value(a)
 	if not t.errs.is_empty():
 		return t.bad_args()
-	if app.viewport.model.is_empty():
-		return AiTools.fail("There is no solid model yet.")
 	return await t.add_feature("mirror", "Aynala", {"features": list, "bodies": list.is_empty(), "plane": plane}, {"solid": true})
 
 
 func _create_plane(a: Dictionary) -> Dictionary:
 	var p := {}
-	match t.choice(a, "type", ["offset", "angle", "3_points", "origin_normal"]):
+	match t.choice(a, "type", ["offset", "angle", "3_points", "origin_normal", "tangent"]):
 		"offset":
-			p = {"mode": "offset", "base": t.plane_value(a, null, "base", "base_plane_id"),
-				"dist": t.num(a, "offset", -AiTools.MAX_COORD, AiTools.MAX_COORD), "flip": false}
+			p = {"mode": "offset", "dist": t.num(a, "offset", -AiTools.MAX_COORD, AiTools.MAX_COORD), "flip": false}.merged(_base_plane(a))
 		"angle":
-			p = {"mode": "angle", "base": t.plane_value(a, null, "base", "base_plane_id"),
-				"axis": t.choice(a, "about", ["x", "y"], "x"), "angle": t.num(a, "angle", -360.0, 360.0)}
+			p = {"mode": "angle", "axis": t.choice(a, "about", ["x", "y"], "x"), "angle": t.num(a, "angle", -360.0, 360.0)}.merged(_base_plane(a))
+		"tangent":
+			p = _tangent(a)
 		"3_points":
 			var raw: Variant = a.get("points")
 			var pts: Array = []
@@ -1165,9 +1410,102 @@ func _create_plane(a: Dictionary) -> Dictionary:
 	return await _add_reference("refplane", "Düzlem", p)
 
 
+func _base_plane(a: Dictionary) -> Dictionary:
+	if a.get("base_face_id") == null:
+		return {"base": t.plane_value(a, null, "base", "base_plane_id")}
+	t.check_revision(a)
+	var fid := t.integer(a, "base_face_id", 0, 1000000)
+	var ref := t.face_ref(fid, true) if t.errs.is_empty() else {}
+	if ref.is_empty():
+		return {}
+	var pl := SketchPlane.from_face(ModelMesh._v3(ref["p"]), ModelMesh._v3(ref["n"]))
+	return {"base": "front", "base_plane": {"o": app._arr3(pl.origin), "x": app._arr3(pl.x_dir), "y": app._arr3(pl.y_dir)}}
+
+
+## Yüzün verilen noktaya en yakın yerinde yüze teğet düzlem
+func _tangent(a: Dictionary) -> Dictionary:
+	t.check_revision(a)
+	var fid := t.integer(a, "face_id", 0, 1000000)
+	var q := t.point(a, "point")
+	if not t.errs.is_empty():
+		return {}
+	var m: ModelMesh = app.viewport.model
+	if fid >= m.brep_faces.size():
+		t.errs.append("There is no face with id %d." % fid)
+		return {}
+	var best := INF
+	var at := Vector3.ZERO
+	var n := Vector3.UP
+	for ti in m.tri_count():
+		if m.tri_face[ti] == fid:
+			var c := Geometry3D.get_triangle_barycentric_coords(q, m.verts[m.tris[ti * 3]], m.verts[m.tris[ti * 3 + 1]], m.verts[m.tris[ti * 3 + 2]])
+			var w := Vector3(maxf(c.x, 0.0), maxf(c.y, 0.0), maxf(c.z, 0.0))
+			w /= maxf(w.x + w.y + w.z, 1e-9)
+			var pos := m.verts[m.tris[ti * 3]] * w.x + m.verts[m.tris[ti * 3 + 1]] * w.y + m.verts[m.tris[ti * 3 + 2]] * w.z
+			if pos.distance_to(q) < best:
+				best = pos.distance_to(q)
+				at = pos
+				n = m.normals[ti]
+	var info: Dictionary = m.brep_faces[fid]
+	match str(info.get("type", "")):
+		"cylinder":
+			# Üçgen ağındaki nokta yüzeyin biraz içindedir: gerçek yarıçapa taşınır
+			var o := ModelMesh._v3(info["o"])
+			var ad := ModelMesh._v3(info["axis"]).normalized()
+			var along := o + ad * (q - o).dot(ad)
+			var rv := q - along if (q - along).length() > 1e-6 else at - along
+			n = rv.normalized()
+			at = along + n * float(info["r"])
+		"sphere":
+			var so := ModelMesh._v3(info["o"])
+			n = (q - so).normalized() if (q - so).length() > 1e-6 else (at - so).normalized()
+			at = so + n * float(info["r"])
+	return {"mode": "tangent", "tan_p": app._arr3(at), "tan_n": app._arr3(n)}
+
+
+## Nokta ya da koordinat sistemi (kütle özellikleri buna göre okunabilir)
+func _create_reference(a: Dictionary) -> Dictionary:
+	if t.choice(a, "type", ["point", "coordinate_system"]) == "point":
+		var q := t.point(a, "point")
+		return await _add_reference("refpoint", "Nokta", {"p": app._arr3(q)}) if t.errs.is_empty() else t.bad_args()
+	var vals := []
+	for key in ["x_axis", "y_axis"]:
+		var d := t.direction(a, key, Vector3.RIGHT if key == "x_axis" else Vector3.UP)
+		vals.append("v:%s,%s,%s" % [String.num(d.x, 9), String.num(d.y, 9), String.num(d.z, 9)])
+	var p := {"o": app._arr3(t.point(a, "point", Vector3.ZERO)), "x": vals[0], "y": vals[1]}
+	if not t.errs.is_empty():
+		return t.bad_args()
+	var probe := CadFeature.new()
+	probe.type = "refcsys"
+	probe.params = p
+	if RefGeom.csys_of(app.doc, probe).is_empty():
+		return AiTools.fail("x_axis and y_axis must not be parallel.")
+	return await _add_reference("refcsys", "KoordinatSistemi", p)
+
+
 func _create_axis(a: Dictionary) -> Dictionary:
 	var p := {}
-	match t.choice(a, "type", ["2_points", "point_direction", "2_planes"]):
+	match t.choice(a, "type", ["2_points", "point_direction", "2_planes", "face_or_edge"]):
+		"face_or_edge":
+			t.check_revision(a)
+			var m: ModelMesh = app.viewport.model
+			var info := {}
+			if (a.get("face_id") == null) == (a.get("edge_id") == null):
+				t.errs.append("Give either face_id (cylinder or cone) or edge_id (straight or round).")
+			elif a.get("face_id") != null:
+				var fid := t.integer(a, "face_id", 0, 1000000)
+				info = m.brep_faces[fid] if t.errs.is_empty() and fid < m.brep_faces.size() else {}
+				if info.has("axis") and info.has("o"):
+					p = {"mode": "line", "o": info["o"], "d": info["axis"]}
+			else:
+				var eid := t.integer(a, "edge_id", 0, 1000000)
+				info = m.brep_edges[eid] if t.errs.is_empty() and eid < m.brep_edges.size() else {}
+				if str(info.get("type", "")) == "line":
+					p = {"mode": "line", "o": info["m"], "d": info["d"]}
+				elif info.has("n") and info.has("o"):
+					p = {"mode": "line", "o": info["o"], "d": info["n"]}
+			if t.errs.is_empty() and p.is_empty():
+				t.errs.append("This face or edge has no axis.")
 		"2_points":
 			p = {"mode": "2pt", "p1": app._arr3(t.point(a, "point")), "p2": app._arr3(t.point(a, "point2"))}
 		"point_direction":
@@ -1279,6 +1617,27 @@ func _import_model(a: Dictionary) -> Dictionary:
 	var params := {"path": p, "scale": scale}
 	if mv != Vector3.ZERO:
 		params["move"] = app._arr3(mv)
+	if a.get("scale_xyz") != null:
+		var f3 := t.point(a, "scale_xyz")
+		if minf(f3.x, minf(f3.y, f3.z)) < 0.0001:
+			t.errs.append("'scale_xyz' must contain three positive numbers.")
+		params.merge({"sx": f3.x, "sy": f3.y, "sz": f3.z, "origin": app._arr3(t.point(a, "scale_center", Vector3.ZERO))})
+	if a.get("stretch") != null:
+		var list: Variant = a["stretch"]
+		if not (list is Array) or (list as Array).is_empty() or (list as Array).size() > 20 or p.get_extension().to_lower() != "stl":
+			return AiTools.fail("'stretch' must be a list of 1 to 20 objects and only works with STL files.")
+		var out: Array = []
+		for it in list:
+			if not (it is Dictionary):
+				return AiTools.fail("Every item in 'stretch' must be an object.")
+			var from := t.num(it, "from", -AiTools.MAX_COORD, AiTools.MAX_COORD)
+			var to := t.num(it, "to", -AiTools.MAX_COORD, AiTools.MAX_COORD)
+			out.append({"axis": t.choice(it, "axis", ["x", "y", "z"]), "a": from, "b": to, "add": t.num(it, "add", -AiTools.MAX_COORD, AiTools.MAX_COORD)})
+			if t.errs.is_empty() and to - from < 0.001:
+				t.errs.append("In 'stretch', 'to' must be greater than 'from'.")
+		params["stretch"] = out
+	if not t.errs.is_empty():
+		return t.bad_args()
 	return await t.add_feature("import", "İçe Aktarılan", params, {"solid": true})
 
 
@@ -1304,13 +1663,22 @@ func _edit_feature(a: Dictionary) -> Dictionary:
 			t.errs.append("'%s' is driven by the equation %s. Change its variable with set_variable, or change the equation with set_equation." % [key, str(exprs[pk])])
 			break
 		match key:
-			"count":
+			"count", "count2":
 				values[pk] = t.integer(a, key, 2, 200)
-			"reverse":
+			"reverse", "reverse2", "flip":
 				values[pk] = t.boolean(a, key)
 			"angle":
-				values[pk] = t.num(a, key, 0.1, 360.0) if f.type in ["revolve", "cpattern"] else t.num(a, key, -360.0, 360.0)
-			"offset":
+				if f.type in ["revolve", "cpattern", "srf_revolve"]:
+					values[pk] = t.num(a, key, 0.1, 360.0)
+				else:
+					values[pk] = t.num(a, key, 1.0, 180.0) if f.type == "sm_edge" else t.num(a, key, -360.0, 360.0)
+			"rotation":
+				values[pk] = t.num(a, key, -360.0, 360.0)
+			"k_factor":
+				values[pk] = t.num(a, key, 0.0, 1.0)
+			"length", "start_gap", "end_gap":
+				values[pk] = t.num(a, key, 0.0, AiTools.MAX_COORD)
+			"offset", "face_offset":
 				values[pk] = t.num(a, key, -AiTools.MAX_COORD, AiTools.MAX_COORD)
 			_:
 				values[pk] = t.num(a, key, 0.001, AiTools.MAX_COORD)
@@ -1337,6 +1705,56 @@ func _suppress_feature(a: Dictionary) -> Dictionary:
 		f.suppressed = on
 		return f.id
 	return await t.apply(change)
+
+
+## Özelliğin sırasını değiştirir ya da geri alma çubuğunu taşır
+func _arrange_features(a: Dictionary) -> Dictionary:
+	var doc: CadDocument = app.doc
+	var given: Array = ["move_id", "roll_back_after_id", "roll_to_end"].filter(func(k: String) -> bool: return a.get(k) != null)
+	if given.size() != 1:
+		return AiTools.fail("Give exactly one of move_id, roll_back_after_id and roll_to_end.")
+	var index := -1
+	var f: CadFeature = null
+	match str(given[0]):
+		"move_id":
+			f = t.feature_of(a, "move_id")
+			var after := t.integer(a, "after_id", 0, 1000000000, 0)
+			if not t.errs.is_empty():
+				return t.bad_args()
+			index = 0
+			if after > 0:
+				var af := doc.get_feature(after)
+				if af == null or af == f:
+					return AiTools.fail("after_id must be another feature, or 0 for the start of the list.")
+				index = doc.index_of(after) + (0 if doc.index_of(f.id) < doc.index_of(after) else 1)
+			if not doc.can_move(f.id, index):
+				return AiTools.fail("The feature cannot be there: it would be before something it needs, after something that needs it, or it is already there.")
+		"roll_back_after_id":
+			f = t.feature_of(a, "roll_back_after_id")
+			if f == null:
+				return t.bad_args()
+			index = doc.index_of(f.id) + 1
+		"roll_to_end":
+			if not t.boolean(a, "roll_to_end"):
+				return AiTools.fail("roll_to_end can only be true.")
+	var moving := str(given[0]) == "move_id"
+	var change := func() -> int:
+		if moving:
+			doc.move_feature(f.id, index)
+		else:
+			doc.set_rollback(index)
+		return f.id if moving else 0
+	return await t.apply(change)
+
+
+func _set_units(a: Dictionary) -> Dictionary:
+	var sys := t.choice(a, "system", Units.SYSTEM_ORDER)
+	if not t.errs.is_empty():
+		return t.bad_args()
+	var change := func() -> int:
+		Units.set_system(sys)
+		return 0
+	return await t.apply(change, {"units": sys, "note": "Only the display changes. These tools always use millimetres, but equations use the display unit."})
 
 
 ## Bu özelliğe doğrudan ya da dolaylı dayanan özellikler

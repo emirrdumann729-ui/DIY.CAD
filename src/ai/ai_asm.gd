@@ -24,6 +24,7 @@ const HANDLERS := {
 	"place_component": ["_place", "asm"], "add_mate": ["_add_mate", "asm"], "edit_mate": ["_edit_mate", "asm"],
 	"add_joint": ["_add_joint", "asm"], "set_joints": ["_set_joints", "asm"],
 	"remove_from_assembly": ["_remove", "asm"], "bill_of_materials": ["_bom", "both"],
+	"component_pattern": ["_pattern", "asm"], "exploded_view": ["_explode", "asm"], "motion_study": ["_motion", "asm"],
 }
 
 var t: AiTools
@@ -145,8 +146,11 @@ func state() -> Dictionary:
 		if not bool(m.get("_temp", false)):
 			mates.append(_mate_info(m, owned))
 	var d := {"assembly": {"name": asm.name, "file": asm.file_path.get_file(), "unsaved_changes": asm.dirty},
-		"components": comps, "mates": mates, "joints": joints,
+		"components": comps, "mates": mates, "joints": joints, "patterns": asm.patterns.map(pattern_info),
 		"rotation_format": "[rx, ry, rz] in degrees: first around the assembly X axis, then Y, then Z"}
+	if not asm.explode.is_empty():
+		d["exploded_view"] = {"shown": asm.exploded, "steps": asm.explode.map(func(x: Dictionary) -> Dictionary:
+			return {"component_ids": x["comps"], "direction": AiTools.a3(x["dir"]), "distance": AiTools.r(float(x["dist"]))})}
 	if asm.comps.size() > comps.size():
 		d["more_components"] = asm.comps.size() - comps.size()
 	var bb := AABB()
@@ -160,6 +164,13 @@ func state() -> Dictionary:
 		var mt := am.mass_totals()
 		d["model"] = {"min": AiTools.a3(bb.position), "max": AiTools.a3(bb.end), "size": AiTools.a3(bb.size),
 			"mass_g": AiTools.r(float(mt["mass"])), "volume_mm3": AiTools.r(float(mt["volume"])), "center_of_mass": AiTools.a3(mt["center"])}
+	return d
+
+
+func pattern_info(p: Dictionary) -> Dictionary:
+	var d := {"id": int(p["id"]), "name": str(p["name"]), "type": str(p["type"]), "component_ids": p["seeds"], "count": int(p["count"]),
+		"copy_ids": _am().asm.pattern_instances(int(p["id"])).map(func(c: Dictionary) -> int: return int(c["id"]))}
+	d["angle" if str(p["type"]) == "circular" else "spacing"] = AiTools.r(float(p["total"] if str(p["type"]) == "circular" else p["spacing"]))
 	return d
 
 
@@ -341,15 +352,18 @@ func _new(a: Dictionary) -> Dictionary:
 
 
 func _open(a: Dictionary) -> Dictionary:
-	var p := t.input_file(a, "name", ["dasm"])
+	var p := t.input_file(a, "name", ["dasm", "dasmt"])
 	if not t.errs.is_empty():
 		return t.bad_args()
+	var probe: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
+	if not (probe is Dictionary) or str(probe.get("format", "")) != CadAssembly.FORMAT:
+		return AiTools.fail("%s could not be opened. It may be damaged, or it may not be a DIY.CAD assembly." % p.get_file())
 	var b := t.backup_unsaved()
 	if b.has("error"):
 		return AiTools.fail(b["error"])
 	app._open_path(p)
 	var am := _am()
-	if not am.is_open() or am.asm.file_path != p:
+	if not am.is_open() or am.asm.file_path != ("" if p.get_extension().to_lower() == "dasmt" else p):
 		return AiTools.fail("%s could not be opened. It may be damaged." % p.get_file())
 	var done := await t.settle()
 	am.solve()
@@ -476,9 +490,9 @@ func _place(a: Dictionary) -> Dictionary:
 
 
 func _remove(a: Dictionary) -> Dictionary:
-	var keys: Array = ["component_id", "mate_id", "joint_id"].filter(func(k: String) -> bool: return a.get(k) != null)
+	var keys: Array = ["component_id", "mate_id", "joint_id", "pattern_id"].filter(func(k: String) -> bool: return a.get(k) != null)
 	if keys.size() != 1:
-		return AiTools.fail("Give exactly one of component_id, mate_id and joint_id.")
+		return AiTools.fail("Give exactly one of component_id, mate_id, joint_id and pattern_id.")
 	var id := t.integer(a, keys[0], 1, 1000000000)
 	if not t.errs.is_empty():
 		return t.bad_args()
@@ -494,6 +508,12 @@ func _remove(a: Dictionary) -> Dictionary:
 					return AiTools.fail("This mate belongs to joint %d. Remove the joint instead." % int(j["id"]))
 		"joint_id":
 			target = asm.get_joint(id)
+		"pattern_id":
+			for p in asm.patterns:
+				if int(p["id"]) == id:
+					target = p
+	if str(keys[0]) == "component_id" and target.has("pattern"):
+		return AiTools.fail("This component is a pattern copy. Remove the pattern with pattern_id, or make it again with fewer copies.")
 	if target.is_empty():
 		return AiTools.fail("There is nothing with this id.")
 	var removed := str(target.get("name", ""))
@@ -511,6 +531,8 @@ func _remove(a: Dictionary) -> Dictionary:
 			"joint_id":
 				for mid in target["mates"]:
 					asm.remove_mate(int(mid))
+			"pattern_id":
+				asm.remove_pattern(id)
 		return ""
 	return await apply(change, {}, Callable(), func() -> Dictionary: return {"removed": removed})
 
@@ -924,6 +946,211 @@ func _drive(j: Dictionary, value: float, pos: Variant, moved: Dictionary, bridge
 		c["xf"] = Transform3D(xf.basis.orthonormalized(), xf.origin)
 		moved[id] = true
 	return ""
+
+
+# ---------------------------------------------------------------- çoğaltma, patlatma, hareket
+
+func _pattern(a: Dictionary) -> Dictionary:
+	var type := t.choice(a, "type", ["linear", "circular"])
+	var list := t.ids(a, "component_ids", 1, 50)
+	var count := t.integer(a, "count", 2, 100)
+	var spacing := t.num(a, "spacing", 0.001, AiTools.MAX_COORD, null if type == "linear" else 20.0)
+	var total := t.num(a, "angle", 0.1, 360.0, 360.0)
+	var rev := t.boolean(a, "reverse", false)
+	var asm := _am().asm
+	for id in list:
+		var c := _check().comp(id)
+		if c.has("pattern"):
+			t.errs.append("Component %d is already a pattern copy." % id)
+	if (a.get("axis") == null) == (a.get("axis_ref") == null):
+		t.errs.append("Give either axis (x, y or z, through the assembly origin) or axis_ref.")
+	var dirv := {}
+	if t.errs.is_empty() and a.get("axis") != null:
+		dirv = {"axis": t.choice(a, "axis", ["x", "y", "z"])}
+	elif t.errs.is_empty():
+		if a["axis_ref"] is Dictionary and a["axis_ref"].get("datum") == null:
+			t.check_revision(a)
+		var ref := _mate_ref(a["axis_ref"], 0) if t.errs.is_empty() else {}
+		if not ref.is_empty():
+			if not _fits("a" if type == "circular" else "d", ref["geo"], str(ref["kind"])):
+				t.errs.append("axis_ref must be %s." % NEED_TEXT["a" if type == "circular" else "d"])
+			elif list.has(int(ref["comp"])):
+				t.errs.append("axis_ref must not belong to a component that is copied.")
+			dirv = {"ref": ref}
+	if t.errs.is_empty() and asm.comps.size() + list.size() * (count - 1) > 500:
+		t.errs.append("The assembly would have more than 500 components.")
+	if not t.errs.is_empty():
+		return t.bad_args()
+	var made := {}
+	var change := func() -> String:
+		var label := "Dairesel Çoğaltma" if type == "circular" else "Doğrusal Çoğaltma"
+		asm.counters[label] = int(asm.counters.get(label, 0)) + 1
+		var p := {"id": asm.new_id(), "name": "%s%d" % [label, asm.counters[label]], "type": type, "seeds": list, "dir": dirv,
+			"count": count, "spacing": spacing, "total": total, "reverse": rev, "skip": []}
+		asm.patterns.append(p)
+		_am()._regen_instances(p)
+		made["p"] = p
+		return ""
+	return await apply(change, {}, Callable(), func() -> Dictionary: return {"pattern": pattern_info(made["p"])})
+
+
+func _explode(a: Dictionary) -> Dictionary:
+	var act := t.choice(a, "action", ["auto", "add_step", "clear", "show", "hide"])
+	var list := t.ids(a, "component_ids", 1, 200) if act == "add_step" else []
+	for id in list:
+		_check().comp(id)
+	var dir := t.direction(a, "direction") if act == "add_step" else Vector3.UP
+	var dist := t.num(a, "distance", 0.001, AiTools.MAX_COORD) if act == "add_step" else 0.0
+	if not t.errs.is_empty():
+		return t.bad_args()
+	var am := _am()
+	var asm := am.asm
+	if act in ["show", "hide"] and asm.explode.is_empty():
+		return AiTools.fail("There is no exploded view yet. Use action auto or add_step first.")
+	var change := func() -> String:
+		match act:
+			"auto":
+				var size := asm._undo.size()
+				am.auto_explode()
+				while asm._undo.size() > size:      # geri alma adımı apply'dadır
+					asm._undo.pop_back()
+				if asm.explode.is_empty():
+					return "there is nothing to explode (only fixed components)."
+			"add_step":
+				asm.explode.append({"id": asm.new_id(), "comps": list, "dir": [dir.x, dir.y, dir.z], "dist": dist})
+			"clear":
+				asm.explode = []
+		asm.exploded = act != "clear" and act != "hide"
+		return ""
+	var res := await apply(change, {}, Callable(), func() -> Dictionary: return {"steps": asm.explode.size(), "shown": asm.exploded,
+		"note": "Component positions do not change: the exploded view is only for showing. Use screenshot with exploded to see it."})
+	if not bool(res["isError"]):
+		am._explode_goal = 1.0 if asm.exploded else 0.0
+		am._fit_on_explode = true
+	return res
+
+
+## Patlatılmış görünümde bileşen ötelemeleri: kimlik -> vektör
+func explode_offsets() -> Dictionary:
+	var out := {}
+	for st in _am().asm.explode:
+		for id in st.get("comps", []):
+			out[int(id)] = (out.get(int(id), Vector3.ZERO) as Vector3) + MateSolver.v3(st.get("dir", [0, 1, 0])) * float(st.get("dist", 0.0))
+	return out
+
+
+## Hareket etüdü: bir bileşeni ekseni etrafında adım adım döndürür (ya da kayar mafsalı sürer), eşleştirmeler hareketi
+## taşır. Sonunda her şey eski yerine döner; belge değişmez.
+func _motion(a: Dictionary) -> Dictionary:
+	var am := _am()
+	var asm := am.asm
+	var steps := t.integer(a, "steps", 2, 72, 12)
+	var total := t.num(a, "travel", -AiTools.MAX_COORD, AiTools.MAX_COORD)
+	var hits := t.boolean(a, "check_interference", false)
+	var ref := {}
+	var joint := {}
+	if (a.get("joint_id") == null) == (a.get("axis_ref") == null):
+		t.errs.append("Give either joint_id or axis_ref.")
+	elif a.get("joint_id") != null:
+		joint = asm.get_joint(t.integer(a, "joint_id", 1, 1000000000))
+		if joint.is_empty():
+			t.errs.append("There is no joint with this id.")
+		elif not str(joint["type"]) in ["revolute", "prismatic", "cylindrical"]:
+			t.errs.append("This joint cannot be driven.")
+		else:
+			var xa: Transform3D = asm.get_comp(int(joint["a"]))["xf"]
+			var moving := asm.get_comp(int(joint["b"]))
+			ref = _geo_ref(moving, "line", xa * MateSolver.v3(joint["pa"]), xa.basis * MateSolver.v3(joint["da"]))
+	else:
+		if a["axis_ref"] is Dictionary and a["axis_ref"].get("datum") == null:
+			t.check_revision(a)
+		ref = _mate_ref(a["axis_ref"], 0) if t.errs.is_empty() else {}
+		if not ref.is_empty() and not _fits("a", ref["geo"], str(ref["kind"])):
+			t.errs.append("axis_ref must be %s." % NEED_TEXT["a"])
+	var slide := str(joint.get("type", "")) == "prismatic"
+	if t.errs.is_empty() and absf(total) < 1e-6:
+		t.errs.append("'travel' must not be 0.")
+	if t.errs.is_empty() and not slide and absf(total) / steps > 60.0:
+		t.errs.append("Use more steps: one step can be at most 60 degrees.")
+	if t.errs.is_empty() and not joint.is_empty() and joint.has("min"):
+		var v0 := joint_value(joint)
+		if v0 + total < float(joint["min"]) - 1e-6 or v0 + total > float(joint["max"]) + 1e-6:
+			t.errs.append("The joint is at %s, so this travel would go outside its limits (%s to %s)." % [str(AiTools.r(v0)), str(joint["min"]), str(joint["max"])])
+	if t.errs.is_empty() and not ref.is_empty() and bool(asm.get_comp(int(ref["comp"])).get("fixed", false)):
+		t.errs.append("This component is fixed, so it cannot be driven. Use a component that can move.")
+	if t.errs.is_empty() and hits and t.brep_problem() != "":
+		t.errs.append(t.brep_problem())
+	if not t.errs.is_empty():
+		return t.bad_args()
+	var poses := _poses()
+	var rts := {}
+	for m in asm.mates:
+		if m.has("_rt"):
+			rts[int(m["id"])] = (m["_rt"] as Dictionary).duplicate(true)
+	var n := asm.mates.size()
+	var drv := {}
+	if not slide:
+		drv = {"id": -999, "name": "Motor", "type": "drive", "refs": [ref], "value": 0.0, "_temp": true,
+			"ref_xf": {str(int(ref["comp"])): CadAssembly.xf_to_array(asm.get_comp(int(ref["comp"]))["xf"])}, "suppressed": false, "error": ""}
+		asm.mates.append(drv)
+	var rows: Array = []
+	var stopped := ""
+	var start := joint_value(joint) if slide else 0.0
+	for k in range(0, steps + 1):
+		if not t.left():
+			stopped = "The study took too long and stopped here. Use fewer steps."
+			break
+		var v := total * k / steps
+		if slide:
+			_restore(poses)
+			var why := _drive(joint, start + v, null, {}, [])
+			if why != "":
+				stopped = why
+				break
+			am.solve({"dof": false, "pinned": [int(joint["a"]), int(joint["b"])]})
+		else:
+			drv["value"] = deg_to_rad(v)
+			am.solve({"dof": false})
+		if not bool(am.last_solve.get("ok", false)):
+			stopped = "The mates cannot be satisfied beyond this point: the mechanism locks or reaches a limit."
+			break
+		var row := {"travel": AiTools.r(v)}
+		if not asm.joints.is_empty():
+			var vals := {}
+			for j in asm.joints:
+				if str(j["type"]) in ["revolute", "prismatic", "cylindrical"]:
+					vals[str(int(j["id"]))] = AiTools.r(joint_value(j))
+			row["joint_values"] = vals
+		var moved := {}
+		for c in asm.comps:
+			if moved.size() < 20 and not (c["xf"] as Transform3D).is_equal_approx(poses[int(c["id"])]):
+				moved[str(int(c["id"]))] = {"position": AiTools.a3((c["xf"] as Transform3D).origin), "rotation": rotation_of((c["xf"] as Transform3D).basis)}
+		row["moved_components"] = moved
+		if hits:
+			var res: Dictionary = await _check()._check_interference({})
+			if bool(res["isError"]):
+				stopped = str(res["content"][0]["text"])
+				break
+			var d: Dictionary = JSON.parse_string(res["content"][0]["text"])
+			row["overlaps"] = d["overlaps"]
+			if d.has("could_not_check"):
+				row["could_not_check"] = d["could_not_check"]
+		rows.append(row)
+	asm.mates.resize(n)
+	for m in asm.mates:
+		m.erase("_rt")
+		if rts.has(int(m["id"])):
+			m["_rt"] = rts[int(m["id"])]
+	_restore(poses)
+	am.solve()
+	am.refresh()
+	var out := {"unit": "mm" if slide else "degrees", "steps": rows, "completed": stopped == "",
+		"note": "Everything is back where it was: a motion study does not change the assembly. Use set_joints or place_component to keep a position."}
+	if stopped != "":
+		out["stopped"] = stopped
+	if hits:
+		out["overlaps_found"] = rows.any(func(x: Dictionary) -> bool: return not (x.get("overlaps", []) as Array).is_empty())
+	return AiTools.ok(out)
 
 
 # ---------------------------------------------------------------- parça listesi

@@ -38,7 +38,8 @@ var _deadline := 0
 
 func _init(a: Node) -> void:
 	app = a
-	modules = [self, AiPart.new(self), AiCheck.new(self), AiAssembly.new(self), AiDrawing.new(self)]
+	modules = [self, AiPart.new(self), AiCheck.new(self), AiAssembly.new(self), AiDrawing.new(self), AiSketch.new(self), AiSheets.new(self),
+		AiSpecial.new(self), AiRender.new(self)]
 	if app != null:
 		app.viewport.kernel.built.connect(func(_mesh: ArrayMesh) -> void: revision += 1)
 		app.viewport.kernel.part_built.connect(func(_k: String, _m: ArrayMesh, _b: Dictionary) -> void: revision += 1)
@@ -795,14 +796,18 @@ func _new_part(a: Dictionary) -> Dictionary:
 
 
 func _open_part(a: Dictionary) -> Dictionary:
-	var p := input_file(a, "name", ["dcad"])
+	var p := input_file(a, "name", ["dcad", "dcadt", "dclfp", "dcftp", "ddrw", "ddrwt"])
 	if not errs.is_empty():
 		return bad_args()
+	# Şablonlar adsız açıldığı için açılışın başarısı dosya yolundan anlaşılmaz: içerik önceden denetlenir
+	var probe: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
+	if not (probe is Dictionary) or str(probe.get("format", "")) != CadDocument.FORMAT:
+		return fail("%s could not be opened. It may be damaged, or it may not be a DIY.CAD part." % p.get_file())
 	var b := backup_unsaved()
 	if b.has("error"):
 		return fail(b["error"])
 	app._open_path(p)
-	if app.doc.file_path != p:
+	if app.doc.file_path != ("" if p.get_extension().to_lower() in ["dcadt", "ddrwt"] else p):
 		return fail("%s could not be opened. It may be damaged." % p.get_file())
 	var done := await settle()
 	return ok({"status": "done" if done else "still calculating", "file": p.get_file(), "revision": revision}.merged(b))

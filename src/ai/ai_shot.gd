@@ -237,6 +237,16 @@ static func render(parent: Node, items: Array, opts: Dictionary) -> Image:
 			_add_mesh(world, _subset(m, arr, plain), it["color"], section, xf)
 			_add_mesh(world, _subset(m, arr, hot), MARK, section, xf)
 		_edges(m, only, dark, lb, xf)
+	if opts.has("colored"):      # analiz sonucu: köşe renkli ağ
+		var cmi := MeshInstance3D.new()
+		cmi.mesh = opts["colored"]
+		var cmat := StandardMaterial3D.new()
+		cmat.vertex_color_use_as_albedo = true
+		cmat.vertex_color_is_srgb = true
+		cmat.roughness = 0.9
+		cmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		cmi.material_override = cmat
+		world.add_child(cmi)
 	for ln in opts.get("lines", []):
 		lb.line(ln[0], ln[1], ln[2])
 	var line_mesh := ArrayMesh.new()
@@ -269,3 +279,99 @@ static func render(parent: Node, items: Array, opts: Dictionary) -> Image:
 	out.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i.ZERO)
 	out.convert(Image.FORMAT_RGB8)
 	return out
+
+
+## Gerçekçi görüntü (gökyüzü, gölge, yüzey, çıkartma). items: {model, xf, color, only, metal, rough}
+## opts: {basis, box, preset, tex?, shadows, ground, ssr, glow, exposure, size, decals: [{tex, width, point, normal, up}]}
+static func render_real(parent: Node, items: Array, opts: Dictionary) -> Image:
+	if DisplayServer.get_name() == "headless":
+		return null
+	var box: AABB = opts["box"]
+	var basis: Basis = opts["basis"]
+	var night: bool = str(opts["preset"]) == "night"
+	var sv := SubViewport.new()
+	sv.size = opts["size"]
+	sv.own_world_3d = true
+	sv.msaa_3d = Viewport.MSAA_4X
+	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var world := Node3D.new()
+	sv.add_child(world)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = SpecialUI.sky_of(str(opts["preset"]), opts.get("tex"))
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.2 if night else 0.45
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = float(opts["exposure"])
+	env.ssao_enabled = true
+	env.ssr_enabled = bool(opts["ssr"])
+	env.glow_enabled = bool(opts["glow"])
+	var we := WorldEnvironment.new()
+	we.environment = env
+	world.add_child(we)
+	var radius := maxf(box.size.length() * 0.5, 0.5)
+	var cam := Camera3D.new()
+	cam.fov = 30.0
+	var dist := radius / sin(deg_to_rad(cam.fov * 0.5)) * 1.02
+	cam.near = maxf(dist - radius * 1.5, dist * 0.01)
+	cam.far = dist + radius * 20.0
+	cam.transform = Transform3D(basis, box.get_center() + basis.z * dist)
+	world.add_child(cam)
+	var sun := DirectionalLight3D.new()
+	sun.transform.basis = Basis.looking_at(-Vector3(-0.6, 1.4, 1.0).normalized(), Vector3.UP)
+	sun.light_energy = 0.3 if night else 1.8
+	sun.shadow_enabled = bool(opts["shadows"])
+	sun.directional_shadow_max_distance = dist + radius * 4.0
+	sun.shadow_bias = 0.03
+	world.add_child(sun)
+	if bool(opts["ground"]):
+		var gm := MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		pm.size = Vector2.ONE * radius * 16.0
+		gm.mesh = pm
+		gm.material_override = SpecialUI.shadow_catcher()
+		gm.position = Vector3(box.get_center().x, box.position.y - radius * 0.0005, box.get_center().z)
+		world.add_child(gm)
+	for it in items:
+		var m: ModelMesh = it["model"]
+		if m.is_empty():
+			continue
+		var only: Dictionary = it.get("only", {})
+		var arr := m.display_arrays() if only.is_empty() else _subset(m, m.display_arrays(), func(b: int) -> bool: return only.has(b))
+		var mesh := ModelMesh.mesh_from_arrays(arr)
+		if mesh.get_surface_count() == 0:
+			continue
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.transform = it["xf"]
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = it["color"]
+		mat.metallic = float(it.get("metal", 0.0))
+		mat.roughness = float(it.get("rough", 0.5))
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mi.material_override = mat
+		world.add_child(mi)
+	for d in opts.get("decals", []):
+		var tex: Texture2D = d["tex"]
+		var dc := Decal.new()
+		dc.texture_albedo = tex
+		var wide := float(d["width"])
+		dc.size = Vector3(wide, wide * 0.5, wide * float(tex.get_height()) / maxf(1.0, float(tex.get_width())))
+		var y: Vector3 = d["normal"]
+		var up: Vector3 = d["up"]
+		var x := up.cross(y).normalized()
+		dc.transform = Transform3D(Basis(x, y, x.cross(y)), d["point"])      # görüntünün üstü -Z yönündedir
+		world.add_child(dc)
+	parent.add_child(sv)
+	cam.current = true
+	for i in 4:      # gökyüzü yansımaları birkaç karede hazırlanır
+		await parent.get_tree().process_frame
+	RenderingServer.force_draw()
+	RenderingServer.force_draw()
+	var img := sv.get_texture().get_image()
+	sv.queue_free()
+	if img == null or img.is_empty():
+		return null
+	img.convert(Image.FORMAT_RGB8)
+	return img

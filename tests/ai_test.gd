@@ -54,10 +54,12 @@ func run_tools() -> void:
 		for r in sc.get("required", []):
 			shape_ok = shape_ok and (sc["properties"] as Dictionary).has(r)
 		ro_ok = ro_ok and code.has(x["name"]) and bool(x["annotations"]["readOnlyHint"]) == (code[x["name"]][2] == "read")
+		# Uygulamalar salt okunur komutları sormadan çalıştırabilir: bunlar dosya yazamaz
+		ro_ok = ro_ok and not (bool(x["annotations"]["readOnlyHint"]) and ((sc["properties"] as Dictionary).has("save_as") or (sc["properties"] as Dictionary).has("overwrite")))
 	var handlers: Array = code.keys()
 	names.sort()
 	handlers.sort()
-	check(names == handlers and names.size() == 60, "tools.json ve koddaki komutlar aynı (%d araç)" % names.size())
+	check(names == handlers and names.size() == 80, "tools.json ve koddaki komutlar aynı (%d araç)" % names.size())
 	check(shape_ok and ro_ok, "şemalar ve salt okunur işaretleri koddaki kapsamlarla tutarlı")
 	var missing := handlers.filter(func(k: String) -> bool: return not (code[k][0] as Object).has_method(code[k][1]) or not code[k][2] in ["read", "part", "asm", "both", "switch"])
 	check(missing.is_empty(), "her aracın işlevi ve geçerli kapsamı var %s" % str(missing))
@@ -67,11 +69,37 @@ func run_tools() -> void:
 	check(total == handlers.size(), "aynı komut iki yerde tanımlı değil")
 	var risky := names.filter(func(n: String) -> bool: return n.contains("macro") or n.contains("run") or n.contains("command") or n.contains("exec") or n.contains("script"))
 	check(risky.is_empty(), "kod / makro / komut çalıştıran araç yok")
-	check(by["export_part"]["format"]["enum"] == AiCheck.EXPORTS.keys() and AiCheck.EXPORTS.values().all(func(id: String) -> bool: return not ExportFormats.by_id(id).is_empty()), "dışa aktarma formatları gerçek")
+	check(_same(by["export_part"]["format"]["enum"], AiCheck.EXPORTS.keys()) and AiCheck.EXPORTS.values().all(func(id: String) -> bool: return not ExportFormats.by_id(id).is_empty()), "dışa aktarma formatları gerçek")
 	check(_same(by["add_mate"]["type"]["enum"], AiAssembly.NEEDS.keys()) and _same(AiAssembly.NEEDS.keys(), CadAssembly.MATE_TYPES.keys()), "eşleştirme türleri programdakilerle aynı")
 	check(AiAssembly.NEEDS.keys().all(func(k: String) -> bool: return str(AiAssembly.NEEDS[k]).length() == int(CadAssembly.MATE_TYPES[k][1])), "eşleştirmelerin başvuru sayıları aynı")
 	check(_same(by["add_joint"]["type"]["enum"], AiAssembly.JOINT_TYPES) and _same(by["add_mate"]["refs"]["items"]["properties"]["datum"]["enum"], MateGeom.ORIGIN_REFS.keys()), "mafsal türleri ve ana düzlemler")
-	check(by["hole"]["size"]["enum"] == HoleTable.ISO_ORDER and _same(by["hole"]["type"]["enum"], AiPart.HOLE_TYPES.keys()) and _same(by["insert_standard_part"]["type"]["enum"], Toolbox.TYPES.keys()), "delik ve standart parça seçenekleri")
+	# Yazılabilen her biçim bir komutla üretilebilmeli (yerel dosyalar save_*, çizimler edit_drawing ile)
+	var covered := AiCheck.EXPORTS.values() + ["dcad", "dasm", "dw_pdf", "dw_dxf", "dw_svg", "dw_ai"]
+	var left := ExportFormats.FORMATS.filter(func(f: Dictionary) -> bool: return str(f["need"]) != "none" and not str(f["id"]) in covered)
+	check(left.is_empty(), "programın yazabildiği bütün biçimler kullanılabiliyor %s" % str(left.map(func(f: Dictionary) -> String: return f["id"])))
+	var step: Dictionary = by["edit_sketch"]["steps"]["items"]["properties"]
+	var act: Dictionary = by["edit_drawing"]["actions"]["items"]["properties"]
+	check(_same(step["do"]["enum"], AiSketch.STEPS) and _same(act["do"]["enum"], AiSheets.ACTIONS), "taslak adımları ve çizim işlemleri koddakilerle aynı")
+	check(_same(act["orientation"]["enum"], Drawing.ORIENTS.keys()) and _same(act["characteristic"]["enum"], DrawingRender.GDT_ORDER)
+		and _same(act["size"]["enum"], Drawing.SIZE_ORDER) and _same(act["process"]["enum"], AiSheets.PROCESSES.keys())
+		and _same(act["tolerance"]["properties"]["type"]["enum"], AiSheets.TOLERANCES.keys()), "görünüş, tolerans ve sayfa seçenekleri programdakilerle aynı")
+	var title_ok := true
+	for k in AiSheets.TITLES:
+		title_ok = title_ok and act.has(k)
+	check(title_ok and _same(by["edit_drawing"]["format"]["enum"], AiDrawing.FORMATS.keys()) and _same(by["create_drawing"]["format"]["enum"], AiDrawing.FORMATS.keys()), "antet alanları ve çizim biçimleri")
+	check(_same(by["extrude"]["end"]["enum"], AiPart.ENDS.keys()) and _same(by["extrude"]["thin_side"]["enum"], AiPart.THIN_SIDES.keys()), "ekstrüzyon bitişleri ve ince kenar seçenekleri")
+	check(_same(by["surface"]["operation"]["enum"], AiSpecial.SURFACES.keys()) and _same(AiSpecial.SURFACES.values(), Surfaces.TYPES)
+		and _same(by["create_gcode"]["operation"]["enum"], Cam.OPS.keys()), "yüzey ve G-kod işlemleri programdakilerle aynı")
+	check(_same(by["weldment"]["profile"]["enum"], Weldment.TYPES.keys()) and _same(by["set_units"]["system"]["enum"], Units.SYSTEM_ORDER), "profil türleri ve birim sistemleri")
+	var edit: Dictionary = by["edit_feature"]
+	var lost: Array = []
+	for type in AiPart.FIELDS:
+		for k in AiPart.FIELDS[type]:
+			if not edit.has(k):
+				lost.append("%s.%s" % [type, k])
+	check(lost.is_empty(), "özelliklerin her değeri edit_feature ile değiştirilebilir %s" % str(lost))
+	check(Cam.safe_comment("Parça) M3 S9999\n(x;%") == "Par_a_ M3 S9999__x__", "G-kod açıklaması komuta dönüşemez: " + Cam.safe_comment("Parça) M3 S9999\n(x;%"))
+	check(by["hole"]["size"]["enum"] == HoleTable.ISO_ORDER + HoleTable.ANSI_ORDER and _same(by["hole"]["type"]["enum"], AiPart.HOLE_TYPES.keys()) and _same(by["insert_standard_part"]["type"]["enum"], Toolbox.TYPES.keys()), "delik ve standart parça seçenekleri")
 	var fields := {}
 	for k in AiPart.FIELDS:
 		fields.merge(AiPart.FIELDS[k])

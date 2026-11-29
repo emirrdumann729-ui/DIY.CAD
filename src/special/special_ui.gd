@@ -22,6 +22,7 @@ var draft_res := {}
 var cam_st := Cam.defaults()
 var cam_res := {}
 var render_st := {"env": "default", "shadows": true, "ground": true, "ssao": true, "ssr": false, "glow": false, "finish": "auto", "exposure": 1.0, "decal_size": 30.0}
+var _fitting := false             # fit_shadows kamerayı oynatırken kendini yeniden çağırmasın
 var _render_orig := {}
 var _render_nodes := {}
 var _decal_tex: Texture2D = null
@@ -800,7 +801,7 @@ func run_fea() -> void:
 
 
 func _on_fea_done(res: Dictionary) -> void:
-	if str(res.get("cmd", "")) != "fea":
+	if str(res.get("cmd", "")) != "fea" or str(res.get("tag", "")) != "":      # etiketli: yapay zekânın isteği
 		return
 	fea_busy = false
 	if not bool(res.get("ok", false)):
@@ -1108,50 +1109,7 @@ func _find(node: Node, cls: String) -> Node:
 	return null
 
 
-func apply_render() -> void:
-	var vp: CadViewport = app.viewport
-	var we := _find(vp.world, "WorldEnvironment") as WorldEnvironment
-	if we == null:
-		return
-	var env := we.environment
-	if _render_orig.is_empty():
-		_render_orig = {"bg": env.background_mode, "amb_src": env.ambient_light_source, "amb_en": env.ambient_light_energy,
-			"transp": vp.subviewport.transparent_bg, "rough": vp.model_mat.roughness, "metal": vp.model_mat.metallic,
-			"tone": env.tonemap_mode, "exp": env.tonemap_exposure}
-	var preset := str(render_st["env"])
-	if not _render_nodes.has("sun"):
-		var sun := DirectionalLight3D.new()
-		# Sol-üst-önden anahtar ışık (izometrik görünümde gölge sağ-arkaya, görünür tarafa düşer)
-		sun.transform.basis = Basis.looking_at(-Vector3(-0.6, 1.4, 1.0).normalized(), Vector3.UP)
-		vp.world.add_child(sun)
-		_render_nodes["sun"] = sun
-		var gm := MeshInstance3D.new()
-		gm.mesh = PlaneMesh.new()
-		var gmat := StandardMaterial3D.new()
-		gmat.albedo_color = Color(0.85, 0.86, 0.88)
-		gmat.shadow_to_opacity = true
-		gm.material_override = gmat
-		vp.world.add_child(gm)
-		_render_nodes["ground"] = gm
-	var sun2: DirectionalLight3D = _render_nodes["sun"]
-	var ground: MeshInstance3D = _render_nodes["ground"]
-	if preset == "default":
-		env.background_mode = _render_orig["bg"]
-		env.ambient_light_source = _render_orig["amb_src"]
-		env.ambient_light_energy = _render_orig["amb_en"]
-		env.tonemap_mode = _render_orig["tone"]
-		env.tonemap_exposure = _render_orig["exp"]
-		env.ssao_enabled = false
-		env.ssr_enabled = false
-		env.glow_enabled = false
-		vp.subviewport.transparent_bg = _render_orig["transp"]
-		vp.model_mat.roughness = _render_orig["rough"]
-		vp.model_mat.metallic = _render_orig["metal"]
-		sun2.visible = false
-		vp.edges_mi.visible = vp.show_edges
-		_set_render_lighting(false)
-		ground.visible = false
-		return
+static func sky_of(preset: String, tex: Texture2D) -> Sky:
 	var sky := Sky.new()
 	match preset:
 		"studio":
@@ -1175,9 +1133,94 @@ func apply_render() -> void:
 			sky.sky_material = pn
 		"hdri":
 			var pm := PanoramaSkyMaterial.new()
-			pm.panorama = render_st.get("hdri_tex", null)
+			pm.panorama = tex
 			sky.sky_material = pm
-	env.sky = sky
+	return sky
+
+
+## Zemin: yalnız gölgeyi gösterir. Motorun shadow_to_opacity ayarı kullanılmaz: saydamlığı ortam ışığına bağlar,
+## bu yüzden gölge zeminden açık (gündüz ortamında mavi) görünüyor, siyah renkte ise hiç görünmüyordu.
+static func shadow_catcher() -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode blend_mix, depth_draw_never, ambient_light_disabled, specular_disabled, fog_disabled;
+void fragment() {
+	ALBEDO = vec3(0.0);
+	ALPHA = 0.0;
+}
+void light() {
+	if (LIGHT_IS_DIRECTIONAL) {
+		ALPHA = max(ALPHA, 0.5 * (1.0 - ATTENUATION));
+	}
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	return m
+
+
+## Yüzey: x metalik, y pürüzlülük ("auto": malzemenin türüne göre)
+static func finish_of(fin: String, material: String) -> Vector2:
+	match fin:
+		"matte":
+			return Vector2(0.0, 0.9)
+		"gloss":
+			return Vector2(0.0, 0.12)
+		"metal":
+			return Vector2(1.0, 0.22)
+	match str(Materials.find(material).get("group", "")):
+		"Metal":
+			return Vector2(0.85, 0.32)
+		"Ahşap":
+			return Vector2(0.0, 0.8)
+	return Vector2(0.0, 0.45)
+
+
+func apply_render() -> void:
+	var vp: CadViewport = app.viewport
+	var we := _find(vp.world, "WorldEnvironment") as WorldEnvironment
+	if we == null:
+		return
+	var env := we.environment
+	if _render_orig.is_empty():
+		_render_orig = {"bg": env.background_mode, "amb_src": env.ambient_light_source, "amb_en": env.ambient_light_energy,
+			"transp": vp.subviewport.transparent_bg, "rough": vp.model_mat.roughness, "metal": vp.model_mat.metallic,
+			"tone": env.tonemap_mode, "exp": env.tonemap_exposure}
+	var preset := str(render_st["env"])
+	if not _render_nodes.has("sun"):
+		var sun := DirectionalLight3D.new()
+		# Sol-üst-önden anahtar ışık (izometrik görünümde gölge sağ-arkaya, görünür tarafa düşer)
+		sun.transform.basis = Basis.looking_at(-Vector3(-0.6, 1.4, 1.0).normalized(), Vector3.UP)
+		vp.world.add_child(sun)
+		_render_nodes["sun"] = sun
+		vp.camera.view_changed.connect(fit_shadows)
+		var gm := MeshInstance3D.new()
+		gm.mesh = PlaneMesh.new()
+		gm.material_override = shadow_catcher()
+		vp.world.add_child(gm)
+		_render_nodes["ground"] = gm
+	var sun2: DirectionalLight3D = _render_nodes["sun"]
+	var ground: MeshInstance3D = _render_nodes["ground"]
+	if preset == "default":
+		env.background_mode = _render_orig["bg"]
+		env.ambient_light_source = _render_orig["amb_src"]
+		env.ambient_light_energy = _render_orig["amb_en"]
+		env.tonemap_mode = _render_orig["tone"]
+		env.tonemap_exposure = _render_orig["exp"]
+		env.ssao_enabled = false
+		env.ssr_enabled = false
+		env.glow_enabled = false
+		vp.subviewport.transparent_bg = _render_orig["transp"]
+		vp.model_mat.roughness = _render_orig["rough"]
+		vp.model_mat.metallic = _render_orig["metal"]
+		sun2.visible = false
+		vp.edges_mi.visible = vp.show_edges
+		_set_render_lighting(false)
+		ground.visible = false
+		fit_shadows()
+		return
+	env.sky = sky_of(preset, render_st.get("hdri_tex", null))
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.2 if preset == "night" else 0.45
@@ -1193,39 +1236,44 @@ func apply_render() -> void:
 	_set_render_lighting(true)
 	sun2.shadow_enabled = bool(render_st["shadows"])
 	sun2.light_energy = 0.3 if preset == "night" else 1.8
-	var bb := vp.model.aabb if not vp.model.is_empty() else AABB(Vector3(-50, 0, -50), Vector3(100, 10, 100))
-	(ground.mesh as PlaneMesh).size = Vector2(bb.size.length() * 4.0, bb.size.length() * 4.0)
-	ground.position = Vector3(bb.get_center().x, bb.position.y - 0.01, bb.get_center().z)
 	ground.visible = bool(render_st["ground"])
-	# Gölge mesafesi kamerayı ve modeli kapsamalı (varsayılan 100 birim küçük/büyük parçalarda yetmez)
-	var cam_d: float = vp.camera.global_position.distance_to(bb.get_center())
-	sun2.directional_shadow_max_distance = maxf(50.0, cam_d + bb.size.length() * 2.0)
 	sun2.shadow_bias = 0.03
-	var fin := str(render_st["finish"])
-	var metal := 0.0
-	var rough := 0.5
-	if fin == "auto":
-		var grp := ""
-		for m in Materials.LIST:
-			if m["name"] == _doc().material:
-				grp = str(m.get("group", ""))
-		match grp:
-			"Metal":
-				metal = 0.85
-				rough = 0.32
-			"Ahşap":
-				rough = 0.8
-			_:
-				rough = 0.45
-	elif fin == "matte":
-		rough = 0.9
-	elif fin == "gloss":
-		rough = 0.12
-	elif fin == "metal":
-		metal = 1.0
-		rough = 0.22
-	vp.model_mat.metallic = metal
-	vp.model_mat.roughness = rough
+	sun2.directional_shadow_fade_start = 1.0      # yoksa uzaktaki modelin gölgesi silinir
+	fit_shadows()
+	var look := finish_of(str(render_st["finish"]), _doc().material)
+	vp.model_mat.metallic = look.x
+	vp.model_mat.roughness = look.y
+
+
+## Zemini, gölge mesafesini ve paralel görünümün kamerasını, gölge düşüren görünür nesnelere göre ayarlar.
+## Model ya da görünüm değişince yeniden çağrılır; gerçekçi görünüm kapalıyken kamera normal yerine döner.
+func fit_shadows() -> void:
+	if _fitting or not _render_nodes.has("sun"):
+		return
+	var cam: CadCamera = app.viewport.camera
+	var sun: DirectionalLight3D = _render_nodes["sun"]
+	var ground: MeshInstance3D = _render_nodes["ground"]
+	var box := AABB()
+	if sun.visible:
+		for n in app.viewport.world.find_children("*", "MeshInstance3D", true, false):
+			var mi: MeshInstance3D = n
+			if mi != ground and mi.mesh != null and mi.is_visible_in_tree() and mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				var b := mi.global_transform * mi.get_aabb()
+				box = b if box.size.length() == 0.0 else box.merge(b)
+	if not cam.shadow_box.is_equal_approx(box):
+		cam.shadow_box = box
+		_fitting = true
+		cam.apply()
+		_fitting = false
+	if not sun.visible:
+		return
+	if box.size.length() == 0.0:
+		box = AABB(Vector3(-50, 0, -50), Vector3(100, 10, 100))
+	var diag := box.size.length()
+	(ground.mesh as PlaneMesh).size = Vector2(diag, diag) * 4.0
+	ground.position = Vector3(box.get_center().x, box.position.y - minf(0.01, diag * 0.001), box.get_center().z)
+	# Gölge mesafesi kamerayı ve modeli kapsamalı (varsayılan 100 birim küçük/büyük parçalarda yetmez)
+	sun.directional_shadow_max_distance = maxf(50.0, cam.global_position.distance_to(box.get_center()) + diag * 2.0)
 
 
 ## Render ışığı: model gölge düşürür, kameraya bağlı CAD ışıkları kısılır (güneş + gökyüzü baskın olsun)

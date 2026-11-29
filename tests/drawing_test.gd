@@ -183,6 +183,13 @@ func run_annotations() -> void:
 	check(t2["stack"] == ["+0.2", "-0.1"], "sapma toleransı (üst/alt)")
 	var t3 := DrawingRender.dim_text({"kind": "h", "tol": {"type": "limit", "up": 0.2, "lo": 0.1}}, 25.0)
 	check(t3["stack"] == ["25.2", "24.9"], "sınır boyutları")
+	# Mil toleransı: iki sapma da eksi (−0,02 / −0,05); delik toleransı: ikisi de artı (+0,05 / +0,02)
+	var shaft := {"up": -0.02, "lo": 0.05}
+	var bore := {"up": 0.05, "lo": -0.02}
+	check(DrawingRender.dim_text({"kind": "h", "tol": shaft.merged({"type": "dev"})}, 25.0)["stack"] == ["-0.02", "-0.05"]
+		and DrawingRender.dim_text({"kind": "h", "tol": bore.merged({"type": "dev"})}, 25.0)["stack"] == ["+0.05", "+0.02"], "sapma toleransında doğru işaretler")
+	check(DrawingRender.dim_text({"kind": "h", "tol": shaft.merged({"type": "limit"})}, 25.0)["stack"] == ["24.98", "24.95"]
+		and DrawingRender.dim_text({"kind": "h", "tol": bore.merged({"type": "limit"})}, 25.0)["stack"] == ["25.05", "25.02"], "sınır ölçüleri eksi ve artı sapmada doğru")
 	var t4 := DrawingRender.dim_text({"kind": "dia", "tol": {"type": "fit", "fit": "H7"}}, 10.0)
 	check(t4["main"] + t4["extra"] == "Ø10 H7", "geçme toleransı")
 	check(DrawingRender.dim_text({"kind": "h", "ref": true}, 5.0)["main"].begins_with("("), "referans boyut parantezli")
