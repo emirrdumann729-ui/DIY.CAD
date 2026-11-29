@@ -31,36 +31,107 @@ func _initialize() -> void:
 	quit(1 if fails > 0 else 0)
 
 
+class FakeApp:
+	extends Node
+	var doc := CadDocument.new()
+
+
 func run_tools() -> void:
 	print("== Araç listesi")
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://mcp/tools.json")))
 	var tools: Array = d["tools"]
+	var t := AiTools.new(null)
+	var code := t.handlers()
 	var names: Array = []
+	var by := {}
 	var shape_ok := true
 	var ro_ok := true
-	for t in tools:
-		names.append(t["name"])
-		var sc: Dictionary = t["inputSchema"]
-		shape_ok = shape_ok and sc["type"] == "object" and sc["additionalProperties"] == false and str(t["description"]).length() > 15 and str(t["title"]) != ""
+	for x in tools:
+		names.append(x["name"])
+		by[x["name"]] = x["inputSchema"]["properties"]
+		var sc: Dictionary = x["inputSchema"]
+		shape_ok = shape_ok and sc["type"] == "object" and sc["additionalProperties"] == false and str(x["description"]).length() > 15 and str(x["title"]) != ""
 		for r in sc.get("required", []):
 			shape_ok = shape_ok and (sc["properties"] as Dictionary).has(r)
-		ro_ok = ro_ok and bool(t["annotations"]["readOnlyHint"]) == (t["name"] in AiTools.READ_ONLY)
-	var handlers: Array = AiTools.HANDLERS.keys()
+		ro_ok = ro_ok and code.has(x["name"]) and bool(x["annotations"]["readOnlyHint"]) == (code[x["name"]][2] == "read")
+	var handlers: Array = code.keys()
 	names.sort()
 	handlers.sort()
-	check(names == handlers, "tools.json ve AiTools.HANDLERS aynı (%d araç)" % names.size())
-	check(shape_ok and ro_ok, "şemalar ve salt okunur işaretleri tutarlı")
-	var t := AiTools.new(null)
-	var missing := AiTools.HANDLERS.values().filter(func(m: String) -> bool: return not t.has_method(m))
-	check(missing.is_empty(), "her aracın işlevi var %s" % str(missing))
-	var risky := names.filter(func(n: String) -> bool: return n.contains("macro") or n.contains("run") or n.contains("command") or n.contains("exec"))
+	check(names == handlers and names.size() == 60, "tools.json ve koddaki komutlar aynı (%d araç)" % names.size())
+	check(shape_ok and ro_ok, "şemalar ve salt okunur işaretleri koddaki kapsamlarla tutarlı")
+	var missing := handlers.filter(func(k: String) -> bool: return not (code[k][0] as Object).has_method(code[k][1]) or not code[k][2] in ["read", "part", "asm", "both", "switch"])
+	check(missing.is_empty(), "her aracın işlevi ve geçerli kapsamı var %s" % str(missing))
+	var total := 0
+	for m in t.modules:
+		total += (m.HANDLERS as Dictionary).size()
+	check(total == handlers.size(), "aynı komut iki yerde tanımlı değil")
+	var risky := names.filter(func(n: String) -> bool: return n.contains("macro") or n.contains("run") or n.contains("command") or n.contains("exec") or n.contains("script"))
 	check(risky.is_empty(), "kod / makro / komut çalıştıran araç yok")
-	var formats: Array = []
+	check(by["export_part"]["format"]["enum"] == AiCheck.EXPORTS.keys() and AiCheck.EXPORTS.values().all(func(id: String) -> bool: return not ExportFormats.by_id(id).is_empty()), "dışa aktarma formatları gerçek")
+	check(_same(by["add_mate"]["type"]["enum"], AiAssembly.NEEDS.keys()) and _same(AiAssembly.NEEDS.keys(), CadAssembly.MATE_TYPES.keys()), "eşleştirme türleri programdakilerle aynı")
+	check(AiAssembly.NEEDS.keys().all(func(k: String) -> bool: return str(AiAssembly.NEEDS[k]).length() == int(CadAssembly.MATE_TYPES[k][1])), "eşleştirmelerin başvuru sayıları aynı")
+	check(_same(by["add_joint"]["type"]["enum"], AiAssembly.JOINT_TYPES) and _same(by["add_mate"]["refs"]["items"]["properties"]["datum"]["enum"], MateGeom.ORIGIN_REFS.keys()), "mafsal türleri ve ana düzlemler")
+	check(by["hole"]["size"]["enum"] == HoleTable.ISO_ORDER and _same(by["hole"]["type"]["enum"], AiPart.HOLE_TYPES.keys()) and _same(by["insert_standard_part"]["type"]["enum"], Toolbox.TYPES.keys()), "delik ve standart parça seçenekleri")
+	var fields := {}
+	for k in AiPart.FIELDS:
+		fields.merge(AiPart.FIELDS[k])
+	check(fields.keys().all(func(k: String) -> bool: return (by["edit_feature"] as Dictionary).has(k)) and (by["edit_feature"] as Dictionary).size() == fields.size() + 2, "edit_feature bütün özellik değerlerini kapsar (%d)" % fields.size())
+	var desc := {}
 	for x in tools:
-		if x["name"] == "export_part":
-			formats = x["inputSchema"]["properties"]["format"]["enum"]
-	check(formats == AiTools.EXPORTS.keys() and AiTools.EXPORTS.values().all(func(id: String) -> bool: return not ExportFormats.by_id(id).is_empty()), "dışa aktarma formatları gerçek")
-	check(AppSettings.DEFAULTS["ai"]["enabled"] == false, "bağlantı varsayılan olarak kapalı")
+		desc[x["name"]] = str(x["description"])
+	check(desc["create_sketch"].contains("top = x:+X y:-Z") and str(d["instructions"]).contains("right = x:-Z y:+Y") and AiTools.COORDS.contains("right = (x: -Z"), "koordinat düzeni taslak aracında, yönergelerde ve get_state'te yazıyor")
+	for id: String in SketchPlane.STANDARD_IDS:
+		var pl := SketchPlane.standard(id)
+		var want: Array = {"front": [Vector3.RIGHT, Vector3.UP, Vector3.BACK], "top": [Vector3.RIGHT, Vector3.FORWARD, Vector3.UP], "right": [Vector3.FORWARD, Vector3.UP, Vector3.RIGHT]}[id]
+		check(pl.x_dir.is_equal_approx(want[0]) and pl.y_dir.is_equal_approx(want[1]) and pl.normal().is_equal_approx(want[2]), "%s düzleminin eksenleri açıklamadaki gibi" % id)
+	check(AppSettings.DEFAULTS["ai"]["enabled"] == false and (AppSettings.DEFAULTS["ai"]["read_folders"] as Array).is_empty(), "bağlantı kapalı, ek okuma klasörü yok (varsayılan)")
+	t.dispose()
+	run_expressions()
+
+
+func _same(a: Array, b: Array) -> bool:
+	var x := a.duplicate()
+	var y := b.duplicate()
+	x.sort()
+	y.sort()
+	return x == y
+
+
+func run_expressions() -> void:
+	print("== Denklemler: yalnız sayılar, bilinen adlar ve izinli işlevler")
+	var t := AiTools.new(null)
+	var fake := FakeApp.new()
+	fake.doc.load_dict({})
+	fake.doc.variables = [{"name": "width", "expr": "40"}, {"name": "en", "expr": "width / 4"}]
+	var ex := CadFeature.new()
+	ex.id = 1
+	ex.type = "extrude"
+	ex.name = "Kol-1"
+	ex.params = {"depth": 12.0}
+	fake.doc.features.append(ex)
+	t.app = fake
+	var good := ["12", "width / 2 + 3", "max(width, en) * 2", "width-en", "sqrt(width * 4)", "\"D1@Kol-1\" * 2", " ( en + 1.5 ) "]
+	check(good.all(func(e: String) -> bool: return t.expression_problem(e) == ""), "geçerli denklemler %s" % str(good.filter(func(e: String) -> bool: return t.expression_problem(e) != "")))
+	var bad := ["", "OS.execute(1)", "OS", "self", "load(\"res://x\")", "width; 1", "[1]", "{}", "Engine.get_singleton(\"OS\")", "\"abc\"", "width.x", "1 if 1 else 2",
+		"en = 5", "yok * 2", "1/0*0/0", "x".repeat(201), "width()", "Callable()", "Vector3(1, 2, 3)", "print(1)", "null", "true", "PI\n", "$x", "%d", "a\u0000b"]
+	var passed := bad.filter(func(e: String) -> bool: return t.expression_problem(e) == "")
+	check(passed.is_empty(), "%d tehlikeli ya da hatalı denklem reddedildi %s" % [bad.size(), str(passed)])
+	# Bütün sayısal ölçülere denklem (derinlik ve açı dışında da)
+	var f := CadFeature.new()
+	f.id = 2
+	f.type = "lpattern"
+	f.name = "Çoğaltma"
+	f.params = {"features": [1], "spacing1": 5.0, "count1": 3, "spacing1_expr": "en", "count1_expr": "width / 10", "t": [0, 0, 0], "t_expr": "5"}
+	fake.doc.features.append(f)
+	ex.params["depth_expr"] = "en * 2"
+	Equations.apply(fake.doc)
+	check(ex.params["depth"] == 20.0 and f.params["spacing1"] == 10.0 and f.params["count1"] == 4 and f.params["count1"] is int, "denklemler: derinlik 20, aralık 10, sayı 4 (tam sayı)")
+	check(f.params["t"] == [0, 0, 0] and not Equations.feature_exprs(f).has("t"), "sayı olmayan değere denklem uygulanmaz")
+	fake.doc.variables[0]["expr"] = "80"
+	Equations.apply(fake.doc)
+	check(ex.params["depth"] == 40.0 and f.params["count1"] == 8, "değişken değişince hepsi değişir")
+	t.dispose()
+	fake.free()
 
 
 func run_names() -> void:
@@ -73,13 +144,30 @@ func run_names() -> void:
 	check(passed.is_empty(), "%d tehlikeli ad reddedildi %s" % [bad.size(), str(passed)])
 	check(AiBridge.clean_name("kötü" + char(0x202E) + "\u0007ad\n") == "kötüad" and AiBridge.clean_name("") == "MCP" and AiBridge.clean_name("x".repeat(500)).length() == 40, "uygulama adı temizlenir")
 	var errs := PackedStringArray()
-	var sk := AiTools.build_sketch([{"type": "rectangle", "center": [0, 0], "width": 10, "height": 4}], errs)
+	var sk := AiPart.build_sketch([{"type": "rectangle", "center": [0, 0], "width": 10, "height": 4}], errs)
 	check(errs.is_empty() and sk.extract_profiles()["loops"].size() == 1, "dikdörtgen taslağı")
-	AiTools.build_sketch([{"type": "circle", "center": [0, NAN], "radius": 1}], errs)
+	AiPart.build_sketch([{"type": "circle", "center": [0, NAN], "radius": 1}], errs)
 	check(errs.size() == 1, "sayı olmayan koordinat reddedilir")
 	errs.clear()
-	AiTools.build_sketch([{"type": "circle", "center": [0, 0], "radius": 1}].duplicate() + [{"type": "komut"}], errs)
+	AiPart.build_sketch([{"type": "circle", "center": [0, 0], "radius": 1}].duplicate() + [{"type": "komut"}], errs)
 	check(errs.size() == 1 and errs[0].begins_with("entities[1]"), "bilinmeyen şekil: hangisi olduğu söylenir")
+	for rot: float in [0.0, 30.0, 90.0, -45.0, 180.0, 270.0]:
+		errs.clear()
+		var rs := AiPart.build_sketch([{"type": "rectangle", "center": [5, 2], "width": 20, "height": 6, "rotation": rot}], errs)
+		var loops: Array = rs.extract_profiles()["loops"]
+		var corner := Vector2(10, 3).rotated(deg_to_rad(rot)) + Vector2(5, 2)
+		var hit: bool = rs.points.values().any(func(q: Vector2) -> bool: return q.distance_to(corner) < 1e-3)
+		check(errs.is_empty() and loops.size() == 1 and absf(absf(Sketch.polygon_area(loops[0]["poly"])) - 120.0) < 1e-3 and hit and SketchSolver.solve_sketch(rs), "%d° döndürülmüş dikdörtgen" % int(rot))
+	var arc := AiPart.round_corner(Vector3(0, 0, 0), Vector3(50, 0, 0), Vector3(50, 40, 0), 10.0)
+	check(arc.size() >= 3 and (arc[0] as Vector3).distance_to(Vector3(40, 0, 0)) < 1e-3 and (arc[-1] as Vector3).distance_to(Vector3(50, 10, 0)) < 1e-3
+		and arc.all(func(q: Vector3) -> bool: return absf(q.distance_to(Vector3(40, 10, 0)) - 10.0) < 1e-3), "yol köşesi R10 yayla yuvarlanır")
+	check(AiPart.round_corner(Vector3.ZERO, Vector3(5, 0, 0), Vector3(5, 5, 0), 10.0).is_empty(), "sığmayan köşe yarıçapı reddedilir")
+	check(AssemblyMode.csv_text("=1+1") == "'=1+1" and AssemblyMode.csv_text("@x") == "'@x" and AssemblyMode.csv_text("a;b\nc\r\"d\"") == "a,b c ''d''" and AssemblyMode.csv_text("Kol") == "Kol", "parça listesi: formül, ayraç ve satır sonu etkisiz")
+	var bz := AiShot.direction_basis(0, 0)
+	var bx := AiShot.direction_basis(90, 0)
+	var by2 := AiShot.direction_basis(0, 90)
+	check(bz.z.is_equal_approx(Vector3.BACK) and bx.z.is_equal_approx(Vector3.RIGHT) and by2.z.is_equal_approx(Vector3.UP) and by2.y.is_equal_approx(Vector3.FORWARD)
+		and absf(bx.determinant() - 1.0) < 1e-4, "görüntü yönleri: azimut 0 ön, 90 sağ; yükseklik 90 üst")
 
 
 func run_json() -> void:
@@ -247,7 +335,9 @@ func run_texts() -> void:
 	print("== Çeviriler")
 	var re := RegEx.new()
 	re.compile("I18n\\.t\\(\"((?:[^\"\\\\]|\\\\.)*)\"|_(?:label|header)\\(box, \"((?:[^\"\\\\]|\\\\.)+)\"|_button\\(h, \"([^\"]+)\"")
-	var keys := {"Yapay zekâ bağlantısı": true, "Yapay zekâ bağlantısı...": true, "YZ: çalışıyor": true, "Bağlı değil": true, "Bağlı": true, "Komutu kopyala": true, "Claude'un kapanması bekleniyor": true}
+	var keys := {"Yapay zekâ bağlantısı": true, "Yapay zekâ bağlantısı...": true, "YZ: çalışıyor": true, "Bağlı değil": true, "Bağlı": true, "Komutu kopyala": true, "Claude'un kapanması bekleniyor": true,
+		"Yapay zekânın okuyabileceği diğer klasörler:": true, "Yapay zekânın okuyabileceği klasör": true, "Klasör ekle...": true,
+		"Denklemler": true, "Denklemleri kaldır": true, "Serbest düzlem: orijin %s, normal %s": true, "Dönme ekseni geçersiz": true}
 	for f in ["ai_dialog", "ai_bridge", "ai_clients", "ai_tools"]:
 		for m in re.search_all(FileAccess.get_file_as_string("res://src/ai/%s.gd" % f)):
 			for g in [1, 2, 3]:

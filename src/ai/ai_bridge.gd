@@ -107,6 +107,8 @@ func stop() -> void:
 
 func _exit_tree() -> void:
 	stop()
+	if tools != null:
+		tools.dispose()
 
 
 static func _bridge_file() -> String:

@@ -223,13 +223,11 @@ static func _plane_fields(sk_f: CadFeature, d: Dictionary) -> void:
 		d["support"] = sk_f.plane.support
 
 
-static func _axis_vec(axis: String) -> Vector3:
-	match axis:
-		"x":
-			return Vector3.RIGHT
-		"z":
-			return Vector3.BACK
-	return Vector3.UP
+## Hedef gövdeler (isteğe bağlı): özellik yalnız bu gövdelerle birleşir / yalnız bunları keser
+static func _target_fields(f: CadFeature, d: Dictionary) -> void:
+	var t: Variant = f.params.get("targets")
+	if t is Array and not (t as Array).is_empty():
+		d["targets"] = t
 
 
 ## Profil: bölge seçimi varsa tüm eğriler + örnek noktalar, yoksa iç içe konturlar.
@@ -379,6 +377,7 @@ static func build_payload(doc: CadDocument, feats: Array) -> Array:
 					continue
 				d["cut"] = f.is_cut()
 				d["merge"] = bool(f.params.get("merge", true))
+				_target_fields(f, d)
 				if f.type == "sweep":
 					var path := _sweep_path(doc, f)
 					if path.has("error"):
@@ -452,8 +451,13 @@ static func build_payload(doc: CadDocument, feats: Array) -> Array:
 			"move_body":
 				d["body"] = f.params.get("body", {})
 				d["t"] = f.params.get("t", [0.0, 0.0, 0.0])
-				d["axis_o"] = [0.0, 0.0, 0.0]
-				d["axis_d"] = _v3(_axis_vec(str(f.params.get("axis", "y"))))
+				# Eksen: x / y / z (orijinden), referans eksen (ax:) ya da serbest eksen (v:)
+				var mv_ax := RefGeom.resolve_axis(doc, f.params.get("axis", "y"))
+				if mv_ax.is_empty():
+					f.error = I18n.t("Dönme ekseni geçersiz")
+					continue
+				d["axis_o"] = _v3(mv_ax["o"])
+				d["axis_d"] = _v3(mv_ax["d"])
 				d["angle"] = float(f.params.get("angle", 0.0))
 				d["copy"] = bool(f.params.get("copy", false))
 			"loft":
@@ -485,6 +489,7 @@ static func build_payload(doc: CadDocument, feats: Array) -> Array:
 					d["guide"] = lgp
 				d["cut"] = f.is_cut()
 				d["merge"] = bool(f.params.get("merge", true))
+				_target_fields(f, d)
 			"lpattern", "cpattern", "mirror", "tpattern", "cvpattern":
 				d["features"] = f.params.get("features", [])
 				d["bodies"] = bool(f.params.get("bodies", false))
@@ -719,7 +724,7 @@ func _on_rebuilt(msg: Dictionary, meta: Dictionary) -> void:
 		if f2 == null:
 			continue
 		var u: Dictionary = updates[k]
-		for key in ["edges", "faces", "bodies"]:
+		for key in ["edges", "faces", "bodies", "targets"]:
 			if u.has(key) and _sig_changed(f2.params.get(key, []), u[key]):
 				f2.params[key] = u[key]
 		for key1 in ["neutral", "body"]:

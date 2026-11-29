@@ -2022,7 +2022,7 @@ YZ: çalışıyor	AI：正在工作
 YZ: bağlı	AI：已连接
 YZ: açık	AI：已开启
 Yapay zekâ (%s): %s	AI（%s）：%s
-Claude ya da ChatGPT gibi bir yapay zekâ uygulaması DIY.CAD'i sizin yerinize kullanabilir: parça çizer, ölçü değiştirir, ekran görüntüsüne bakar, dosya kaydeder. Kendi hesabınızı kullanırsınız; API anahtarı gerekmez.	Claude 或 ChatGPT 等 AI 应用可以代您使用 DIY.CAD：绘制零件、修改尺寸、查看屏幕截图并保存文件。使用您自己的账户，无需 API 密钥。
+Claude ya da ChatGPT gibi bir yapay zekâ uygulaması DIY.CAD'i sizin yerinize kullanabilir: parça, montaj ve teknik resim hazırlar, ölçü değiştirir, ekran görüntüsüne bakar, dosya kaydeder. Kendi hesabınızı kullanırsınız; API anahtarı gerekmez.	Claude 或 ChatGPT 等 AI 应用可以替您使用 DIY.CAD：创建零件、装配体和工程图，修改尺寸，查看屏幕截图，保存文件。使用您自己的账户，不需要 API 密钥。
 Yapay zekâ uygulamaları DIY.CAD'i kullanabilsin	允许 AI 应用使用 DIY.CAD
 1. Uygulamanızı bağlayın	1. 连接您的应用
 Claude (masaüstü uygulaması)	Claude（桌面应用）
@@ -2039,7 +2039,6 @@ Bağla	连接
 Kaldır	移除
 Çalışma klasörü	工作文件夹
 Son komutlar	最近的命令
-Bu bağlantıyla yapay zekâ yalnızca bu klasördeki dosyaları açıp kaydedebilir; program ya da makro çalıştıramaz. Açık parçanın bilgileri ve ekran görüntüleri kullandığınız yapay zekâ hizmetine gönderilir. Değişiklikleri Ctrl+Z ile geri alabilirsiniz.	通过此连接，AI 只能打开和保存此文件夹中的文件，不能运行程序或宏。当前零件的信息和屏幕截图会发送到您使用的 AI 服务。您可以按 Ctrl+Z 撤销更改。
 diycad-mcp.exe bulunamadı. Zip'i bir klasöre tamamen çıkarın ya da kurulumu yeniden çalıştırın.	找不到 diycad-mcp.exe。请将 zip 完整解压到一个文件夹，或重新运行安装程序。
 Bağlandı. Şimdi uygulamayı tamamen kapatıp (sistem tepsisinden de) yeniden açın.	已连接。现在请完全退出该应用（包括系统托盘），然后重新打开。
 Bağlantı kaldırıldı.	连接已移除。
@@ -2063,3 +2062,11 @@ Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i a�
 Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i açık bırakın: bağlantı, Claude kapanınca kaldırılacak.	Claude 正在运行。请完全退出 Claude（包括系统托盘），并保持 DIY.CAD 打开：Claude 关闭后将移除连接。
 Claude'a bağlandı. Şimdi Claude'u açın.	已连接 Claude。现在请打开 Claude。
 Claude'un kapanması bekleniyor	正在等待 Claude 关闭
+Bu bağlantıyla yapay zekâ yalnızca çalışma klasörüne dosya yazabilir. Yalnızca çalışma klasörünü ve burada izin verdiğiniz klasörleri (alt klasörleri hariç) okuyabilir; program ya da makro çalıştıramaz. Açık belgenin bilgileri ve ekran görüntüleri kullandığınız yapay zekâ hizmetine gönderilir. Değişiklikleri Ctrl+Z ile geri alabilirsiniz.	通过此连接，AI 只能将文件写入工作文件夹。它只能读取工作文件夹和您在此允许的文件夹（不包括子文件夹），不能运行程序或宏。当前文档的信息和屏幕截图会发送到您使用的 AI 服务。您可以按 Ctrl+Z 撤销更改。
+Yapay zekânın okuyabileceği diğer klasörler:	AI 可以读取的其他文件夹：
+Yapay zekânın okuyabileceği klasör	AI 可以读取的文件夹
+Klasör ekle...	添加文件夹...
+Denklemleri kaldır	移除方程式
+Serbest düzlem: orijin %s, normal %s	自由平面：原点 %s，法向 %s
+Gövde malzemeleri	实体材料
+Gövde malzemelerini kaldır	移除实体材料

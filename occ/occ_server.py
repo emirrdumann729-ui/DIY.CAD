@@ -738,12 +738,14 @@ def resolve_body(part, ref):
     if not bodies:
         raise KernelError("Model gövde içermiyor")
     want = ref.get("name", "")
-    if want:
-        for i, b in enumerate(bodies):
-            for f in faces_of(b):
-                if part.names.get(f) == want:
-                    return i, bodies
     p = [float(v) for v in ref["p"]]
+    if want:
+        # Aynı yüz adı birden çok gövdede olabilir (bölme, çoğaltma): noktaya en yakın olan seçilir
+        hits = [i for i, b in enumerate(bodies) if any(part.names.get(f) == want for f in faces_of(b))]
+        if len(hits) == 1:
+            return hits[0], bodies
+        if hits:
+            return min(hits, key=lambda i: dist_to(p, bodies[i])), bodies
     best = min(range(len(bodies)), key=lambda i: dist_to(p, bodies[i]))
     if dist_to(p, bodies[best]) > 0.25 * diag_of(part.shape):
         raise KernelError("Seçili gövde bulunamadı")
@@ -791,6 +793,33 @@ def boolean(part, tool, cut, merge=True, fid=0):
     if not op.IsDone():
         raise KernelError("Boolean işlemi başarısız")
     return unify(Part(op.Shape(), carry(part.names.merged(tool.names), op)))
+
+
+def boolean_f(part, tool, cut, f, upd):
+    """Profil özelliklerinin gövdeye uygulanması. f["targets"] (gövde başvuruları) verilirse yalnız o gövdelerle
+    birleşir / yalnız onları keser; verilmezse eski davranış (birleştirme: değen gövdeler, kesme: hepsi)."""
+    refs = f.get("targets") or []
+    merge = bool(f.get("merge", True))
+    if not refs or part is None or part.empty() or not (cut or merge):
+        return boolean(part, tool, cut, merge, f["fid"])
+    idxs, new_refs = [], []
+    bodies = solids_of(part.shape)
+    for r in refs:
+        i, bodies = resolve_body(part, r)
+        if i not in idxs:
+            idxs.append(i)
+            new_refs.append(body_ref_of(part, bodies[i], [float(v) for v in r["p"]]))
+    upd["targets"] = new_refs
+    chosen = [bodies[i] for i in idxs]
+    rest = [b for i, b in enumerate(bodies) if i not in idxs]
+    if all(shape_dist(b, tool.shape) > 1e-6 for b in chosen):
+        raise KernelError("Özellik seçilen gövdelere değmiyor")
+    sub = Part(chosen[0] if len(chosen) == 1 else compound(chosen), part.names)
+    res = boolean(sub, tool, cut, True, f["fid"])
+    solids = solids_of(res.shape)
+    if not solids and not rest:
+        raise KernelError("Sonuç boş")
+    return Part(compound(solids + rest + surfaces_of(part.shape)), res.names.merged(part.names))
 
 
 def replace_bodies(part, old_bodies, new_shape, names):
@@ -1089,7 +1118,7 @@ def feat_extrude(part, f, upd):
     name_new_faces(tool.shape, tool.names, "F%s" % fid)
     cut = bool(f.get("cut", False))
     upd["_tool"] = (tool, cut)
-    return boolean(part, tool, cut, bool(f.get("merge", True)), fid)
+    return boolean_f(part, tool, cut, f, upd)
 
 
 def feat_revolve(part, f, upd):
@@ -1117,7 +1146,7 @@ def feat_revolve(part, f, upd):
         solids.append(rv.Shape())
     tool = Part(solids[0] if len(solids) == 1 else compound(solids), names)
     upd["_tool"] = (tool, bool(f.get("cut", False)))
-    return boolean(part, tool, bool(f.get("cut", False)), bool(f.get("merge", True)), fid)
+    return boolean_f(part, tool, bool(f.get("cut", False)), f, upd)
 
 
 def _edges_by_body(part, edges):
@@ -2166,6 +2195,72 @@ def _path_wire(path):
     raise KernelError("Eğri (yol) seçilmedi")
 
 
+def _has_corners(wire):
+    """Yolda teğetin aniden değiştiği (köşeli) bir yer var mı?"""
+    from OCP.BRepTools import BRepTools_WireExplorer
+    ends = []
+    ex = BRepTools_WireExplorer(wire)
+    while ex.More():
+        c = BRepAdaptor_Curve(ex.Current())
+        rev = ex.Orientation() == TopAbs_REVERSED
+        pair = []
+        for u in ((c.LastParameter(), c.FirstParameter()) if rev else (c.FirstParameter(), c.LastParameter())):
+            pp, vv = gp_Pnt(), gp_Vec()
+            c.D1(u, pp, vv)
+            pair.append(vv.Reversed() if rev else vv)
+        ends.append(pair)
+        ex.Next()
+    joints = list(zip(ends, ends[1:]))
+    if len(ends) > 1 and BRep_Tool.IsClosed_s(wire):
+        joints.append((ends[-1], ends[0]))
+    for a, b in joints:
+        if a[1].Magnitude() > 1e-12 and b[0].Magnitude() > 1e-12 and a[1].Angle(b[0]) > 1e-3:
+            return True
+    return False
+
+
+def _corner_sweep(face, spine, keys, fid):
+    """Köşeli yolda süpürme: köşeler gönyeli birleşir (MakePipe köşelerde profili döndürmez, hacim yanlış çıkar)."""
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_RightCorner
+    from OCP.BRepTools import BRepTools
+    outer = BRepTools.OuterWire_s(face)
+    res = None
+    for w in [outer] + [x for x in shape_list(face, TopAbs_WIRE) if not x.IsSame(outer)]:
+        ps = BRepOffsetAPI_MakePipeShell(spine)
+        ps.SetMode(False)
+        ps.SetTransitionMode(BRepBuilderAPI_RightCorner)
+        ps.Add(as_wire(w), False, False)
+        try:
+            ps.Build()
+            ok = ps.IsDone() and ps.MakeSolid()
+        except Exception:
+            ok = False
+        if not ok or is_empty_shape(ps.Shape()) or not BRepCheck_Analyzer(ps.Shape()).IsValid():
+            raise KernelError("Köşeli yolda süpürme oluşturulamadı (profil köşelere göre çok büyük olabilir)")
+        names = NameMap()
+        for e in edges_of(w):
+            k = keys.key_of(e)
+            for g in ps.Generated(e):
+                names.add(g, "F%s:s:%s" % (fid, k if k is not None else "?"))
+        sol = ps.Shape()
+        if volume_of(sol) < 0:
+            sol = sol.Reversed()
+        if res is None:
+            ck = cap_key(face, keys)
+            try:
+                names.add(ps.FirstShape(), "F%s:a:%s" % (fid, ck))
+                names.add(ps.LastShape(), "F%s:b:%s" % (fid, ck))
+            except Exception:
+                pass
+            res = Part(sol, names)
+        else:
+            op = BRepAlgoAPI_Cut(res.shape, sol)
+            if not op.IsDone() or is_empty_shape(op.Shape()):
+                raise KernelError("Köşeli yolda süpürme oluşturulamadı (profil köşelere göre çok büyük olabilir)")
+            res = Part(op.Shape(), carry(res.names.merged(names), op))
+    return res
+
+
 def feat_sweep(part, f, upd):
     pl = Plane(f["plane"])
     pl, delta = _support_plane(part, f, pl, upd)
@@ -2202,8 +2297,14 @@ def feat_sweep(part, f, upd):
         name_new_faces(tool.shape, tool.names, "F%s" % fid)
         cut = bool(f.get("cut", False))
         upd["_tool"] = (tool, cut)
-        return boolean(part, tool, cut, bool(f.get("merge", True)), fid)
+        return boolean_f(part, tool, cut, f, upd)
+    corners = _has_corners(spine)
     for face in faces:
+        if corners:
+            cs = _corner_sweep(face, spine, keys, fid)
+            names = names.merged(cs.names)
+            solids.append(cs.shape)
+            continue
         mp = BRepOffsetAPI_MakePipe(spine, face, mode, False)
         mp.Build()
         if not mp.IsDone() or is_empty_shape(mp.Shape()):
@@ -2226,7 +2327,7 @@ def feat_sweep(part, f, upd):
     name_new_faces(tool.shape, tool.names, "F%s" % fid)
     cut = bool(f.get("cut", False))
     upd["_tool"] = (tool, cut)
-    return boolean(part, tool, cut, bool(f.get("merge", True)), fid)
+    return boolean_f(part, tool, cut, f, upd)
 
 
 def _twist_sweep(face, spine, twist_deg):
@@ -2342,7 +2443,7 @@ def feat_loft(part, f, upd):
         name_new_faces(tool.shape, tool.names, "F%s" % fid)
         cut = bool(f.get("cut", False))
         upd["_tool"] = (tool, cut)
-        return boolean(part, tool, cut, bool(f.get("merge", True)), fid)
+        return boolean_f(part, tool, cut, f, upd)
     ts = BRepOffsetAPI_ThruSections(True, bool(f.get("ruled", False)))
     for w in wires:
         ts.AddWire(w)
@@ -2359,7 +2460,7 @@ def feat_loft(part, f, upd):
     name_new_faces(tool.shape, tool.names, "F%s" % fid)
     cut = bool(f.get("cut", False))
     upd["_tool"] = (tool, cut)
-    return boolean(part, tool, cut, bool(f.get("merge", True)), fid)
+    return boolean_f(part, tool, cut, f, upd)
 
 
 def _pattern_trsfs(f, ref=None):
@@ -3265,6 +3366,20 @@ def _edge_length(e):
     return props.Mass()
 
 
+def body_props(s):
+    """Tek gövde (yoğunluk 1): hacim, alan, merkez, merkezdeki atalet tensörü ve sınır kutusu"""
+    vp = GProp_GProps()
+    BRepGProp.VolumeProperties_s(s, vp)
+    sp = GProp_GProps()
+    BRepGProp.SurfaceProperties_s(s, sp)
+    m = vp.MatrixOfInertia()
+    bb = Bnd_Box()
+    BRepBndLib.AddOptimal_s(s, bb, False, False)
+    lo, hi = bb.CornerMin(), bb.CornerMax()
+    return {"volume": vp.Mass(), "area": sp.Mass(), "center": vec3(vp.CentreOfMass()),
+            "tensor": [[m.Value(i, j) for j in (1, 2, 3)] for i in (1, 2, 3)], "min": vec3(lo), "max": vec3(hi)}
+
+
 def mass_of(shape):
     solids = solids_of(shape)
     if not solids:
@@ -3285,7 +3400,8 @@ def mass_of(shape):
     m = vp.MatrixOfInertia()
     tensor = [[m.Value(i, j) for j in (1, 2, 3)] for i in (1, 2, 3)]
     return {"volume": vp.Mass(), "area": sp.Mass(), "center": vec3(c), "tensor": tensor,
-            "solids": len(solids), "bodies": [volume_of(s) for s in solids]}
+            "solids": len(solids), "bodies": [volume_of(s) for s in solids],
+            "body_props": [body_props(s) for s in solids[:300]]}
 
 
 # ---------------------------------------------------------------- Faz 8: sac metal ve kaynaklı konstrüksiyon
@@ -3948,10 +4064,17 @@ def _step_schema_reset():
 
 
 def cmd_export(req):
-    part = ST.part
+    store = req.get("store")      # montaj parçasının anahtarı (yoksa açık parça)
+    part = ST.store.get(store) if store else ST.part
     if part is None or part.empty():
         return {"ok": False, "error": "Dışa aktarılacak model yok"}
     shape = part.shape
+    if req.get("bodies"):         # yalnız bu gövdeler (0'dan başlayan sıra)
+        solids = solids_of(shape)
+        idx = [int(i) for i in req["bodies"]]
+        if any(i < 0 or i >= len(solids) for i in idx):
+            return {"ok": False, "error": "Gövde bulunamadı"}
+        shape = solids[idx[0]] if len(idx) == 1 else compound([solids[i] for i in idx])
     fmt = req["format"]
     path = req["path"]
     if fmt == "step":
@@ -3969,7 +4092,10 @@ def cmd_export(req):
         ang = math.radians(float(req.get("ang_deg", 10.0)))
         ok = write_stl(shape, path, lin, ang, bool(req.get("ascii", False)))
         # Ekran ağı ile aynı şekil üzerinde yeni üçgenleme yapıldı: bir sonraki rebuild yeniden ağlasın
-        ST.cache = {}
+        if store:
+            ST.store_cache.pop(store, None)
+        else:
+            ST.cache = {}
     elif fmt == "brep":
         from OCP.BRepTools import BRepTools
         ok = bool(BRepTools.Write_s(shape, path))
@@ -4091,6 +4217,144 @@ def cmd_asm_collide(req):
     return {"ok": True, "hit": False, "pairs": [], "n_moving": len(mv)}
 
 
+def _display_edge(shape, index):
+    """mesh_shape'in kenar listesindeki sıraya göre kenar (aynı atlama kuralları)"""
+    fmap = TopTools_IndexedMapOfShape()
+    TopExp.MapShapes_s(shape, TopAbs_FACE, fmap)
+    anc = edge_face_map(shape)
+    n = 0
+    for i in range(1, anc.Extent() + 1):
+        e = as_edge(anc.FindKey(i))
+        if BRep_Tool.Degenerated_s(e):
+            continue
+        fids = set()
+        seam = False
+        for fsh in anc.FindFromIndex(i):
+            fi = fmap.FindIndex(fsh) - 1
+            if fi in fids:
+                seam = True
+            elif fi >= 0:
+                fids.add(fi)
+            if BRep_Tool.IsClosed_s(e, as_face(fsh)):
+                seam = True
+        if seam and len(fids) <= 1:
+            continue
+        if n == index:
+            return e
+        n += 1
+    return None
+
+
+def _pick_shape(it):
+    """Ölçülecek şekil: {kind: point|face|edge|body|all, index, p, store (montaj parçası), m (3x4 konum)}"""
+    kind = it.get("kind", "all")
+    if kind == "point":
+        return BRepBuilderAPI_MakeVertex(gp_Pnt(*[float(v) for v in it["p"]])).Vertex()
+    part = ST.store.get(it["store"]) if it.get("store") else ST.part
+    if part is None or part.empty():
+        raise KernelError("Model yok")
+    shape = part.shape
+    idx = int(it.get("index", 0))
+    out = None
+    if kind == "face":
+        fmap = TopTools_IndexedMapOfShape()
+        TopExp.MapShapes_s(shape, TopAbs_FACE, fmap)
+        out = fmap.FindKey(idx + 1) if 0 <= idx < fmap.Extent() else None
+    elif kind == "edge":
+        out = _display_edge(shape, idx)
+    elif kind == "body":
+        solids = solids_of(shape)
+        out = solids[idx] if 0 <= idx < len(solids) else None
+    else:
+        out = shape
+    if out is None:
+        raise KernelError("Öğe bulunamadı")
+    if it.get("m"):
+        out = BRepBuilderAPI_Transform(out, _asm_trsf(it["m"]), True).Shape()
+    return out
+
+
+def cmd_measure(req):
+    """İki öğe arasındaki en kısa mesafe ve en yakın noktalar"""
+    try:
+        a, b = _pick_shape(req["a"]), _pick_shape(req["b"])
+    except KernelError as exc:
+        return {"ok": False, "error": str(exc)}
+    d = BRepExtrema_DistShapeShape(a, b)
+    if not d.IsDone() or d.NbSolution() == 0:
+        return {"ok": False, "error": "Mesafe hesaplanamadı"}
+    return {"ok": True, "distance": d.Value(), "pa": vec3(d.PointOnShape1(1)), "pb": vec3(d.PointOnShape2(1))}
+
+
+def cmd_bounds(req):
+    """Öğelerin kesin (üçgenlemeden bağımsız) ortak sınır kutusu"""
+    bb = Bnd_Box()
+    try:
+        for it in req.get("items", []):
+            BRepBndLib.AddOptimal_s(_pick_shape(it), bb, False, False)
+    except KernelError as exc:
+        return {"ok": False, "error": str(exc)}
+    if bb.IsVoid():
+        return {"ok": False, "error": "Model yok"}
+    return {"ok": True, "min": vec3(bb.CornerMin()), "max": vec3(bb.CornerMax())}
+
+
+def _common_volume(a, b):
+    """Ortak hacim, merkezi ve yaklaşık kalınlığı (çakışma yoksa 0)"""
+    op = BRepAlgoAPI_Common(a, b)
+    if not op.IsDone():
+        raise KernelError("Ortak hacim hesaplanamadı")
+    com = op.Shape()
+    if com is None or com.IsNull() or is_empty_shape(com):
+        return 0.0, None, 0.0
+    props = GProp_GProps()
+    BRepGProp.VolumeProperties_s(com, props)
+    surf = GProp_GProps()
+    BRepGProp.SurfaceProperties_s(com, surf)
+    vol = props.Mass()
+    return vol, vec3(props.CentreOfMass()), 2.0 * vol / max(surf.Mass(), 1e-12)
+
+
+def cmd_clearance(req):
+    """Öğe çiftleri: çakışma hacmi; çakışmıyorsa aradaki boşluk (gap'ten küçük ya da eşitse). Birbirine değen
+    yüzlerdeki yuvarlama payı (kalınlığı 0,001 mm'den az ortak bölge) çakışma değil, temas sayılır.
+    Dönüş: overlaps [{a, b, volume, center}], gaps [{a, b, distance, pa, pb}], failed [[a, b]]"""
+    try:
+        shapes = [_pick_shape(it) for it in req.get("items", [])]
+    except KernelError as exc:
+        return {"ok": False, "error": str(exc)}
+    gap = float(req.get("gap", 0.0))
+    min_vol = float(req.get("min_volume", 1e-4))
+    boxes, grown = [], []
+    for sh in shapes:
+        bb = Bnd_Box()
+        BRepBndLib.Add_s(sh, bb)
+        g = Bnd_Box()
+        BRepBndLib.Add_s(sh, g)
+        g.Enlarge(gap + 1e-6)
+        boxes.append(bb)
+        grown.append(g)
+    skip = {tuple(sorted(int(v) for v in p)) for p in req.get("skip", [])}
+    overlaps, gaps, failed = [], [], []
+    for i in range(len(shapes)):
+        for j in range(i + 1, len(shapes)):
+            if (i, j) in skip or grown[i].IsOut(boxes[j]):
+                continue
+            try:
+                vol, cen, thick = (0.0, None, 0.0) if boxes[i].IsOut(boxes[j]) else _common_volume(shapes[i], shapes[j])
+                if vol > min_vol and thick > 1e-3:
+                    overlaps.append({"a": i, "b": j, "volume": vol, "center": cen})
+                    continue
+                d = BRepExtrema_DistShapeShape(shapes[i], shapes[j])
+                if not d.IsDone() or d.NbSolution() == 0:
+                    failed.append([i, j])
+                elif d.Value() <= gap + 1e-6:
+                    gaps.append({"a": i, "b": j, "distance": d.Value(), "pa": vec3(d.PointOnShape1(1)), "pb": vec3(d.PointOnShape2(1))})
+            except Exception:
+                failed.append([i, j])
+    return {"ok": True, "overlaps": overlaps, "gaps": gaps, "failed": failed}
+
+
 def cmd_asm_export(req):
     shapes = [sh for sh in _asm_shapes(req) if sh is not None]
     if not shapes:
@@ -4152,6 +4416,12 @@ def main():
                 res = cmd_asm_export(req)
             elif cmd == "asm_collide":
                 res = cmd_asm_collide(req)
+            elif cmd == "measure":
+                res = cmd_measure(req)
+            elif cmd == "clearance":
+                res = cmd_clearance(req)
+            elif cmd == "bounds":
+                res = cmd_bounds(req)
             elif cmd == "fea":
                 res = cmd_fea(req)
             elif cmd == "quit":
@@ -4160,6 +4430,8 @@ def main():
             else:
                 res = {"ok": False, "error": "Bilinmeyen komut: %s" % cmd}
             res["id"] = rid
+            if "tag" in req:
+                res["tag"] = req["tag"]   # yapay zekâ istekleri: yanıt kendi sorusuyla eşleşsin
             res["ms"] = round((time.perf_counter() - t0) * 1000.0, 1)
             send(res)
         except Exception as exc:

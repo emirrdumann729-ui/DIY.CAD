@@ -32,6 +32,9 @@ var file_path := ""
 var dirty := false
 var comps: Array = []
 var mates: Array = []
+## Mafsallar (yapay zekâ bağlantısı kurar; eşleştirmelerden oluşur): {id, name, type, a, b (bileşenler), mates: [id],
+## pa, da, ua (a'nın yerelinde nokta, eksen, sıfır yönü), pb, ub (b'nin yerelinde), offset, min?, max?}
+var joints: Array = []
 var explode: Array = []      # [{id, comps: [id], dir: [x,y,z], dist}]
 var exploded := false
 var patterns: Array = []     # bileşen çoğaltmaları [{id, name, type, seeds, dir, count, spacing, total, skip}]
@@ -142,6 +145,7 @@ func remove_component(id: int) -> void:
 		if not uses:
 			km.append(m)
 	mates = km
+	prune_joints()
 	for st in explode:
 		(st["comps"] as Array).erase(id)
 
@@ -192,6 +196,21 @@ func remove_mate(id: int) -> void:
 		if int(m["id"]) != id:
 			keep.append(m)
 	mates = keep
+	prune_joints()
+
+
+func get_joint(id: int) -> Dictionary:
+	for j in joints:
+		if int(j["id"]) == id:
+			return j
+	return {}
+
+
+## Bileşeni ya da eşleştirmesi silinmiş mafsallar listeden çıkar (kalan eşleştirmeleri durur)
+func prune_joints() -> void:
+	joints = joints.filter(func(j: Dictionary) -> bool:
+		return not get_comp(int(j["a"])).is_empty() and not get_comp(int(j["b"])).is_empty() \
+			and (j["mates"] as Array).all(func(mid: Variant) -> bool: return not get_mate(int(mid)).is_empty()))
 
 
 ## Montaj malzeme listesi: aynı parça (anahtar) gruplanır. Dönüş: [{key, name, qty, comps: [id]}]
@@ -300,7 +319,7 @@ func to_dict(for_file := false) -> Dictionary:
 		var d2: Dictionary = m.duplicate(true)
 		d2.erase("_rt")
 		ml.append(d2)
-	return {"format": FORMAT, "version": VERSION, "name": name, "comps": cl, "mates": ml,
+	return {"format": FORMAT, "version": VERSION, "name": name, "comps": cl, "mates": ml, "joints": joints.duplicate(true),
 		"explode": explode.duplicate(true), "exploded": exploded, "next_id": next_id, "counters": counters.duplicate(),
 		"patterns": patterns.duplicate(true), "drawings": drawings.duplicate(true)}
 
@@ -326,6 +345,11 @@ func load_dict(d: Dictionary, reset_history := true) -> void:
 		for r in m.get("refs", []):
 			r["comp"] = int(r.get("comp", -1))
 		mates.append(m)
+	joints = []
+	for jd in (d.get("joints", []) if d.get("joints", []) is Array else []):
+		if jd is Dictionary and jd.get("mates") is Array and jd.has("a") and jd.has("b") and jd.has("id"):
+			joints.append((jd as Dictionary).duplicate(true))
+	prune_joints()
 	explode = (d.get("explode", []) as Array).duplicate(true)
 	patterns = (d.get("patterns", []) as Array).duplicate(true)
 	for p in patterns:

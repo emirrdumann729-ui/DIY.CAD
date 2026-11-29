@@ -2022,7 +2022,7 @@ YZ: çalışıyor	KI: arbeitet
 YZ: bağlı	KI: verbunden
 YZ: açık	KI: ein
 Yapay zekâ (%s): %s	KI (%s): %s
-Claude ya da ChatGPT gibi bir yapay zekâ uygulaması DIY.CAD'i sizin yerinize kullanabilir: parça çizer, ölçü değiştirir, ekran görüntüsüne bakar, dosya kaydeder. Kendi hesabınızı kullanırsınız; API anahtarı gerekmez.	Eine KI-App wie Claude oder ChatGPT kann DIY.CAD für Sie bedienen: Sie zeichnet Teile, ändert Maße, sieht sich Bildschirmfotos an und speichert Dateien. Sie verwenden Ihr eigenes Konto; ein API-Schlüssel ist nicht nötig.
+Claude ya da ChatGPT gibi bir yapay zekâ uygulaması DIY.CAD'i sizin yerinize kullanabilir: parça, montaj ve teknik resim hazırlar, ölçü değiştirir, ekran görüntüsüne bakar, dosya kaydeder. Kendi hesabınızı kullanırsınız; API anahtarı gerekmez.	Eine KI-App wie Claude oder ChatGPT kann DIY.CAD für Sie bedienen: Sie erstellt Teile, Baugruppen und Zeichnungen, ändert Maße, sieht sich Bildschirmfotos an und speichert Dateien. Sie nutzen Ihr eigenes Konto; ein API-Schlüssel ist nicht nötig.
 Yapay zekâ uygulamaları DIY.CAD'i kullanabilsin	KI-Apps dürfen DIY.CAD bedienen
 1. Uygulamanızı bağlayın	1. Verbinden Sie Ihre App
 Claude (masaüstü uygulaması)	Claude (Desktop-App)
@@ -2039,7 +2039,6 @@ Bağla	Verbinden
 Kaldır	Entfernen
 Çalışma klasörü	Arbeitsordner
 Son komutlar	Letzte Befehle
-Bu bağlantıyla yapay zekâ yalnızca bu klasördeki dosyaları açıp kaydedebilir; program ya da makro çalıştıramaz. Açık parçanın bilgileri ve ekran görüntüleri kullandığınız yapay zekâ hizmetine gönderilir. Değişiklikleri Ctrl+Z ile geri alabilirsiniz.	Über diese Verbindung kann die KI nur Dateien in diesem Ordner öffnen und speichern; Programme oder Makros kann sie nicht ausführen. Angaben zum geöffneten Teil und Bildschirmfotos werden an den von Ihnen genutzten KI-Dienst gesendet. Änderungen können Sie mit Strg+Z rückgängig machen.
 diycad-mcp.exe bulunamadı. Zip'i bir klasöre tamamen çıkarın ya da kurulumu yeniden çalıştırın.	diycad-mcp.exe wurde nicht gefunden. Entpacken Sie das gesamte ZIP in einen Ordner oder führen Sie die Installation erneut aus.
 Bağlandı. Şimdi uygulamayı tamamen kapatıp (sistem tepsisinden de) yeniden açın.	Verbunden. Beenden Sie die App jetzt vollständig (auch im Infobereich) und öffnen Sie sie erneut.
 Bağlantı kaldırıldı.	Die Verbindung wurde entfernt.
@@ -2063,3 +2062,11 @@ Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i a�
 Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i açık bırakın: bağlantı, Claude kapanınca kaldırılacak.	Claude ist geöffnet. Beenden Sie Claude vollständig (auch im Infobereich) und lassen Sie DIY.CAD geöffnet: Die Verbindung wird entfernt, sobald Claude beendet ist.
 Claude'a bağlandı. Şimdi Claude'u açın.	Mit Claude verbunden. Öffnen Sie jetzt Claude.
 Claude'un kapanması bekleniyor	Warten, bis Claude beendet ist
+Bu bağlantıyla yapay zekâ yalnızca çalışma klasörüne dosya yazabilir. Yalnızca çalışma klasörünü ve burada izin verdiğiniz klasörleri (alt klasörleri hariç) okuyabilir; program ya da makro çalıştıramaz. Açık belgenin bilgileri ve ekran görüntüleri kullandığınız yapay zekâ hizmetine gönderilir. Değişiklikleri Ctrl+Z ile geri alabilirsiniz.	Über diese Verbindung kann die KI Dateien nur in den Arbeitsordner schreiben. Sie kann nur den Arbeitsordner und die hier erlaubten Ordner lesen (ohne Unterordner); Programme oder Makros kann sie nicht ausführen. Angaben zum geöffneten Dokument und Bildschirmfotos werden an den von Ihnen genutzten KI-Dienst gesendet. Änderungen können Sie mit Strg+Z rückgängig machen.
+Yapay zekânın okuyabileceği diğer klasörler:	Weitere Ordner, die die KI lesen darf:
+Yapay zekânın okuyabileceği klasör	Ordner, den die KI lesen darf
+Klasör ekle...	Ordner hinzufügen...
+Denklemleri kaldır	Gleichungen entfernen
+Serbest düzlem: orijin %s, normal %s	Freie Ebene: Ursprung %s, Normale %s
+Gövde malzemeleri	Materialien der Körper
+Gövde malzemelerini kaldır	Materialien der Körper entfernen

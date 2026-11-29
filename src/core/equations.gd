@@ -11,7 +11,36 @@ extends RefCounted
 
 const NAME_CHARS := "A-Za-z0-9_ğüşıöçĞÜŞİÖÇ"
 
+## Denkleme bağlanabilen özellik değerleri: params anahtarı -> tür. Denklem "<anahtar>_expr" alanında tutulur.
+const FEATURE_KEYS := {"depth": "length", "depth2": "length", "angle": "angle", "r": "length", "r2": "length", "d": "length",
+	"d2": "length", "t": "length", "spacing1": "length", "spacing2": "length", "spacing": "length", "dist": "signed",
+	"offset": "signed", "height": "length", "pitch": "length", "turns": "number", "count": "count", "count1": "count", "count2": "count"}
+
 static var _int_re: RegEx
+
+
+## Özelliğin denkleme bağlı değerleri: {anahtar: denklem}
+static func feature_exprs(f: CadFeature) -> Dictionary:
+	var out := {}
+	for key in FEATURE_KEYS:
+		var ex := str(f.params.get(key + "_expr", ""))
+		if ex != "" and (f.params.get(key) is float or f.params.get(key) is int):
+			out[key] = ex
+	return out
+
+
+## Hesaplanan denklem sonucunu özellik değerine çevirir (uzunluklar ekran biriminden mm'ye)
+static func to_feature_value(f: CadFeature, key: String, r: float) -> Variant:
+	match str(FEATURE_KEYS[key]):
+		"length":
+			return maxf(Units.from_display(r), 0.001)
+		"signed":
+			return Units.from_display(r)
+		"angle":
+			return clampf(r, 0.1, 360.0) if f.type in ["revolve", "cpattern"] else clampf(r, -360.0, 360.0)
+		"count":
+			return clampi(roundi(r), 2, 1000)
+	return maxf(r, 0.001)
 
 
 static func dim_name(c: Dictionary) -> String:
@@ -144,17 +173,16 @@ static func apply(doc: CadDocument) -> Dictionary:
 				if not SketchSolver.solve_sketch(f.sketch) and _pass == 1:
 					errors.append(I18n.t("%s: denklem değerleri taslağın geometrisiyle çelişiyor.") % f.name)
 		for f in doc.features:
-			for key in ["depth", "angle"]:
-				var ex2 := str(f.params.get(key + "_expr", ""))
-				if ex2 == "":
-					continue
+			var exprs := feature_exprs(f)
+			for key in exprs:
+				var ex2 := str(exprs[key])
 				var r2 = evaluate(ex2, ctx)
 				if r2 == null:
 					if _pass == 0:
 						errors.append(I18n.t("D1@%s: '%s' hesaplanamadı.") % [f.name, ex2])
 					continue
-				var val: float = Units.from_display(r2) if key == "depth" else clampf(r2, 0.1, 360.0)
-				if absf(val - float(f.params.get(key, 0.0))) > 1e-9:
-					f.params[key] = maxf(val, 0.001)
+				var val: Variant = to_feature_value(f, key, r2)
+				if absf(float(val) - float(f.params[key])) > 1e-9:
+					f.params[key] = val
 					any_changed = true
 	return {"errors": errors, "changed": any_changed}

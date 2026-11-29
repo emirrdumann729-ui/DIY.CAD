@@ -8,6 +8,8 @@ extends RefCounted
 ## Varlık (dünya): {t: plane|cyl|cone|sphere|line|circle|point, p, n (düzlem), d (eksen), r, e (çizgi sonu)}
 
 const MAX_ITER := 60
+const MAX_DOF_GROUP := 40      # bundan büyük bağlı gruplarda serbestlik hızlı yoldan hesaplanır
+const DOF_TOL := 2e-3
 
 
 # ---------------------------------------------------------------- geometri yardımcıları
@@ -230,6 +232,8 @@ static func mate_residuals(m: Dictionary, E: Array, X: Dictionary) -> Array:
 		"hinge":
 			var r6 := _concentric(a, b)
 			r6.append_array(_coincident(E[2], E[3], str(m.get("align", "")) == "aligned"))
+			if m.get("limit") is Dictionary:
+				r6.append(_hinge_limit(m, a, X))
 			return r6
 		"gear", "rack", "screw", "drive":
 			return _mechanical(m, E, X)
@@ -263,6 +267,29 @@ static func mate_residuals(m: Dictionary, E: Array, X: Dictionary) -> Array:
 				r7.append(tp - clampf(tp, 0.0, ln))
 			return r7
 	return []
+
+
+## İki bileşenin eksen (dünya) etrafındaki bağıl açısı (radyan, -PI..PI). ua / ub: bileşenlerin yerelindeki sıfır yönleri
+static func relative_angle(d: Vector3, xa: Transform3D, ua: Vector3, xb: Transform3D, ub: Vector3) -> float:
+	var va := xa.basis * ua
+	var vb := xb.basis * ub
+	va -= d * va.dot(d)
+	vb -= d * vb.dot(d)
+	return atan2(d.dot(va.cross(vb)), va.dot(vb))
+
+
+## Menteşe açı sınırı: {ua, ub, min, max} (derece). Aralığın dışındaysa artık üretir.
+static func _hinge_limit(m: Dictionary, a: Dictionary, X: Dictionary) -> float:
+	var lim: Dictionary = m["limit"]
+	var lo := deg_to_rad(float(lim.get("min", -180.0)))
+	var hi := deg_to_rad(float(lim.get("max", 180.0)))
+	if hi - lo >= TAU - 1e-6:
+		return 0.0
+	var refs: Array = m["refs"]
+	var v := relative_angle(a["d"], X[int(refs[0]["comp"])], v3(lim["ua"]), X[int(refs[1]["comp"])], v3(lim["ub"]))
+	var mid := (lo + hi) * 0.5
+	v = mid + wrapf(v - mid, -PI, PI)      # aralığa en yakın tur
+	return (v - clampf(v, lo, hi)) * 50.0
 
 
 static func _coincident(a: Dictionary, b: Dictionary, aligned: bool) -> Array:
@@ -615,7 +642,7 @@ static func solve(asm: CadAssembly, local_geo: Callable, info: Dictionary, opts 
 			commit_runtime(m, E2, X)
 	result["X"] = X
 	if bool(opts.get("dof", true)):
-		result["dof"] = dof_analysis(asm, active, geo, X, free, scale, center)
+		result["dof"] = dof_analysis(asm, active, geo, X, free, center)
 	return result
 
 
@@ -633,54 +660,182 @@ static func _mark_bad(active: Array, geo: Dictionary, X: Dictionary, tol: float,
 
 
 ## Bileşen başına kalan serbestlik derecesi: o bileşenin 6 sütununun Jacobian rankı (diğerleri sabit sayılır).
-static func dof_analysis(asm: CadAssembly, active: Array, geo: Dictionary, X: Dictionary, free: Array, scale: Dictionary, center: Dictionary) -> Dictionary:
+static func dof_analysis(asm: CadAssembly, active: Array, geo: Dictionary, X: Dictionary, free: Array, center: Dictionary) -> Dictionary:
 	var out := {}
 	for c in asm.comps:
-		var id := int(c["id"])
-		out[id] = 0 if bool(c.get("fixed", false)) else 6
+		out[int(c["id"])] = 0 if bool(c.get("fixed", false)) else 6
+	# Birbirine serbest bileşenler üzerinden bağlı gruplar ayrı ayrı çözülür
+	var group := {}
 	for id in free:
-		var rows: Array = []   # her eşleştirme için tabanda artık
-		var base: Array = []
-		var mates_i: Array = []
-		for m in active:
-			for r in m["refs"]:
-				if int(r["comp"]) == id:
-					mates_i.append(m)
-					break
-		var evalm := func(XX: Dictionary) -> Array:
-			var o: Array = []
-			for m in mates_i:
-				var E: Array = []
-				var gl: Array = geo[int(m["id"])]
-				for k in gl.size():
-					E.append(to_world(gl[k], XX[int(m["refs"][k]["comp"])]))
-				o.append_array(mate_residuals(m, E, XX))
-			return o
-		base = evalm.call(X)
-		if base.is_empty():
+		group[id] = id
+	for m in active:
+		var first := -1
+		for r in m["refs"]:
+			var id := int(r["comp"])
+			if not group.has(id):
+				continue
+			if first < 0:
+				first = group[id]
+			elif group[id] != first:
+				var old: int = group[id]
+				for k in group:
+					if group[k] == old:
+						group[k] = first
+	var lists := {}
+	for id in free:
+		if not lists.has(group[id]):
+			lists[group[id]] = []
+		lists[group[id]].append(id)
+	for g in lists:
+		var ids: Array = lists[g]
+		var mine: Array = active.filter(func(m: Dictionary) -> bool:
+			return (m["refs"] as Array).any(func(r: Dictionary) -> bool: return int(r["comp"]) in ids))
+		if mine.is_empty():
 			continue
-		var J: Array = []
+		if ids.size() <= MAX_DOF_GROUP:
+			out.merge(_group_dof(mine, geo, X, ids, center), true)
+		else:
+			# Çok büyük grup: her bileşen, diğerleri sabitken (hızlı ama zincirlerde düşük kalabilir)
+			for id in ids:
+				var own: Array = mine.filter(func(m: Dictionary) -> bool:
+					return (m["refs"] as Array).any(func(r: Dictionary) -> bool: return int(r["comp"]) == id))
+				out.merge(_group_dof(own, geo, X, [id], center), true)
+	return out
+
+
+## Gruptaki bileşenlerin serbestliği: eşleştirmelerin izin verdiği hareketlerin (Jacobian çekirdeği) bileşendeki rankı.
+## Aralık sınırları (min / max) yalnız bir yönü engellediği için serbestliği azaltmaz.
+static func _group_dof(mates: Array, geo: Dictionary, X: Dictionary, ids: Array, center: Dictionary) -> Dictionary:
+	var evalm := func(m: Dictionary, XX: Dictionary) -> Array:
+		var E: Array = []
+		var gl: Array = geo[int(m["id"])]
+		for k in gl.size():
+			E.append(to_world(gl[k], XX[int(m["refs"][k]["comp"])]))
+		return mate_residuals(m, E, XX)
+	var P := ids.size() * 6
+	var rows: Array = []
+	var start: Array = []
+	var base: Array = []
+	# Grubun boyu: dönmeler bu yarıçaptaki mm, yön artıkları da mm gibi ölçeklenir (uzun zincirde yön kısıtları zayıf kalmasın)
+	var box := AABB((X[ids[0]] as Transform3D) * (center[ids[0]] as Vector3), Vector3.ZERO)
+	for id in ids:
+		box = box.expand((X[id] as Transform3D) * (center[id] as Vector3))
+	for m in mates:
+		for k in (m["refs"] as Array).size():
+			box = box.expand(to_world(geo[int(m["id"])][k], X[int(m["refs"][k]["comp"])]).get("p", box.position))
+		var r0: Array = evalm.call(m, X)
+		base.append(r0)
+		start.append(rows.size())
+		for i in r0.size():
+			var row := PackedFloat64Array()
+			row.resize(P)
+			rows.append(row)
+	var size := maxf(box.size.length(), 10.0)
+	var h := clampf(size * 1e-3, 0.05, 1.0)      # konumlar 32 bit: çok küçük adımda yuvarlama hatası rankı bozar
+	var turn := 0.02
+	for ci in ids.size():
+		var id: int = ids[ci]
+		var xf: Transform3D = X[id]
+		var c3: Vector3 = xf * (center[id] as Vector3)
+		var touched: Array = range(mates.size()).filter(func(mi: int) -> bool:
+			return (mates[mi]["refs"] as Array).any(func(r: Dictionary) -> bool: return int(r["comp"]) == id))
 		for j in 6:
-			var Y := X.duplicate()
-			var xf: Transform3D = X[id]
-			var h := 1e-3
-			if j < 3:
-				var dv := Vector3.ZERO
-				dv[j] = h
-				Y[id] = Transform3D(xf.basis, xf.origin + dv)
-			else:
+			var side: Array = []
+			for sgn: float in [1.0, -1.0]:
+				var Y := X.duplicate()
 				var ax := Vector3.ZERO
-				ax[j - 3] = 1.0
-				var L: float = scale[id]
-				var c3: Vector3 = xf * (center[id] as Vector3)
-				var rb := Basis(ax, h / L)
-				Y[id] = Transform3D(rb * xf.basis, rb * (xf.origin - c3) + c3)
-			var rj: Array = evalm.call(Y)
-			var colj: Array = []
-			for i in base.size():
-				colj.append((float(rj[i]) - float(base[i])) / h)
-			J.append(colj)
-		out[id] = 6 - _rank(J, base.size())
+				ax[j % 3] = 1.0
+				if j < 3:
+					Y[id] = Transform3D(xf.basis, xf.origin + ax * h * sgn)
+				else:
+					var rb := Basis(ax, turn * sgn)
+					Y[id] = Transform3D(rb * xf.basis, rb * (xf.origin - c3) + c3)
+				side.append(Y)
+			var unit := h if j < 3 else turn * size
+			for mi: int in touched:
+				var rp: Array = evalm.call(mates[mi], side[0])
+				var rm: Array = evalm.call(mates[mi], side[1])
+				for i in rp.size():
+					var b0 := float(base[mi][i])
+					var fw := (float(rp[i]) - b0) / unit
+					var bw := (b0 - float(rm[i])) / unit
+					var d := (fw + bw) * 0.5
+					if minf(absf(fw), absf(bw)) < 0.01 * maxf(absf(fw), absf(bw)):
+						d = 0.0                             # yalnız bir yönde etkili: aralık sınırı
+					elif fw * bw < 0.0:
+						d = fw if absf(fw) > 0.2 else 0.0   # |x| gibi köşe (kısıt) ya da eğrilik (kısıt değil)
+					rows[int(start[mi]) + i][ci * 6 + j] = d
+	for i in rows.size():
+		var row2: PackedFloat64Array = rows[i]
+		var big_t := 0.0
+		var big_r := 0.0
+		for k in P:
+			if k % 6 < 3:
+				big_t = maxf(big_t, absf(row2[k]))
+			else:
+				big_r = maxf(big_r, absf(row2[k]))
+		var mul := 1.0
+		if big_t < DOF_TOL:
+			mul = 1.0 / big_r if big_r * size > 0.05 else 0.0      # yalnız yön / açı artığı
+		for k in P:
+			var v := row2[k] * mul
+			row2[k] = v if absf(v) > DOF_TOL else 0.0
+		rows[i] = row2
+	# İndirgenmiş satır biçimi
+	var pivots: Array = []
+	var top := 0
+	for c in P:
+		var best := -1
+		var bv := DOF_TOL
+		for i in range(top, rows.size()):
+			var v := absf(rows[i][c])
+			if v > bv:
+				bv = v
+				best = i
+		if best < 0:
+			continue
+		var pr: PackedFloat64Array = rows[best]
+		rows[best] = rows[top]
+		var inv := 1.0 / pr[c]
+		for k in range(c, P):
+			pr[k] *= inv
+		rows[top] = pr
+		for i in rows.size():
+			if i == top:
+				continue
+			var ri: PackedFloat64Array = rows[i]
+			var f := ri[c]
+			if f == 0.0:
+				continue
+			for k in range(c, P):
+				ri[k] -= f * pr[k]
+			ri[c] = 0.0
+			rows[i] = ri
+		pivots.append(c)
+		top += 1
+		if top >= rows.size():
+			break
+	# Çekirdek vektörleri: serbest sütun = 1, pivot değişkenleri = -satır değeri
+	var kernel: Array = []
+	for c in P:
+		if c in pivots:
+			continue
+		var v2 := PackedFloat64Array()
+		v2.resize(P)
+		v2[c] = 1.0
+		var big := 1.0
+		for k in pivots.size():
+			v2[pivots[k]] = -rows[k][c]
+			big = maxf(big, absf(v2[pivots[k]]))
+		for k in P:
+			v2[k] /= big
+		kernel.append(v2)
+	var out := {}
+	for ci in ids.size():
+		var cols: Array = []
+		for v3k: PackedFloat64Array in kernel:
+			cols.append(Array(v3k.slice(ci * 6, ci * 6 + 6)))
+		out[ids[ci]] = 0 if cols.is_empty() else _rank(cols, 6)
 	return out
 
 
@@ -697,7 +852,7 @@ static func _rank(cols: Array, m: int) -> int:
 	var r := 0
 	for c in n:
 		var piv := -1
-		var best := 1e-3
+		var best := DOF_TOL
 		for i in range(r, m):
 			if absf(A[i][c]) > best:
 				best = absf(A[i][c])

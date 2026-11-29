@@ -1644,15 +1644,28 @@ func bom_rows() -> Array:
 		var mass := 0.0
 		var m: ModelMesh = p.get("model")
 		if m != null and not m.is_empty() and p.get("kind", "") != "asm":
-			mass = float(m.mass_properties(Materials.density_of(str(p.get("material", ""))))["mass"])
+			mass = float(_part_mass(p, m)["mass"])
 		elif p.get("kind", "") == "asm":
 			var acc := {"mass": 0.0, "volume": 0.0, "mc": Vector3.ZERO}
 			_mass_add(key, Transform3D.IDENTITY, acc, 0)
 			mass = float(acc["mass"])
 		rows.append({"no": no, "name": str(p.get("name", key.get_file())) + (I18n.t(" (alt montaj)") if p.get("kind", "") == "asm" else ""),
-			"qty": int(counts[key]), "material": str(p.get("material", "")), "mass": mass, "key": key, "comps": comps_of.get(key, [])})
+			"qty": int(counts[key]), "material": _part_material(p, m), "mass": mass, "key": key, "comps": comps_of.get(key, [])})
 		no += 1
 	return rows
+
+
+## Parçanın kütlesi (gövdelerin kendi malzemesi varsa gövde gövde)
+static func _part_mass(p: Dictionary, m: ModelMesh) -> Dictionary:
+	if p.get("doc") is CadDocument:
+		return BodyProps.mass(p["doc"], m)
+	return m.mass_properties(Materials.density_of(str(p.get("material", ""))))
+
+
+static func _part_material(p: Dictionary, m: ModelMesh) -> String:
+	if p.get("doc") is CadDocument and m != null:
+		return BodyProps.material_text(p["doc"], m)
+	return str(p.get("material", ""))
 
 
 func _bom_add(key: String, qty: int, counts: Dictionary, order: Array, depth: int) -> void:
@@ -1667,6 +1680,12 @@ func _bom_add(key: String, qty: int, counts: Dictionary, order: Array, depth: in
 	counts[key] += qty
 
 
+## CSV hücresi: ayraç ve satır sonu olmaz; tabloda formül sayılacak başlangıçlar metne çevrilir (=, +, -, @)
+static func csv_text(s: String) -> String:
+	var out := s.replace(";", ",").replace("\n", " ").replace("\r", " ").replace("\t", " ").replace("\"", "''")
+	return "'" + out if out.strip_edges().left(1) in ["=", "+", "-", "@"] else out
+
+
 func write_bom_csv(path: String) -> Error:
 	var fa := FileAccess.open(path, FileAccess.WRITE)
 	if fa == null:
@@ -1674,7 +1693,7 @@ func write_bom_csv(path: String) -> Error:
 	fa.store_buffer(PackedByteArray([0xEF, 0xBB, 0xBF]))
 	fa.store_line(I18n.t("No;Parça;Adet;Malzeme;Birim kütle (g);Toplam kütle (g)"))
 	for r in bom_rows():
-		fa.store_line("%d;%s;%d;%s;%.3f;%.3f" % [r["no"], str(r["name"]).replace(";", ","), r["qty"], r["material"], r["mass"], float(r["mass"]) * int(r["qty"])])
+		fa.store_line("%d;%s;%d;%s;%.3f;%.3f" % [r["no"], csv_text(str(r["name"])), r["qty"], csv_text(str(r["material"])), r["mass"], float(r["mass"]) * int(r["qty"])])
 	fa.close()
 	return OK
 
@@ -1699,7 +1718,7 @@ func _mass_add(key: String, xf: Transform3D, acc: Dictionary, depth: int) -> voi
 	var m: ModelMesh = p.get("model")
 	if m == null or m.is_empty():
 		return
-	var mp := m.mass_properties(Materials.density_of(str(p.get("material", ""))))
+	var mp := _part_mass(p, m)
 	acc["mass"] = float(acc["mass"]) + float(mp["mass"])
 	acc["volume"] = float(acc["volume"]) + float(mp["volume"])
 	acc["mc"] = (acc["mc"] as Vector3) + (xf * (mp["center"] as Vector3)) * float(mp["mass"])

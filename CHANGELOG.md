@@ -2,6 +2,21 @@
 
 Detailed feature list: [ROADMAP.md](ROADMAP.md). Usage: [README.md](README.md).
 
+## 0.10.0
+- **The AI connection can now build whole products, not just single parts** (60 commands, previously 27):
+  - **Assemblies:** insert parts, sub-assemblies and standard parts (bolts, nuts, washers, pins, bearings) at an exact position and rotation, add and edit mates, and save and open assemblies. A new mate moves as little as possible: first one component, then everything with the joint values kept.
+  - **Joints:** revolute, prismatic, cylindrical, ball and fixed joints with limits. Setting a joint moves everything that comes after it, for example every link of a robot arm. Joints and their limits are saved with the assembly.
+  - **Checks:** overlaps and gaps between bodies or components, distances and angles, degrees of freedom, and screenshots with a section, highlighted or hidden items, zoom and any viewing angle. These screenshots do not change your view.
+  - **Modeling:** sweep, loft, helix (springs), external threads, 3D paths, drafts, ribs, combining, splitting and moving bodies, fillets with a changing radius, unequal chamfers, STEP / IGES / STL import, reference planes and axes, patterns and mirrors about any axis or plane, and a choice of which bodies a feature changes.
+  - **Parametric design:** link feature values and sketch dimensions to variables with equations, add sketch dimensions and relations, and move a sketch to another plane.
+  - **Output:** technical drawings (views, overall dimensions, hole diameters, sections, balloons and a parts list) as PDF, DXF or SVG, parts lists as CSV, and a separate file for each body or part.
+- **Names and materials for individual bodies**: mass, center of mass, inertia and parts lists use them. They are set through the AI connection, shown in Mass Properties and can be removed there.
+- **Extra folders for the AI**: you can let it read other folders (Tools → AI connection). It can still only write to its work folder, and only you can add folders.
+- **More feature values can use equations**, not just extrusion depth and revolve angle. They are shown in the feature panel, where you can remove them.
+- **Fixed: sweeps along paths with sharp corners had the wrong shape.** The profile did not turn at the corners. Corners are now mitered.
+- **Fixed: degrees of freedom in assemblies.** Moving parts in the middle of a chain (for example, the links of a robot arm) were shown as fully defined. The whole chain is now calculated together.
+- **Safer CSV files**: names that a spreadsheet program could treat as a formula are written as text in the assembly parts list.
+
 ## 0.9.7
 - **Fixed: the Claude desktop app did not see DIY.CAD.** Current Microsoft Store versions of Claude keep their settings in a new folder (`%LOCALAPPDATA%\Claude-Data`), but 0.9.6 only wrote to the older folders, which Claude no longer reads, and still showed *Connected*. DIY.CAD now uses the folder that Claude reads, only shows *Connected* when the entry is there, and cleans up the unused entries. **If you connected Claude with 0.9.6, click Connect again.**
 - **Connecting Claude is safer:** Claude also writes this settings file while it is open. If Claude is open, DIY.CAD now waits and adds (or removes) the connection when Claude has closed, so Claude cannot overwrite it.

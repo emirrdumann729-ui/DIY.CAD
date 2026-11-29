@@ -21,6 +21,8 @@ import tempfile
 import threading
 import time
 
+import mcp_tools
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HELPER = os.path.join(ROOT, "build", "diycad-mcp.exe")
 GODOT = os.path.join(os.path.dirname(ROOT), "Godot", "Godot_v4.7.1-stable_win64_console.exe")
@@ -253,7 +255,7 @@ def test_modeling(m, work, brep, shot_path):
     mats = [x["name"] for x in m.good("list_materials")["materials"]]
     check("Aluminum 6061" in mats, "malzeme adları İngilizce")
     r = m.good("new_part", name="Test Plaka ğüş", material="aluminum 6061")
-    check(r.get("status") == "done" and "unsaved_part_backup" not in r, "yeni parça")
+    check(r.get("status") == "done" and "unsaved_backups" not in r, "yeni parça")
     sk = m.good("create_sketch", plane="top", entities=[
         {"type": "rectangle", "center": [0, 0], "width": 80, "height": 50}, {"type": "circle", "center": [0, 0], "radius": 8}])
     sid = sk["feature"]["id"]
@@ -317,7 +319,7 @@ def test_modeling(m, work, brep, shot_path):
     m.good("undo")
 
     r = m.good("set_variable", name="kalinlik", value=12.5)
-    check(m.good("get_state")["variables"] == [{"name": "kalinlik", "expr": "12.5"}], "değişken eklendi")
+    check(m.good("get_state")["variables"] == [{"name": "kalinlik", "equation": "12.5", "value": 12.5}], "değişken eklendi")
     m.good("undo")
     r = m.good("suppress_feature", feature_id=eid, suppressed=True)
     check(near(r["volume_mm3"], 0, 1e-3), "bastırma")
@@ -356,12 +358,12 @@ def test_modeling(m, work, brep, shot_path):
     if not brep:
         err, text, _ = m.tool("export_part", name="x", format="step")
         check(err and "OpenCASCADE" in text and not os.path.exists(os.path.join(work, "x.step")), "CSG'de STEP: açıklama, dosya yok")
-    names = [f["name"] for f in m.good("list_files")["files"]]
+    names = [f["name"] for f in m.good("list_files")["folders"][0]["files"]]
     check("plaka.dcad" in names and "plaka çıktı.stl" in names, "list_files")
 
     m.good("edit_feature", feature_id=eid, name="Kaydedilmemiş")
     r = m.good("new_part", name="İkinci")
-    b = r.get("unsaved_part_backup", "")
+    b = (r.get("unsaved_backups") or [""])[0]
     ok = b.startswith("Backups/") and os.path.isfile(os.path.join(work, b))
     check(ok and "Kaydedilmemiş" in open(os.path.join(work, b), encoding="utf-8").read(), "kaydedilmemiş parça yedeklendi: " + b)
     check(m.good("get_state")["features"] == [] and m.good("get_state")["model"] is None, "yeni parça boş")
@@ -455,7 +457,12 @@ def test_parallel(m, ai):
 
 def run_app(cmd, kernel, tmp):
     work_root = os.path.join(tmp, "app_" + kernel)
+    read_dir = os.path.join(tmp, "izinli klasör " + kernel)
     os.makedirs(work_root)
+    os.makedirs(read_dir)
+    # Kullanıcının pencereden verdiği okuma izni (ConfigFile biçimi)
+    with open(os.path.join(work_root, "settings.cfg"), "w", encoding="utf-8") as f:
+        f.write('[ai]\n\nread_folders=[%s]\n' % json.dumps(read_dir.replace("\\", "/"), ensure_ascii=False))
     log = open(os.path.join(tmp, "app_%s.log" % kernel), "wb")
     p = subprocess.Popen(cmd + ["--", "--ai-test=" + work_root.replace("\\", "/"), "--kernel=" + kernel, "--lang=tr", "--no-plugins"],
                          cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
@@ -463,7 +470,7 @@ def run_app(cmd, kernel, tmp):
     t0 = time.time()
     while bridge_info(ai) is None and time.time() - t0 < 60 and p.poll() is None:
         time.sleep(0.3)
-    return p, ai, os.path.join(work_root, "work"), log
+    return p, ai, os.path.join(work_root, "work"), log, read_dir
 
 
 def stop_app(p):
@@ -478,6 +485,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exe", default="")
     ap.add_argument("--kernel", default="occ,csg")
+    ap.add_argument("--only", default="", help="yalnız yeni araç testlerinin bu bölümü (ör. arm)")
     ap.add_argument("--keep", default="", help="ekran görüntüleri ve günlükler bu klasöre kopyalanır")
     a = ap.parse_args()
     cmd = [os.path.abspath(a.exe)] if a.exe else [GODOT, "--path", ROOT]
@@ -485,9 +493,10 @@ def main():
         HELPER = os.path.join(os.path.dirname(cmd[0]), "diycad-mcp.exe")
     tmp = tempfile.mkdtemp(prefix="diycad_mcp_")
     try:
-        test_protocol(tmp)
+        if not a.only:
+            test_protocol(tmp)
         for kernel in a.kernel.split(","):
-            p, ai, work, log = run_app(cmd, kernel, tmp)
+            p, ai, work, log, read_dir = run_app(cmd, kernel, tmp)
             try:
                 if not check(bridge_info(ai) is not None, "program açıldı ve bağlantı hazır (%s)" % kernel):
                     continue
@@ -495,14 +504,26 @@ def main():
                     check(json.load(f)["enabled"] is True, "state.json açık")
                 m = Mcp(ai)
                 m.call("initialize", {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "test-ai", "version": "1"}})
-                test_modeling(m, work, kernel == "occ", os.path.join(tmp, "shot_%s.png" % kernel))
-                test_files(m, work)
-                test_parallel(m, ai)
-                test_security(ai)
-                check(m.good("get_state").get("app") == "DIY.CAD", "saldırı denemelerinden sonra bağlantı sürüyor")
+                if not a.only:
+                    test_modeling(m, work, kernel == "occ", os.path.join(tmp, "shot_%s.png" % kernel))
+                    test_files(m, work)
+                if kernel == "occ":
+                    suite = mcp_tools.Suite(m, work, check, tmp, read_dir)
+                    if a.only:
+                        m.good("save_part", name="plaka")
+                        getattr(suite, a.only)()
+                    else:
+                        suite.run()
+                if not a.only:
+                    test_parallel(m, ai)
+                    test_security(ai)
+                    check(m.good("get_state").get("app") == "DIY.CAD", "saldırı denemelerinden sonra bağlantı sürüyor")
+                # İzin kapalı görünsün: yoksa sunucu, program kapanınca kullanıcının gerçek DIY.CAD'ini açar
+                with open(os.path.join(ai, "state.json"), "w") as f:
+                    f.write('{"enabled": false}')
                 stop_app(p)
                 err, text, _ = m.tool("get_state")
-                check(err and isinstance(text, str), "program kapanınca anlaşılır hata: " + str(text)[:80])
+                check(err and isinstance(text, str) and ("turned off" in text or "lost" in text), "program kapanınca anlaşılır hata, yeni pencere açılmaz: " + str(text)[:80])
                 m.close()
             finally:
                 stop_app(p)

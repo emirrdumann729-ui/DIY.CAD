@@ -7,7 +7,7 @@
 Godot 4.7 ile yazılmış, **parametrik ve özellik tabanlı** bir CAD programı.
 Hedef ve aşamalar için: [ROADMAP.md](ROADMAP.md)
 
-**Şu anki sürüm: 0.9.7 — kendi yapay zekâ uygulaman (Claude, ChatGPT...) DIY.CAD'i kullanabilir, yeni logo, eksiksiz Türkçe / İngilizce / Almanca / Rusça / Çince arayüz, tek Dışa Aktar penceresinde 40+ format, STL içe aktarma (eksen bazlı ölçek, bölgesel uzatma, kademeli büyütme, koruma bölgesi) + Faz 9 (tamamlandı): arka planda ağ işleme, büyük montajlar için LOD, eklentiler, Windows paketleme, otomatik kaydetme, kısayollar, fare hareketleri, makrolar** (önceki: Faz 8). Sürüm notları: [CHANGELOG.md](CHANGELOG.md)
+**Şu anki sürüm: 0.10.0 — kendi yapay zekâ uygulaman (Claude, ChatGPT...) DIY.CAD'de parça, mafsallı montaj ve teknik resim hazırlayabilir, yeni logo, eksiksiz Türkçe / İngilizce / Almanca / Rusça / Çince arayüz, tek Dışa Aktar penceresinde 40+ format, STL içe aktarma (eksen bazlı ölçek, bölgesel uzatma, kademeli büyütme, koruma bölgesi) + Faz 9 (tamamlandı): arka planda ağ işleme, büyük montajlar için LOD, eklentiler, Windows paketleme, otomatik kaydetme, kısayollar, fare hareketleri, makrolar** (önceki: Faz 8). Sürüm notları: [CHANGELOG.md](CHANGELOG.md)
 
 ![DIY.CAD — parça modelleme](docs/screenshots/part.png)
 
@@ -26,7 +26,7 @@ Godot yalnızca kaynak koddan çalıştırmak veya kodu değiştirmek için gere
 
 ## Yapay zekân DIY.CAD'i kullansın (Claude, ChatGPT)
 
-Kendi yapay zekâ uygulaman DIY.CAD'i senin yerine kullanabilir: parça çizer, ölçü değiştirir, ekran görüntüsüyle işini kontrol eder, dosya kaydedip dışa aktarır; sen de DIY.CAD penceresinden izlersin. Model Context Protocol (MCP) ile ve **kendi hesabınla** çalışır; API anahtarı, Python ya da Node gerekmez.
+Kendi yapay zekâ uygulaman DIY.CAD'i senin yerine kullanabilir: parça, montaj ve teknik resim hazırlar, ölçü değiştirir, ölçüp kontrol eder, dosya kaydedip dışa aktarır; sen de DIY.CAD penceresinden izlersin. Model Context Protocol (MCP) ile ve **kendi hesabınla** çalışır; API anahtarı, Python ya da Node gerekmez.
 
 1. DIY.CAD'i aç, **Araçlar → Yapay zekâ bağlantısı...** seç.
 2. Uygulamanın yanındaki **Bağla**'ya bas. Bu, bağlantıyı da açar.
@@ -47,6 +47,9 @@ Yapay zekâ uygulaman bir DIY.CAD komutunu kullanmadan önce izin isteyebilir. N
 - *"Plakanın kalınlığını 8 mm yap ve ekran görüntüsünü göster."*
 - *"Dört dikey köşeyi 5 mm yuvarlat. Olmazsa olabilecek en büyük yarıçapı kullan."*
 - *"Parçayı braket adıyla kaydet ve STEP olarak dışa aktar."*
+- *"Üç mafsallı bir robot kol tasarla. Her parçayı kaydet, mafsalları ve sınırlarıyla birleştir, birkaç duruşta çarpışma kontrolü yap; sonra parça listeli bir PDF teknik resim ve her parça için ayrı STL hazırla."*
+- *"Bu montajın deliklerine M8 cıvata koy, çakışan bir şey varsa söyle ve bir kesit göster."*
+- *"Duvar kalınlığını değişken yap, sonra tek yerden değiştirebileyim."*
 
 Ölçüleri mm olarak ver, deliklerin ve kesimlerin yerini söyle, sonunda ekran görüntüsü iste.
 
@@ -66,15 +69,22 @@ Yapay zekâ uygulaman bir DIY.CAD komutunu kullanmadan önce izin isteyebilir. N
 
 DIY.CAD kapalıysa, yapay zekâ kullanmak istediğinde kendiliğinden açılır. ChatGPT'nin ve Claude'un **web siteleri ve telefon uygulamaları bağlanamaz**, çünkü bilgisayarındaki programlara ulaşamazlar. Yerel MCP sunucularının hangi planlarda çalıştığını uygulamanın üreticisi belirler. DIY.CAD'i başka bir klasöre taşırsan yeniden **Bağla**'ya bas. Programı kaldırmadan önce **Kaldır**'a bas.
 
-**Yapay zekâ neler yapabilir:** düzleme ve yüze taslak, ekstrüzyon, döndürme, köşe yuvarlatma, pah, kabuk, standart vida delikleri, doğrusal ve dairesel çoğaltma, aynalama, özellik düzenleme / bastırma / silme, malzeme, değişkenler, geri al / yinele, ekran görüntüsü, parça kaydetme ve açma, STL, 3MF, STEP, IGES, OBJ, GLB ve HTML olarak dışa aktarma. Yuvarlatma, pah, kabuk, vida deliği, çoğaltma, aynalama, yüze taslak, STEP ve IGES için OpenCASCADE çekirdeği gerekir. Montaj, teknik resim, sac metal, kaynaklı konstrüksiyon, yüzeyler ve analiz henüz kullanılamıyor.
+**Yapay zekâ neler yapabilir** (60 komut)
+- **Parçalar:** her düzlem ve yüzde ölçülü, ilişkili taslaklar; ekstrüzyon, döndürme, süpürme, loft, yuvarlatma, pah, kabuk, kalıp açısı, kaburga, vida delikleri, dış diş, helis ve yay; herhangi bir eksende çoğaltma ve herhangi bir düzlemde aynalama; ayrı gövdeler (birleştirme, bölme, taşıma, ad, malzeme); değişkenler ve denklemler; STEP, IGES ve STL içe aktarma.
+- **Montajlar:** parça, alt montaj ve standart parça ekleme, eşleştirmeler, sınırlı mafsallar ve mafsalları hareket ettirme.
+- **Kontroller:** çakışma ve boşluk, mesafe ve açı, boyut, kütle, serbestlik dereceleri; kesitli, vurgulu ve yakınlaştırılmış ekran görüntüleri.
+- **Dosyalar:** parça ve montaj kaydetme ve açma; STL, 3MF, STEP, IGES, OBJ, GLB ve HTML olarak dışa aktarma (her gövde ya da parça ayrı dosya da olabilir); PDF, DXF ya da SVG teknik resim; CSV parça listesi.
+
+Bunların çoğu için OpenCASCADE çekirdeği gerekir. Onsuz yalnız standart düzlemlerde taslak, ekstrüzyon ve döndürme gibi temel komutlar çalışır. Yapay zekâ sac metal, kaynaklı konstrüksiyon, yüzey, analiz ve CAM'i henüz kullanamaz.
 
 **Güvenlik**
 - Bağlantı **varsayılan olarak kapalıdır**. Açıkken durum çubuğunda "YZ" yazar; tıklayınca ayarlar açılır, oradan kapatabilirsin.
 - Yalnız kendi bilgisayarından (127.0.0.1) ve rastgele bir anahtarı bilen programlardan bağlantı kabul eder. Anahtar DIY.CAD her açıldığında değişir. Kendi Windows hesabında çalışan programlar bu anahtarı okuyabilir.
 - Yapay zekâ bu bağlantıyla program, kod ya da makro çalıştıramaz. (Claude Code ve Codex gibi bazı uygulamaların kendi araçları da vardır; onlar o uygulamanın izin ayarlarına uyar.)
-- Yalnız tek bir çalışma klasöründeki (varsayılan: `Belgeler\DIY.CAD`) dosyaları açıp kaydedebilir. Üzerine yazılan dosyalar ve kaydedilmemiş parçalar önce içindeki `Backups` klasörüne alınır. Başka bir klasörden açtığın parçanın yalnız kopyası kaydedilir.
-- Her değişiklik tek bir geri alma adımıdır (Ctrl+Z). Bir özelliği bozan değişiklik kendiliğinden geri alınır. Sen taslak çizerken ya da özellik düzenlerken yapay zekâ parçayı değiştiremez.
-- Açık parçanın bilgileri ve ekran görüntüleri kullandığın yapay zekâ hizmetine gönderilir. Yapay zekâ hata yapabilir: parçayı üretmeden önce ölçüleri kontrol et.
+- Yalnız tek bir çalışma klasörüne (varsayılan: `Belgeler\DIY.CAD`) dosya yazabilir. Yalnız bu klasördeki ve bağlantı penceresinden eklediğin klasörlerdeki dosyaları açabilir, alt klasörlerini göremez. Bu klasörleri yalnız sen ekleyip kaldırabilirsin. Açtığı bir montaj, kullandığı parçaları başka klasörlerden de yükler.
+- Üzerine yazılan dosyalar ve kaydedilmemiş çalışmalar önce çalışma klasöründeki `Backups` klasörüne alınır. Başka bir klasörden açtığın parçanın ya da montajın yalnız kopyası kaydedilir.
+- Her değişiklik tek bir geri alma adımıdır (Ctrl+Z). Bir özelliği ya da eşleştirmeyi bozan değişiklik kendiliğinden geri alınır. Sen taslak çizerken, özellik düzenlerken ya da eşleştirme seçerken yapay zekâ hiçbir şeyi değiştiremez.
+- Açık parçanın ya da montajın bilgileri ve ekran görüntüleri kullandığın yapay zekâ hizmetine gönderilir. Yapay zekâ hata yapabilir: bir şey üretmeden önce ölçüleri, geçmeleri ve mafsal sınırlarını kontrol et.
 - **Bağla**, yapay zekâ uygulamasının ayar dosyasına yalnız `diycad` girdisini ekler ve önce dosyanın bir kopyasını yanına kaydeder (`.diycad-backup`).
 
 ## Ekran görüntüleri
@@ -354,15 +364,15 @@ occ/          OpenCASCADE sunucusu (Python, OCP) — occ_env içindeki Python il
 src/view/     3B görünüm, CAD kamerası, taslak editörü (boyut/ilişki çizimi), eksen göstergesi
 src/ui/       Özellik ağacı, özellik paneli, sayı alanı, SVG ikonlar, kısayollar (Keymap), fare hareketleri (MouseGesture), tema (UiTheme), dil (I18n), Seçenekler penceresi
 src/io/       Dışa aktarma formatları (ExportFormats: ağ, resim, XML / ZIP yazıcıları), STL, OBJ, DXF, SVG dışa aktarma; STL içe aktarma
-src/ai/       Yapay zekâ bağlantısı: yerel kapı (AiBridge), komutlar (AiTools), uygulamalara bağlama (AiClients), pencere (AiDialog)
-mcp/          MCP sunucusu diycad-mcp.exe (C#): kaynak, araç listesi (tools.json), build_mcp.bat
+src/ai/       Yapay zekâ bağlantısı: yerel kapı (AiBridge), ortak komut kodu (AiTools), parça (AiPart), ölçme / kontrol / dışa aktarma (AiCheck), montaj ve mafsal (AiAssembly) ve teknik resim (AiDrawing) komutları, ekran dışı görüntü (AiShot), uygulamalara bağlama (AiClients), pencere (AiDialog)
+mcp/          MCP sunucusu diycad-mcp.exe (C#): kaynak, araç listesi (tools.json'u make_tools.py üretir), build_mcp.bat
 src/special/  Faz 8: sac metal (SheetMetal), kaynaklı konstrüksiyon (Weldment), konfigürasyonlar (Configs), yüzeyler (Surfaces), statik analiz + eğim analizi (Fea), CAM (Cam), arayüz + görselleştirme (SpecialUI)
 src/assembly/ Montaj: belge (CadAssembly), eşleştirme çözücüsü (MateSolver), referans geometrisi (MateGeom), görünüm (AssemblyView), mod denetleyicisi (AssemblyMode), bağlantı elemanları (Toolbox), LOD (AsmLod)
 src/drawing/  Teknik resim: veri modeli ve izdüşüm geometrisi (Drawing), sayfa çizimi (DrawingRender), PDF/SVG/DXF (DrawingExport), tuval (DrawingCanvas)
 branding/     Logo, simge ve açılış ekranı görselleri (tools/make_icon.gd bunlardan icon.ico üretir)
 plugins/      Örnek eklentiler (Hızlı Kutu, Parça Bilgisi); src/core/plugin_api.gd + plugins.gd
 macros/       Örnek makrolar; i18n/ sözlükler ve yardım (en, de, ru, zh); installer/ Inno Setup betiği; tools/ simge üretici
-tests/        selftest.gd (birim), solver_test.gd (kısıt çözücü), ops_test.gd (taslak işlemleri), drawing_test.gd (teknik resim), assembly_test.gd (montaj çözücüsü), special_test.gd (sac metal, kaynak, konfigürasyon, CAM, analiz), pro_test.gd (ayarlar, kısayollar, makro, dil), ai_test.gd (yapay zekâ bağlantısı), occ_test.gd (B-rep), ui_flow.gd (uçtan uca), mcp_test.py (yapay zekâ bağlantısı, uçtan uca)
+tests/        selftest.gd (birim), solver_test.gd (kısıt çözücü), ops_test.gd (taslak işlemleri), drawing_test.gd (teknik resim), assembly_test.gd (montaj çözücüsü), special_test.gd (sac metal, kaynak, konfigürasyon, CAM, analiz), pro_test.gd (ayarlar, kısayollar, makro, dil), ai_test.gd (yapay zekâ bağlantısı), occ_test.gd (B-rep), ui_flow.gd (uçtan uca), mcp_test.py + mcp_tools.py (yapay zekâ bağlantısı, uçtan uca; robot kol dahil)
 ```
 
 Dosya formatı `.dcad` okunabilir JSON'dur.

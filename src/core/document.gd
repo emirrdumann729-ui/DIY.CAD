@@ -15,6 +15,7 @@ const KIND_BY_EXT := {"dcad": "part", "dcadt": "part_template", "ddrw": "drawing
 var doc_kind := "part"
 var material := ""          # Materials.LIST içindeki ad; boş = belirtilmemiş
 var variables: Array = []   # global değişkenler [{name, expr}]
+var body_props: Array = []  # gövde adları ve malzemeleri (BodyProps)
 var features: Array = []
 var next_id := 1
 var counters := {}
@@ -265,6 +266,7 @@ func to_dict() -> Dictionary:
 		"units": Units.to_dict(),
 		"material": material,
 		"variables": variables.duplicate(true),
+		"body_props": body_props.duplicate(true),
 		"next_id": next_id,
 		"counters": counters.duplicate(),
 		"rollback": rollback,
@@ -290,6 +292,11 @@ func load_dict(d: Dictionary, reset_history := true) -> void:
 	variables = []
 	for v in d.get("variables", []):
 		variables.append({"name": str(v.get("name", "")), "expr": str(v.get("expr", ""))})
+	body_props = []
+	for bp in (d.get("body_props", []) if d.get("body_props", []) is Array else []):
+		if bp is Dictionary and bp.get("p") is Array and (bp["p"] as Array).size() == 3:
+			body_props.append({"p": (bp["p"] as Array).duplicate(), "name": str(bp.get("name", "")),
+				"label": str(bp.get("label", "")), "material": str(bp.get("material", ""))})
 	drawings = (d.get("drawings", []) as Array).duplicate(true) if d.get("drawings", []) is Array else []
 	configs = (d.get("configs", []) as Array).duplicate(true) if d.get("configs", []) is Array else []
 	active_config = str(d.get("active_config", ""))

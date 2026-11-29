@@ -9,7 +9,9 @@ var info: Label
 var folder_label: Label
 var log_label: Label
 var _rows := {}            # "claude" / "codex" -> {state: Label, add: Button, del: Button}
+var read_box: VBoxContainer
 var _pick: FileDialog
+var _pick_read := false    # klasör seçimi: okuma izni mi, çalışma klasörü mü
 var _waiting := ""         # Claude kapanınca yapılacak iş: "connect" / "disconnect"
 var _timer: Timer
 
@@ -30,7 +32,7 @@ func _init() -> void:
 	box.add_theme_constant_override("separation", 8)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(box)
-	_label(box, "Claude ya da ChatGPT gibi bir yapay zekâ uygulaması DIY.CAD'i sizin yerinize kullanabilir: parça çizer, ölçü değiştirir, ekran görüntüsüne bakar, dosya kaydeder. Kendi hesabınızı kullanırsınız; API anahtarı gerekmez.")
+	_label(box, "Claude ya da ChatGPT gibi bir yapay zekâ uygulaması DIY.CAD'i sizin yerinize kullanabilir: parça, montaj ve teknik resim hazırlar, ölçü değiştirir, ekran görüntüsüne bakar, dosya kaydeder. Kendi hesabınızı kullanırsınız; API anahtarı gerekmez.")
 	toggle = CheckButton.new()
 	toggle.name = "AiToggle"
 	toggle.text = "Yapay zekâ uygulamaları DIY.CAD'i kullanabilsin"
@@ -61,7 +63,17 @@ func _init() -> void:
 	h.add_child(folder_label)
 	_button(h, "Klasörü aç", _open_folder)
 	_button(h, "Değiştir...", _choose_folder)
-	_label(box, "Bu bağlantıyla yapay zekâ yalnızca bu klasördeki dosyaları açıp kaydedebilir; program ya da makro çalıştıramaz. Açık parçanın bilgileri ve ekran görüntüleri kullandığınız yapay zekâ hizmetine gönderilir. Değişiklikleri Ctrl+Z ile geri alabilirsiniz.")
+	var rh := HBoxContainer.new()
+	box.add_child(rh)
+	var rl := Label.new()
+	rl.text = "Yapay zekânın okuyabileceği diğer klasörler:"
+	rl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rh.add_child(rl)
+	_button(rh, "Klasör ekle...", _choose_folder.bind(true))
+	read_box = VBoxContainer.new()
+	read_box.name = "AiReadFolders"
+	box.add_child(read_box)
+	_label(box, "Bu bağlantıyla yapay zekâ yalnızca çalışma klasörüne dosya yazabilir. Yalnızca çalışma klasörünü ve burada izin verdiğiniz klasörleri (alt klasörleri hariç) okuyabilir; program ya da makro çalıştıramaz. Açık belgenin bilgileri ve ekran görüntüleri kullandığınız yapay zekâ hizmetine gönderilir. Değişiklikleri Ctrl+Z ile geri alabilirsiniz.")
 
 	_header(box, "Son komutlar")
 	log_label = _label(box, "")
@@ -226,22 +238,62 @@ func _open_folder() -> void:
 	OS.shell_open(AiTools.folder())
 
 
-func _choose_folder() -> void:
+func _choose_folder(for_read := false) -> void:
 	if _pick == null:
 		_pick = FileDialog.new()
 		_pick.file_mode = FileDialog.FILE_MODE_OPEN_DIR
 		_pick.access = FileDialog.ACCESS_FILESYSTEM
-		_pick.title = "Çalışma klasörü"
 		_pick.min_size = Vector2i(760, 520)
 		_pick.dir_selected.connect(_on_folder)
 		add_child(_pick)
+	_pick_read = for_read
+	_pick.title = "Yapay zekânın okuyabileceği klasör" if for_read else "Çalışma klasörü"
 	_pick.current_dir = AiTools.folder() if DirAccess.dir_exists_absolute(AiTools.folder()) else AiTools.default_folder().get_base_dir()
 	_pick.popup_centered()
 
 
 func _on_folder(dir: String) -> void:
-	AppSettings.set_v("ai", "folder", dir)
+	if _pick_read:
+		add_read_folder(dir)
+	else:
+		AppSettings.set_v("ai", "folder", dir)
 	refresh()
+
+
+static func _read_list() -> Array:
+	var v: Variant = AppSettings.get_v("ai", "read_folders")
+	return (v as Array).duplicate() if v is Array else []
+
+
+## Okuma izni yalnız kullanıcı tarafından bu pencereden verilir / kaldırılır
+func add_read_folder(dir: String) -> void:
+	var list := _read_list()
+	var norm := dir.replace("\\", "/")
+	if not list.any(func(x: Variant) -> bool: return str(x).to_lower() == norm.to_lower()):
+		list.append(norm)
+		AppSettings.set_v("ai", "read_folders", list)
+
+
+func remove_read_folder(dir: String) -> void:
+	AppSettings.set_v("ai", "read_folders", _read_list().filter(func(x: Variant) -> bool: return str(x) != dir))
+	refresh()
+
+
+func _refresh_read_folders() -> void:
+	for c in read_box.get_children():
+		read_box.remove_child(c)
+		c.queue_free()
+	for p in _read_list():
+		var h := HBoxContainer.new()
+		read_box.add_child(h)
+		var l := Label.new()
+		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		l.text = "• " + str(p).replace("/", "\\")
+		l.tooltip_text = l.text
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		h.add_child(l)
+		_button(h, "Kaldır", remove_read_folder.bind(str(p)))
 
 
 func refresh() -> void:
@@ -265,6 +317,7 @@ func refresh() -> void:
 			(row["del"] as Button).disabled = not AiClients.claude_has_entry()
 	folder_label.text = AiTools.folder().replace("/", "\\")
 	folder_label.tooltip_text = folder_label.text
+	_refresh_read_folders()
 	refresh_log()
 
 

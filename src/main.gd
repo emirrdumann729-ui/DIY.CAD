@@ -7,7 +7,7 @@ extends Control
 ##   feature : özellik paneli açık (Ekstrüzyon / Döndürme / Yuvarlatma / Pah / Kabuk), canlı önizleme
 
 const APP_NAME := "DIY.CAD"
-const APP_VERSION := "0.9.7 — Faz 9"
+const APP_VERSION := "0.10.0 — Faz 9"
 const STL_PRESETS := [["Kaba", 0.1, 20.0], ["Normal", 0.02, 10.0], ["İnce", 0.005, 5.0], ["Çok ince", 0.001, 2.0]]
 
 var doc := CadDocument.new()
@@ -1105,7 +1105,7 @@ func _has_expressions() -> bool:
 			for c in f.sketch.constraints:
 				if str(c.get("expr", "")) != "":
 					return true
-		elif str(f.params.get("depth_expr", "")) != "" or str(f.params.get("angle_expr", "")) != "":
+		elif not Equations.feature_exprs(f).is_empty():
 			return true
 	return false
 
@@ -1992,9 +1992,34 @@ func _cancel_feature() -> void:
 
 
 func _show_feature_panel() -> void:
-	var f := editing
-	if f == null:
+	if editing == null:
 		return
+	_feature_panel_body()
+	_panel_feature_exprs(editing)
+
+
+## Denkleme bağlı değerler (derinlik ve döndürme açısı kendi alanlarında gösterilir)
+func _panel_feature_exprs(f: CadFeature) -> void:
+	var ex := Equations.feature_exprs(f)
+	if f.type == "extrude":
+		ex.erase("depth")
+	if f.type == "revolve":
+		ex.erase("angle")
+	if ex.is_empty():
+		return
+	panel.section("Denklemler")
+	for key in ex:
+		panel.info("Σ %s = %s" % [key, ex[key]], Color(0.95, 0.8, 0.4))
+	var on_clear := func() -> void:
+		for key in ex:
+			f.params.erase(key + "_expr")
+		_preview()
+		_show_feature_panel()
+	panel.button("Denklemleri kaldır", on_clear)
+
+
+func _feature_panel_body() -> void:
+	var f := editing
 	if f.type in SpecialUI.TYPES:
 		special.show_feature_panel(f)
 		return
@@ -2898,7 +2923,7 @@ func _compute_mass() -> void:
 	if viewport.model.is_empty():
 		_mass_result = {}
 		return
-	_mass_result = viewport.model.mass_properties(Materials.density_of(doc.material))
+	_mass_result = BodyProps.mass(doc, viewport.model)
 	_apply_mass_csys()
 	_draw_mass_marker()
 
@@ -2953,6 +2978,13 @@ func _show_mass_panel() -> void:
 	panel.info(I18n.t("Yoğunluk: ") + Units.format_density(Materials.density_of(doc.material)))
 	if doc.material == "":
 		panel.info("Malzeme seçilmediği için yoğunluk 1 g/cm³ (su) varsayıldı.", Color(1.0, 0.75, 0.3))
+	if BodyProps.has_materials(doc):
+		panel.section("Gövde malzemeleri")
+		for b in BodyProps.list(doc, viewport.model):
+			var bm := str(b["material"]) if str(b["material"]) != "" else doc.material
+			var bn := str(b["label"]) if str(b["label"]) != "" else "%s %d" % [I18n.t("Gövde"), b["index"]]
+			panel.info("%s: %s" % [bn, I18n.t(bm) if bm != "" else I18n.t("<belirtilmemiş>")])
+		panel.button("Gövde malzemelerini kaldır", _clear_body_materials)
 	var css: Array = [-1]
 	var csn: Array = [I18n.t("Global (orijin)")]
 	for g in doc.features:
@@ -2980,6 +3012,15 @@ func _show_mass_panel() -> void:
 	panel.info(I18n.t("Px = %s\nPy = %s\nPz = %s") % [Units.format_inertia(pm[0]), Units.format_inertia(pm[1]), Units.format_inertia(pm[2])])
 	panel.button("Panoya kopyala", func(): DisplayServer.clipboard_set(_mass_text()))
 	panel.button("Malzemeyi değiştir...", func(): _cmd("material"), Icons.get_icon("material", 18))
+
+
+func _clear_body_materials() -> void:
+	doc.checkpoint()
+	for b in doc.body_props:
+		b["material"] = ""
+	doc.commit()
+	_compute_mass()
+	_refresh_panel()
 
 
 # ---------------------------------------------------------------- Malzeme
@@ -5420,6 +5461,8 @@ func _show_ref_panel() -> void:
 			if md == "tangent":
 				panel.info(I18n.t("Teğet nokta: %s") % _fmt_pt(p.get("tan_p")), Color(0.55, 0.85, 1.0))
 				_pick_button(I18n.t("Yüzeyde nokta seç (silindir, koni, düzlem...)"), "tan_face")
+			elif md == "frame":
+				panel.info(I18n.t("Serbest düzlem: orijin %s, normal %s") % [_fmt_pt(p.get("o")), _fmt_pt(p.get("n"))], Color(0.55, 0.85, 1.0))
 			elif md != "3pt":
 				var face_base := p.get("base_plane") is Dictionary
 				var choices := RefGeom.plane_choices(doc, f.id if f.id > 0 else -1)
@@ -7356,7 +7399,7 @@ func _dw_aabb() -> AABB:
 func _dw_mass() -> float:
 	if _dw_in_asm:
 		return float(asm_mode.mass_totals()["mass"])
-	return float(viewport.model.mass_properties(Materials.density_of(doc.material))["mass"])
+	return float(BodyProps.mass(doc, viewport.model)["mass"])
 
 
 func _dw_comps() -> Array:
@@ -7592,7 +7635,7 @@ func _export_info() -> Dictionary:
 		fl.append({"id": f.id, "name": f.name, "type": f.type, "suppressed": f.suppressed})
 	d["features"] = fl
 	if not viewport.model.is_empty():
-		var mp := viewport.model.mass_properties(Materials.density_of(doc.material))
+		var mp := BodyProps.mass(doc, viewport.model)
 		d["mass_properties"] = {"volume_mm3": float(mp["volume"]), "area_mm2": float(mp["area"]), "mass_g": float(mp["mass"]),
 			"center_of_mass_mm": _xml_safe(mp["center"])}
 		var bb: AABB = viewport.model.aabb

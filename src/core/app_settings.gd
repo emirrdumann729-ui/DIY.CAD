@@ -10,7 +10,7 @@ const DEFAULTS := {
 	"ui": {"theme": "dark", "scale": 1.0, "lang": "tr"},
 	"autosave": {"enabled": true, "interval_min": 5.0, "backup": false},
 	"mouse": {"rmb": "rotate"},
-	"ai": {"enabled": false, "folder": ""},
+	"ai": {"enabled": false, "folder": "", "read_folders": []},
 }
 
 

@@ -351,6 +351,7 @@ func _run() -> void:
 	await run_8()
 	await run_8b()
 	await run_stl()
+	await run_010()
 	_finish()
 
 
@@ -1437,3 +1438,153 @@ static func write_box_stl(path: String, lo: Vector3, hi: Vector3, ascii := false
 				fa.store_float(v.z)
 			fa.store_16(0)
 	fa.close()
+
+
+func sketch3d_path(doc: CadDocument, pts: Array) -> CadFeature:
+	var s := doc.new_feature("sketch3d", "3B Taslak")
+	s.sketch3d = Sketch3D.new()
+	var prev := s.sketch3d.add_point(pts[0])
+	for i in range(1, pts.size()):
+		var id := s.sketch3d.add_point(pts[i])
+		s.sketch3d.add_line(prev, id)
+		prev = id
+	doc.add_feature(s)
+	return s
+
+
+func sweep(doc: CadDocument, profile: CadFeature, path: Dictionary) -> CadFeature:
+	var f := doc.new_feature("sweep", "Süpürme")
+	f.params = {"sketch": profile.id, "path": path, "cut": false}
+	doc.add_feature(f)
+	return f
+
+
+## Sunucuya doğrudan istek (sonuç sözlüğü)
+func ask(cmd: String, data: Dictionary) -> Dictionary:
+	var tag := "test%d" % Time.get_ticks_usec()
+	if not kernel.request_asm(cmd, data.merged({"tag": tag})):
+		return {}
+	for _i in 20:
+		var msg: Dictionary = await kernel.asm_done
+		if str(msg.get("tag", "")) == tag:
+			return msg
+	return {}
+
+
+func run_010() -> void:
+	print("== 0.10: köşeli yolda süpürme")
+	var pts := [Vector3(0, 0, 0), Vector3(0, 50, 0), Vector3(40, 50, 0), Vector3(40, 50, 30)]
+	for k in 3:
+		var d := new_doc()
+		var path3 := sketch3d_path(d, pts)
+		var p := sketch(d, SketchPlane.standard("top"))
+		var area := 16.0
+		if k == 0:
+			p.sketch.add_circle(p.sketch.add_point(Vector2.ZERO), 2.0)
+			area = PI * 4.0
+		elif k == 1:
+			p.sketch.add_circle(p.sketch.add_point(Vector2.ZERO), 3.0)
+			p.sketch.add_circle(p.sketch.add_point(Vector2.ZERO), 2.0)
+			area = PI * 5.0
+		else:
+			rect(p.sketch, -2, -2, 2, 2)
+		var sw := sweep(d, p, {"kind": "sketch3d", "id": path3.id})
+		await build(d)
+		check(sw.error == "" and near(vol(), area * 120.0, 1e-6) and bool(kernel.brep.get("valid", false)) and bodies_n() == 1,
+			"gönyeli köşeler, %s profil: %.3f ≈ %.3f %s" % [["daire", "boru", "kare"][k], vol(), area * 120.0, sw.error])
+		var named := (kernel.brep["faces"] as Array).all(func(f: Dictionary) -> bool: return str(f.get("name", "")) != "")
+		check(named, "köşeli süpürmenin tüm yüzleri adlı")
+	var ds := new_doc()
+	var ps := sketch(ds, SketchPlane.standard("top"))
+	ps.sketch.add_circle(ps.sketch.add_point(Vector2.ZERO), 2.0)
+	var path := sketch(ds, SketchPlane.standard("front"))
+	var q0 := path.sketch.add_point(Vector2(0, 0))
+	var q1 := path.sketch.add_point(Vector2(0, 30))
+	path.sketch.add_line(q0, q1)
+	path.sketch.add_line(q1, path.sketch.add_point(Vector2(25, 30)))
+	var sw2 := sweep(ds, ps, {"kind": "sketch", "id": path.id})
+	await build(ds)
+	check(sw2.error == "" and near(vol(), PI * 4.0 * 55.0, 1e-6), "düz taslakta köşeli yol: %.3f ≈ %.3f %s" % [vol(), PI * 4.0 * 55.0, sw2.error])
+
+	print("== 0.10: gövde özellikleri, farklı malzemelerle kütle")
+	var dm := new_doc()
+	var sa := sketch(dm, SketchPlane.standard("top"))
+	rect(sa.sketch, -20, -10, 20, 10)
+	extrude(dm, sa, 10.0)
+	var sb := sketch(dm, SketchPlane.standard("front"))
+	rect(sb.sketch, 40, 5, 52, 35)
+	var eb := extrude(dm, sb, 18.0)
+	eb.params["merge"] = false
+	var mesh: ArrayMesh = await build(dm)
+	var mm := ModelMesh.new()
+	mm.build(mesh, kernel.brep)
+	check(BodyProps.count(mm) == 2, "iki gövdenin özellikleri geldi")
+	var mats := Materials.names()
+	dm.material = str(mats[0])
+	var plain := mm.mass_properties(Materials.density_of(dm.material))
+	for b in 2:
+		check(BodyProps.set_props(dm, mm, b, "G%d" % b, dm.material), "gövde %d malzemesi atandı" % b)
+	var mixed := BodyProps.mass(dm, mm)
+	var same := near(float(mixed["mass"]), float(plain["mass"]), 1e-9)
+	for i in 3:
+		for j in 3:
+			same = same and absf(float(mixed["tensor"][i][j]) - float(plain["tensor"][i][j])) < 1e-6 * absf(float(plain["tensor"][0][0]))
+	check(same and (mixed["center"] as Vector3).distance_to(plain["center"]) < 1e-4, "aynı malzemeyle gövde gövde toplam = tüm parça (atalet tensörü dahil)")
+	var other := ""
+	for n in mats:
+		if absf(Materials.density_of(str(n)) - Materials.density_of(dm.material)) > 0.5:
+			other = str(n)
+			break
+	BodyProps.set_props(dm, mm, 1, null, other)
+	var lst := BodyProps.list(dm, mm)
+	var want := (float(lst[0]["volume"]) * Materials.density_of(dm.material) + float(lst[1]["volume"]) * Materials.density_of(other)) / 1000.0
+	check(near(float(BodyProps.mass(dm, mm)["mass"]), want, 1e-9) and lst[1]["label"] == "G1", "farklı malzemelerle kütle: %.4f g" % want)
+	var copy := new_doc()
+	copy.load_dict(dm.to_dict())
+	check(BodyProps.list(copy, mm)[1]["material"] == other, "gövde adı ve malzemesi dosyaya kaydedilir")
+
+	print("== 0.10: hedef gövde, önceki özellik değişince de doğru kalır")
+	var sc := sketch(dm, SketchPlane.standard("top"))
+	rect(sc.sketch, -200, -2, 200, 2)
+	var cut := extrude(dm, sc, 100.0, true, "through")
+	cut.params["reverse"] = true      # kesme varsayılan olarak normalin tersine gider
+	cut.params["targets"] = [BodyProps.ref_of(mm, 1)]
+	await build(dm)
+	var vols := body_vols()
+	check(cut.error == "" and vols.size() >= 2 and has_vol(vols, 8000.0) and not has_vol(vols, 12.0 * 30.0 * 18.0), "kesme yalnız hedef gövdede %s %s" % [str(vols), cut.error])
+	eb.params["depth"] = 30.0
+	await build(dm)
+	vols = body_vols()
+	check(cut.error == "" and has_vol(vols, 8000.0) and not has_vol(vols, 12.0 * 30.0 * 30.0), "hedef gövde büyüyünce de kesme onda kalır %s" % str(vols))
+	cut.params["targets"] = [{"p": [500, 500, 500], "name": "Olmayan:yüz"}]
+	await build(dm)
+	check(cut.error != "", "bulunamayan hedef gövde hata verir: %s" % cut.error)
+
+	print("== 0.10: ölçme ve çakışma komutları")
+	var r := await ask("measure", {"a": {"kind": "point", "p": [0, 0, 0]}, "b": {"kind": "point", "p": [3, 4, 0]}})
+	check(bool(r.get("ok")) and near(float(r["distance"]), 5.0, 1e-9), "iki nokta arası 5")
+	r = await ask("measure", {"a": {"kind": "face", "index": 999}, "b": {"kind": "all"}})
+	check(not bool(r.get("ok", true)), "olmayan yüz hata verir")
+	await build(box_doc()[0])
+	var m34 := [1, 0, 0, 30, 0, 1, 0, 0, 0, 0, 1, 0]
+	r = await ask("clearance", {"items": [{"kind": "all"}, {"kind": "all", "m": m34}], "gap": 0.0})
+	check((r.get("overlaps", []) as Array).size() == 1 and near(float(r["overlaps"][0]["volume"]), 10.0 * 20.0 * 10.0, 1e-9), "30 mm kaydırılmış kutu 2000 mm³ çakışır")
+	m34[3] = 45
+	r = await ask("clearance", {"items": [{"kind": "all"}, {"kind": "all", "m": m34}], "gap": 6.0})
+	check((r["overlaps"] as Array).is_empty() and near(float(r["gaps"][0]["distance"]), 5.0, 1e-9), "45 mm kaydırınca boşluk 5 mm")
+	r = await ask("clearance", {"items": [{"kind": "all"}, {"kind": "all", "m": m34}], "gap": 4.0})
+	check((r["gaps"] as Array).is_empty() and (r["failed"] as Array).is_empty(), "istenen boşluktan uzak çift listelenmez")
+	m34[3] = 40
+	r = await ask("clearance", {"items": [{"kind": "all"}, {"kind": "all", "m": m34}], "gap": 0.0})
+	check((r["overlaps"] as Array).is_empty() and near(float(r["gaps"][0]["distance"]), 0.0, 1e-9), "yan yana kutular değer ama çakışmaz")
+	kernel.request_export("step", tmp_dir.path_join("yok.step"), {"bodies": [5]})
+	r = await kernel.export_done
+	check(not bool(r.get("ok", true)) and not FileAccess.file_exists(tmp_dir.path_join("yok.step")), "olmayan gövde dışa aktarılmaz")
+
+
+func body_vols() -> Array:
+	return (kernel.brep["mass"]["body_props"] as Array).map(func(x: Dictionary) -> float: return float(x["volume"]))
+
+
+func has_vol(vols: Array, want: float) -> bool:
+	return vols.any(func(v: float) -> bool: return near(v, want, 1e-6))

@@ -92,6 +92,18 @@ static func plane_of(doc: CadDocument, f: CadFeature, preview: CadFeature = null
 			x2 = x2.normalized()
 			n = n.normalized()
 			out = SketchPlane.make(f.name, a, x2, n.cross(x2).normalized())
+		"frame":
+			# Orijini ve eksenleri doğrudan verilen düzlem (serbest konum ve eğim)
+			var fx := _v3(p.get("x"), Vector3.RIGHT)
+			var fn := _v3(p.get("n"), Vector3.BACK)
+			if fn.length() < 1e-9:
+				return null
+			fn = fn.normalized()
+			fx = fx - fn * fx.dot(fn)
+			if fx.length() < 1e-6:
+				return null
+			fx = fx.normalized()
+			out = SketchPlane.make(f.name, _v3(p.get("o")), fx, fn.cross(fx).normalized())
 	return out
 
 

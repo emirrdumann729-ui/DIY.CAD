@@ -7,7 +7,7 @@
 A **parametric, feature-based** CAD program written in Godot 4.7.
 Goals and phases: [ROADMAP.md](ROADMAP.md)
 
-**Current version: 0.9.7 — your own AI app (Claude, ChatGPT...) can use DIY.CAD, new logo, complete Turkish / English / German / Russian / Chinese UI, one Export dialog for 40+ formats, STL import (per-axis scale, regional stretch, tapered growth, protected region) + Phase 9 (complete): background mesh processing, LOD for large assemblies, plugins, Windows packaging, auto-save, keyboard shortcuts, mouse gestures, macros** (previous: Phase 8). Release notes: [CHANGELOG.md](CHANGELOG.md)
+**Current version: 0.10.0 — your own AI app (Claude, ChatGPT...) can design parts, assemblies with joints and technical drawings in DIY.CAD, new logo, complete Turkish / English / German / Russian / Chinese UI, one Export dialog for 40+ formats, STL import (per-axis scale, regional stretch, tapered growth, protected region) + Phase 9 (complete): background mesh processing, LOD for large assemblies, plugins, Windows packaging, auto-save, keyboard shortcuts, mouse gestures, macros** (previous: Phase 8). Release notes: [CHANGELOG.md](CHANGELOG.md)
 
 The user interface is Turkish by default; switch to English, German, Russian or Chinese under **Tools → Options → General → Language** (applies instantly) or start with `--lang=en` (`de`, `ru`, `zh`). Menu and tool names below are given as they appear in the English UI.
 
@@ -28,7 +28,7 @@ Godot is only needed to run from source or to change the code (see below).
 
 ## Let your AI use DIY.CAD (Claude, ChatGPT)
 
-Your own AI app can use DIY.CAD for you: it draws parts, changes dimensions, checks its work with screenshots, and saves and exports files while you watch in the DIY.CAD window. It works through the Model Context Protocol (MCP) with **your own account**; no API key, Python or Node is needed.
+Your own AI app can use DIY.CAD for you: it creates parts, assemblies and technical drawings, changes dimensions, measures and checks its work, and saves and exports files while you watch in the DIY.CAD window. It works through the Model Context Protocol (MCP) with **your own account**; no API key, Python or Node is needed.
 
 1. Open DIY.CAD and choose **Tools → AI connection...**
 2. Click **Connect** next to your app. This also turns the connection on.
@@ -49,6 +49,9 @@ Your AI app may ask for permission before it uses a DIY.CAD command. Check what 
 - *"Change the thickness of the plate to 8 mm and show me a screenshot."*
 - *"Round the four vertical corners to 5 mm. If that does not work, use the largest radius that does."*
 - *"Save the part as bracket and export it as STEP."*
+- *"Design a robot arm with three joints. Save each part, put them together with joints and limits, check several poses for collisions, then make a PDF drawing with a parts list and an STL file of each part."*
+- *"Put M8 bolts in the holes of this assembly, tell me if anything overlaps and show me a section."*
+- *"Make the wall thickness a variable, so I can change it later in one place."*
 
 Give dimensions in mm, say where holes and cuts go, and ask for a screenshot at the end.
 
@@ -68,15 +71,22 @@ Give dimensions in mm, say where holes and cuts go, and ask for a screenshot at 
 
 If DIY.CAD is closed, it opens by itself when the AI needs it. The ChatGPT and Claude **websites and phone apps cannot connect**, because they cannot reach programs on your computer. Which plans include local MCP servers is decided by the maker of the AI app. If you move DIY.CAD to another folder, click **Connect** again. Click **Remove** before you uninstall it.
 
-**What the AI can do:** sketches on planes and faces, extrude, revolve, fillet, chamfer, shell, standard screw holes, linear and circular patterns, mirror, editing / suppressing / deleting features, materials, variables, undo / redo, screenshots, saving and opening parts, and export to STL, 3MF, STEP, IGES, OBJ, GLB and HTML. Fillets, chamfers, shells, screw holes, patterns, mirror, sketches on faces, STEP and IGES need the OpenCASCADE kernel. Assemblies, drawings, sheet metal, weldments, surfaces and analysis cannot be controlled yet.
+**What the AI can do** (60 commands)
+- **Parts:** sketches with dimensions and relations on any plane or face; extrude, revolve, sweep, loft, fillet, chamfer, shell, draft, rib, screw holes, external threads, helixes and springs; patterns and mirrors about any axis or plane; separate bodies (combine, split, move, name, material); variables and equations; STEP, IGES and STL import.
+- **Assemblies:** insert parts, sub-assemblies and standard parts, add mates and joints with limits, and move the joints.
+- **Checks:** overlaps and gaps, distances and angles, size, mass, degrees of freedom, and screenshots with sections, highlighting and zoom.
+- **Files:** save and open parts and assemblies; export to STL, 3MF, STEP, IGES, OBJ, GLB and HTML, also as a separate file for each body or part; technical drawings as PDF, DXF or SVG; parts lists as CSV.
+
+Most of this needs the OpenCASCADE kernel. Without it, only basic commands such as sketches on the standard planes, extrude and revolve work. The AI cannot use sheet metal, weldments, surfaces, analysis or CAM yet.
 
 **Safety**
 - The connection is **off by default**. When it is on, "AI" is shown in the status bar; click it to change settings or turn the connection off.
 - It only listens on your own computer (127.0.0.1) and only accepts programs that know a random key, which changes every time DIY.CAD starts. Programs running under your own Windows account can read this key.
 - Through this connection the AI cannot run programs, code or macros. (Some AI apps, such as Claude Code and Codex, have other tools of their own, which follow that app's own permission settings.)
-- It can only open and save files in one work folder (`Documents\DIY.CAD` by default). Replaced files and unsaved parts are first copied to the `Backups` folder inside it. A part that you opened from another folder is only saved as a copy.
-- Every change is one undo step (Ctrl+Z), and a change that breaks a feature is undone automatically. While you are drawing a sketch or editing a feature, the AI cannot change the part.
-- Information about the open part and screenshots of it are sent to the AI service you use. AI can make mistakes: check dimensions before you manufacture a part.
+- It can only write files to one work folder (`Documents\DIY.CAD` by default). It can only open files in this folder and in folders that you add in the AI connection window, not in their subfolders. Only you can add or remove these folders. An assembly that it opens still loads the parts it uses, even from other folders.
+- Replaced files and unsaved work are first copied to the `Backups` folder inside the work folder. A part or assembly that you opened from another folder is only saved as a copy.
+- Every change is one undo step (Ctrl+Z), and a change that breaks a feature or a mate is undone automatically. While you are drawing a sketch, editing a feature or selecting mates, the AI cannot change anything.
+- Information about the open part or assembly and screenshots of it are sent to the AI service you use. AI can make mistakes: check dimensions, fits and joint limits before you manufacture anything.
 - **Connect** only adds a `diycad` entry to the AI app's settings file and first saves a copy of the file next to it (`.diycad-backup`).
 
 ## Screenshots
@@ -356,15 +366,15 @@ occ/          OpenCASCADE server (Python, OCP) — runs with the Python in occ_e
 src/view/     3D view, CAD camera, sketch editor (dimension/relation drawing), axis triad
 src/ui/       Feature tree, property panel, number field, SVG icons, shortcuts (Keymap), mouse gestures (MouseGesture), theme (UiTheme), language (I18n), Options window
 src/io/       Export formats (ExportFormats: mesh, image, XML / ZIP writers), STL, OBJ, DXF, SVG export; STL import
-src/ai/       AI connection: local bridge (AiBridge), commands (AiTools), connecting AI apps (AiClients), window (AiDialog)
-mcp/          MCP server diycad-mcp.exe (C#): source, tool list (tools.json), build_mcp.bat
+src/ai/       AI connection: local bridge (AiBridge), shared command code (AiTools), commands for parts (AiPart), measuring / checks / export (AiCheck), assemblies and joints (AiAssembly) and drawings (AiDrawing), offscreen screenshots (AiShot), connecting AI apps (AiClients), window (AiDialog)
+mcp/          MCP server diycad-mcp.exe (C#): source, tool list (make_tools.py writes tools.json), build_mcp.bat
 src/special/  Phase 8: sheet metal (SheetMetal), weldments (Weldment), configurations (Configs), surfaces (Surfaces), static + draft analysis (Fea), CAM (Cam), UI + visualization (SpecialUI)
 src/assembly/ Assembly: document (CadAssembly), mate solver (MateSolver), reference geometry (MateGeom), view (AssemblyView), mode controller (AssemblyMode), fasteners (Toolbox), LOD (AsmLod)
 src/drawing/  Drawings: data model and projection geometry (Drawing), sheet rendering (DrawingRender), PDF/SVG/DXF (DrawingExport), canvas (DrawingCanvas)
 branding/     Logo, icon and splash images (tools/make_icon.gd builds icon.ico from them)
 plugins/      Sample plugins (Quick Box, Part Info); src/core/plugin_api.gd + plugins.gd
 macros/       Sample macros; i18n/ dictionaries and help (en, de, ru, zh); installer/ Inno Setup script; tools/ icon generator
-tests/        selftest.gd (unit), solver_test.gd (constraint solver), ops_test.gd (sketch operations), drawing_test.gd (drawings), assembly_test.gd (mate solver), special_test.gd (sheet metal, weldments, configurations, CAM, analysis), pro_test.gd (settings, shortcuts, macros, language, STL import), ai_test.gd (AI connection), occ_test.gd (B-rep), ui_flow.gd (end-to-end), mcp_test.py (AI connection end-to-end)
+tests/        selftest.gd (unit), solver_test.gd (constraint solver), ops_test.gd (sketch operations), drawing_test.gd (drawings), assembly_test.gd (mate solver), special_test.gd (sheet metal, weldments, configurations, CAM, analysis), pro_test.gd (settings, shortcuts, macros, language, STL import), ai_test.gd (AI connection), occ_test.gd (B-rep), ui_flow.gd (end-to-end), mcp_test.py + mcp_tools.py (AI connection end-to-end, including a robot arm)
 ```
 
 The `.dcad` file format is human-readable JSON. Source code comments are in Turkish.

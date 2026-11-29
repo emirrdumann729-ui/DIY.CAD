@@ -29,6 +29,7 @@ func _initialize() -> void:
 	run_cam()
 	run_drag()
 	run_file()
+	run_joints()
 	run_toolbox()
 	print("")
 	print("MONTAJ SONUÇ: %d başarılı, %d başarısız" % [passes, fails])
@@ -360,3 +361,95 @@ func run_toolbox() -> void:
 	check((prof["loops"] as Array).size() == 2, "somun profili: altıgen + delik")
 	check(Toolbox.make_doc({"type": "bearing", "size": "6204"}).material.begins_with("Paslanmaz"), "rulman malzemesi")
 	check(Toolbox.designation({"type": "washer", "size": "M6"}) == "Pul ISO 7089 M6", "pul adı")
+
+
+func hinge_asm(limit: Dictionary) -> CadAssembly:
+	var a := CadAssembly.new()
+	a.add_component({"path": "taban"}, Transform3D.IDENTITY, "Taban")
+	a.add_component({"path": "kol"}, Transform3D.IDENTITY, "Kol")
+	var refs := []
+	for k in 2:
+		for c in [1, 2]:
+			refs.append({"comp": c, "kind": ["axis", "plane"][k], "name": "m",
+				"geo": {"t": "line", "p": [0, 0, 0], "d": [0, 0, 1]} if k == 0 else {"t": "plane", "p": [0, 0, 0], "n": [0, 0, 1]}})
+	var ex := {"align": "aligned"}
+	if not limit.is_empty():
+		ex["limit"] = {"ua": [1, 0, 0], "ub": [1, 0, 0]}.merged(limit)
+	a.add_mate("hinge", refs, ex)
+	return a
+
+
+func chain(n: int, closed := false, k0 := 1.0) -> CadAssembly:
+	var a := CadAssembly.new()
+	a.add_component({"path": "taban"}, Transform3D.IDENTITY, "Taban")
+	for k in n:
+		a.add_component({"path": "kol"}, Transform3D(Basis(Vector3.BACK, 0.4 * k - 0.7), Vector3(60.0 * k, 25.0 * (k % 2), 8.0 * k) * k0), "Kol")
+	for k in n + (1 if closed else 0):
+		var ia := k + 1
+		var ib := k + 2 if k < n else 1
+		var p: Vector3 = (a.get_comp(ib)["xf"] as Transform3D).origin if k < n else Vector3(60.0 * n, 0, 8.0 * n) * k0
+		var refs := []
+		for t in ["line", "plane"]:
+			for c in [ia, ib]:
+				var inv := (a.get_comp(c)["xf"] as Transform3D).affine_inverse()
+				var lp := inv * p
+				var ld := inv.basis * Vector3.BACK
+				refs.append({"comp": c, "kind": "axis", "name": "m", "geo": {"t": t, "p": [lp.x, lp.y, lp.z], "d" if t == "line" else "n": [ld.x, ld.y, ld.z]}})
+		a.add_mate("hinge", refs, {"align": "aligned"})
+	return a
+
+
+func dofs(a: CadAssembly) -> Array:
+	var r := solve(a)
+	return a.comps.map(func(c: Dictionary) -> int: return int(r["dof"][int(c["id"])])) if bool(r["ok"]) else ["çözülemedi"]
+
+
+func run_joints() -> void:
+	print("== Serbestlik: zincirin tamamı birlikte hesaplanır")
+	var got := dofs(chain(4))
+	check(got == [0, 1, 2, 3, 3], "düzlemde 4 paralel menteşeli kol: her kol bir öncekinden serbest, düzlemde en çok 3 %s" % str(got))
+	got = dofs(chain(3, true))
+	check(got == [0, 1, 1, 1], "dört çubuk mekanizması (kapalı döngü): hepsi 1 serbestlik %s" % str(got))
+	got = dofs(chain(2, true))
+	check(got == [0, 0, 0], "üç menteşeli üçgen rijittir %s" % str(got))
+	var big := chain(12)
+	var t0 := Time.get_ticks_msec()
+	got = dofs(big)
+	check(got == [0, 1, 2] + range(10).map(func(_k: int) -> int: return 3), "12 kollu zincir %s (%d ms)" % [str(got), Time.get_ticks_msec() - t0])
+	got = dofs(chain(4, false, 10.0))
+	check(got == [0, 1, 2, 3, 3], "600 mm'lik kollar %s" % str(got))
+	got = dofs(chain(3, true, 10.0))
+	check(got == [0, 1, 1, 1], "600 mm'lik dört çubuk %s" % str(got))
+	var lim_asm := hinge_asm({"min": -30.0, "max": 60.0})
+	lim_asm.get_comp(2)["xf"] = Transform3D(Basis(Vector3.BACK, deg_to_rad(60.0)), Vector3.ZERO)
+	check(dofs(lim_asm) == [0, 1], "sınırına dayanan menteşe yine 1 serbestlik")
+
+	print("== Mafsallar: menteşe açı sınırı, kayıt")
+	var lim := {"min": -30.0, "max": 60.0}
+	var wide := {"min": 90.0, "max": 270.0}
+	for case: Array in [[{}, 75.0, 75.0], [lim, 45.0, 45.0], [lim, 80.0, 60.0], [lim, -50.0, -30.0], [wide, 180.0, 180.0],
+			[wide, -120.0, -120.0], [wide, 70.0, 90.0], [{"min": -180.0, "max": 180.0}, 179.0, 179.0], [{"min": -400.0, "max": 400.0}, -100.0, -100.0]]:
+		var a := hinge_asm(case[0])
+		a.get_comp(2)["xf"] = Transform3D(Basis(Vector3.BACK, deg_to_rad(float(case[1]))), Vector3.ZERO)
+		var r := solve(a)
+		var ang := rad_to_deg(MateSolver.relative_angle(Vector3.BACK, a.get_comp(1)["xf"], Vector3.RIGHT, a.get_comp(2)["xf"], Vector3.RIGHT))
+		check(bool(r["ok"]) and near(wrapf(ang - float(case[2]), -180.0, 180.0), 0.0, 0.05) and (a.get_comp(2)["xf"] as Transform3D).origin.length() < 1e-3,
+			"sınır %s, %.0f° → %.2f°" % [str(case[0]), float(case[1]), ang])
+	var fixed := hinge_asm(lim)
+	fixed.get_comp(2)["xf"] = Transform3D(Basis(Vector3.BACK, deg_to_rad(100.0)), Vector3.ZERO)
+	check(not bool(solve(fixed, {"pinned": [2]})["ok"]), "sınır dışında tutulan kol çözülemez")
+
+	var j := hinge_asm(lim)
+	j.joints.append({"id": j.new_id(), "name": "Omuz", "type": "revolute", "a": 1, "b": 2, "mates": [j.mates[0]["id"]],
+		"pa": [0, 0, 0], "da": [0, 0, 1], "ua": [1, 0, 0], "pb": [0, 0, 0], "ub": [1, 0, 0], "min": -30.0, "max": 60.0})
+	var path := OS.get_user_data_dir().path_join("asm_test/mafsal.dasm")
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var b := CadAssembly.new()
+	check(j.save_to(path) == OK and b.load_from(path) == OK and b.joints.size() == 1 and b.joints[0]["name"] == "Omuz", "mafsal montaj dosyasına kaydedilir")
+	check(b.mates[0].get("limit") is Dictionary, "menteşe sınırı da kaydedilir")
+	b.checkpoint()
+	b.remove_component(2)
+	b.commit()
+	check(b.joints.is_empty(), "bileşen silinince mafsalı da silinir")
+	b.undo()
+	check(b.joints.size() == 1, "geri al mafsalı getirir")

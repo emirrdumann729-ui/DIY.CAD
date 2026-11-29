@@ -2022,7 +2022,7 @@ YZ: çalışıyor	ИИ: работает
 YZ: bağlı	ИИ: подключён
 YZ: açık	ИИ: включён
 Yapay zekâ (%s): %s	ИИ (%s): %s
-Claude ya da ChatGPT gibi bir yapay zekâ uygulaması DIY.CAD'i sizin yerinize kullanabilir: parça çizer, ölçü değiştirir, ekran görüntüsüne bakar, dosya kaydeder. Kendi hesabınızı kullanırsınız; API anahtarı gerekmez.	Приложение ИИ, например Claude или ChatGPT, может работать в DIY.CAD за вас: чертить детали, менять размеры, смотреть снимки экрана и сохранять файлы. Вы используете свою учётную запись; ключ API не нужен.
+Claude ya da ChatGPT gibi bir yapay zekâ uygulaması DIY.CAD'i sizin yerinize kullanabilir: parça, montaj ve teknik resim hazırlar, ölçü değiştirir, ekran görüntüsüne bakar, dosya kaydeder. Kendi hesabınızı kullanırsınız; API anahtarı gerekmez.	Приложение ИИ, например Claude или ChatGPT, может работать в DIY.CAD за вас: создаёт детали, сборки и чертежи, меняет размеры, просматривает снимки экрана и сохраняет файлы. Вы используете свою учётную запись; ключ API не нужен.
 Yapay zekâ uygulamaları DIY.CAD'i kullanabilsin	Разрешить приложениям ИИ работать в DIY.CAD
 1. Uygulamanızı bağlayın	1. Подключите своё приложение
 Claude (masaüstü uygulaması)	Claude (приложение для компьютера)
@@ -2039,7 +2039,6 @@ Bağla	Подключить
 Kaldır	Удалить
 Çalışma klasörü	Рабочая папка
 Son komutlar	Последние команды
-Bu bağlantıyla yapay zekâ yalnızca bu klasördeki dosyaları açıp kaydedebilir; program ya da makro çalıştıramaz. Açık parçanın bilgileri ve ekran görüntüleri kullandığınız yapay zekâ hizmetine gönderilir. Değişiklikleri Ctrl+Z ile geri alabilirsiniz.	Через это подключение ИИ может открывать и сохранять файлы только в этой папке; запускать программы и макросы он не может. Сведения об открытой детали и снимки экрана отправляются в используемый вами сервис ИИ. Изменения можно отменить с помощью Ctrl+Z.
 diycad-mcp.exe bulunamadı. Zip'i bir klasöre tamamen çıkarın ya da kurulumu yeniden çalıştırın.	Файл diycad-mcp.exe не найден. Полностью распакуйте zip-архив в папку или запустите установку ещё раз.
 Bağlandı. Şimdi uygulamayı tamamen kapatıp (sistem tepsisinden de) yeniden açın.	Подключено. Теперь полностью закройте приложение (в том числе в области уведомлений) и откройте его снова.
 Bağlantı kaldırıldı.	Подключение удалено.
@@ -2063,3 +2062,11 @@ Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i a�
 Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i açık bırakın: bağlantı, Claude kapanınca kaldırılacak.	Claude открыт. Полностью закройте Claude (в том числе в области уведомлений) и не закрывайте DIY.CAD: подключение будет удалено, когда Claude закроется.
 Claude'a bağlandı. Şimdi Claude'u açın.	Claude подключён. Теперь откройте Claude.
 Claude'un kapanması bekleniyor	Ожидание закрытия Claude
+Bu bağlantıyla yapay zekâ yalnızca çalışma klasörüne dosya yazabilir. Yalnızca çalışma klasörünü ve burada izin verdiğiniz klasörleri (alt klasörleri hariç) okuyabilir; program ya da makro çalıştıramaz. Açık belgenin bilgileri ve ekran görüntüleri kullandığınız yapay zekâ hizmetine gönderilir. Değişiklikleri Ctrl+Z ile geri alabilirsiniz.	Через это подключение ИИ может записывать файлы только в рабочую папку. Он может читать только рабочую папку и папки, разрешённые здесь (без вложенных папок); запускать программы и макросы он не может. Сведения об открытом документе и снимки экрана отправляются в используемый вами сервис ИИ. Изменения можно отменить с помощью Ctrl+Z.
+Yapay zekânın okuyabileceği diğer klasörler:	Другие папки, которые может читать ИИ:
+Yapay zekânın okuyabileceği klasör	Папка, которую может читать ИИ
+Klasör ekle...	Добавить папку...
+Denklemleri kaldır	Удалить уравнения
+Serbest düzlem: orijin %s, normal %s	Свободная плоскость: начало %s, нормаль %s
+Gövde malzemeleri	Материалы тел
+Gövde malzemelerini kaldır	Удалить материалы тел

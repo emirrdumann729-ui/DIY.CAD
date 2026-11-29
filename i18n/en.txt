@@ -2021,7 +2021,7 @@ YZ: çalışıyor	AI: working
 YZ: bağlı	AI: connected
 YZ: açık	AI: on
 Yapay zekâ (%s): %s	AI (%s): %s
-Claude ya da ChatGPT gibi bir yapay zekâ uygulaması DIY.CAD'i sizin yerinize kullanabilir: parça çizer, ölçü değiştirir, ekran görüntüsüne bakar, dosya kaydeder. Kendi hesabınızı kullanırsınız; API anahtarı gerekmez.	An AI app such as Claude or ChatGPT can use DIY.CAD for you: it draws parts, changes dimensions, looks at screenshots and saves files. You use your own account; no API key is needed.
+Claude ya da ChatGPT gibi bir yapay zekâ uygulaması DIY.CAD'i sizin yerinize kullanabilir: parça, montaj ve teknik resim hazırlar, ölçü değiştirir, ekran görüntüsüne bakar, dosya kaydeder. Kendi hesabınızı kullanırsınız; API anahtarı gerekmez.	An AI app such as Claude or ChatGPT can use DIY.CAD for you: it creates parts, assemblies and drawings, changes dimensions, looks at screenshots and saves files. You use your own account; no API key is needed.
 Yapay zekâ uygulamaları DIY.CAD'i kullanabilsin	Allow AI apps to use DIY.CAD
 1. Uygulamanızı bağlayın	1. Connect your app
 Claude (masaüstü uygulaması)	Claude (desktop app)
@@ -2038,7 +2038,6 @@ Bağla	Connect
 Kaldır	Remove
 Çalışma klasörü	Work folder
 Son komutlar	Latest commands
-Bu bağlantıyla yapay zekâ yalnızca bu klasördeki dosyaları açıp kaydedebilir; program ya da makro çalıştıramaz. Açık parçanın bilgileri ve ekran görüntüleri kullandığınız yapay zekâ hizmetine gönderilir. Değişiklikleri Ctrl+Z ile geri alabilirsiniz.	Through this connection the AI can only open and save files in this folder; it cannot run programs or macros. Information about the open part and screenshots are sent to the AI service you use. You can undo changes with Ctrl+Z.
 diycad-mcp.exe bulunamadı. Zip'i bir klasöre tamamen çıkarın ya da kurulumu yeniden çalıştırın.	diycad-mcp.exe was not found. Extract the whole zip to a folder or run the installer again.
 Bağlandı. Şimdi uygulamayı tamamen kapatıp (sistem tepsisinden de) yeniden açın.	Connected. Now quit the app completely (also from the system tray) and open it again.
 Bağlantı kaldırıldı.	The connection was removed.
@@ -2062,3 +2061,11 @@ Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i a�
 Claude açık. Claude'u tamamen kapatın (sistem tepsisinden de) ve DIY.CAD'i açık bırakın: bağlantı, Claude kapanınca kaldırılacak.	Claude is open. Quit Claude completely (also from the system tray) and keep DIY.CAD open: the connection will be removed when Claude has closed.
 Claude'a bağlandı. Şimdi Claude'u açın.	Connected to Claude. Now open Claude.
 Claude'un kapanması bekleniyor	Waiting for Claude to close
+Bu bağlantıyla yapay zekâ yalnızca çalışma klasörüne dosya yazabilir. Yalnızca çalışma klasörünü ve burada izin verdiğiniz klasörleri (alt klasörleri hariç) okuyabilir; program ya da makro çalıştıramaz. Açık belgenin bilgileri ve ekran görüntüleri kullandığınız yapay zekâ hizmetine gönderilir. Değişiklikleri Ctrl+Z ile geri alabilirsiniz.	Through this connection the AI can only write files to the work folder. It can only read the work folder and the folders you allow here (not their subfolders); it cannot run programs or macros. Information about the open document and screenshots are sent to the AI service you use. You can undo changes with Ctrl+Z.
+Yapay zekânın okuyabileceği diğer klasörler:	Other folders that the AI can read:
+Yapay zekânın okuyabileceği klasör	Folder that the AI can read
+Klasör ekle...	Add folder...
+Denklemleri kaldır	Remove equations
+Serbest düzlem: orijin %s, normal %s	Free plane: origin %s, normal %s
+Gövde malzemeleri	Body materials
+Gövde malzemelerini kaldır	Remove body materials
