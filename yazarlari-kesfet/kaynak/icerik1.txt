@@ -1,0 +1,355 @@
+#P islam|İslamiyet Öncesi ve Geçiş|? - 12. yy|Destanlar, yazıtlar ve İslam etkisindeki ilk eserler
+#G ilk|Destanlar ve yazıtlar
+@!anon1|Anonim|?|Sözlü dönem ürünleri; söyleyeni belli değildir
+* Alp Er Tunga Destanı|Destan|Saka hükümdarının İranlılarla yaptığı savaşları ve hileyle öldürülmesini konu alır.
+* Şu Destanı|Destan|Saka döneminde Büyük İskender'in Türk illerine yürüyüşünü ve bazı Türk boylarının adlarını nasıl aldığını anlatır.
+* Oğuz Kağan Destanı|Destan|Olağanüstü özelliklerle doğan Hun hükümdarının cihan hâkimiyeti ülküsünü ve yurdunu altı oğluna paylaştırmasını anlatır.
+* Bozkurt Destanı|Destan|Göktürklerin, düşman baskınından sağ kalan tek çocuk ile dişi bir kurttan türeyişini anlatır.
+* Ergenekon Destanı|Destan|Göktürklerin sığındıkları sarp vadiden demir dağı eriterek çıkışlarını anlatır.
+* Türeyiş Destanı|Destan|Uygur hakanının, kızlarını insanlarla evlendirmeyip bir kuleye kapatmasını ve kurtla evlilikten çoğalan soyu anlatır.
+* Göç Destanı|Destan|Kutsal sayılan kayanın Çinlilere verilmesiyle bolluğu biten Uygurların yurtlarını terk edişini anlatır.
+* Altun Yaruk|Dinî metin|Uygurlardan kalan, Budizm'in ilkelerini anlatan ve adı “Altın Işık” anlamına gelen çeviri eserdir.
+* Kalyanamkara ve Papamkara|Hikâye|Uygur döneminden kalan, iyi yürekli bir şehzade ile kötü yürekli kardeşinin öyküsünü anlatan Budist metindir.
+@yollug|Yollug Tigin|8. yy|Orhun Yazıtları'nın yazarı
+- Türk edebiyatının adı bilinen ilk yazarı kabul edilir. ~tonyukuk
+- Metinlerini, amcası Bilge Kağan'ın ağzından taşlara yazmıştır.
+- Bilge Kağan'ın yeğenidir ve hitabet üslubuyla kaleme aldığı metinlerle tanınır.
+- Göktürk hükümdar ailesinden iki kişi adına dikilen yazıtların metnini yazmıştır. ~tonyukuk
+* Kül Tigin Yazıtı|Yazıt|732'de dikilen, ağabeyinin ağzından genç bir komutanın kahramanlıklarını ve millete öğütleri içeren taştır.
+* Bilge Kağan Yazıtı|Yazıt|735'te oğlu tarafından diktirilen, hükümdarın milletine hesap verip öğütlerde bulunduğu taştır.
+@tonyukuk|Tonyukuk|7-8. yy|Göktürk veziri ve devlet adamı
+- Göktürk Kağanlığı'nda üç hakana vezirlik ve danışmanlık yapmıştır.
+- Kendi adına diktirdiği yazıtın hem yazarı hem kahramanıdır.
+- Çin esaretinden kurtuluş mücadelesini kendi ağzından anlatarak ilk anı örneği sayılan metni bırakmıştır.
+- “Bilge” unvanıyla anılan Göktürk veziridir ve İlteriş Kağan'ın en yakın yardımcısıdır.
+* Tonyukuk Yazıtı|Yazıt|Yaşlı vezirin kendi diktirdiği, bağımsızlık savaşını anı havasında anlattığı taştır.
+#G gecis|Geçiş dönemi eserleri
+@!anon2|Anonim|?|Söyleyeni belli olmayan geçiş dönemi ürünü
+* Dede Korkut Hikâyeleri|Halk hikâyesi|Destandan halk hikâyesine geçiş ürünüdür; bir ön söz ve on iki boydan oluşur, Oğuzların yaşamını nazım-nesir karışık anlatır.|Boğaç Han, Deli Dumrul, Bamsı Beyrek
+@hacip|Yusuf Has Hacip|11. yy|Kutadgu Bilig'in şairi
+- Balasagunludur; eserini Karahanlı hükümdarı Tabgaç Buğra Han'a sunmuştur.
+- Aruz ölçüsüyle ve mesnevi nazım biçimiyle yazılmış ilk Türkçe eserin sahibidir.
+- Eserinde adalet, mutluluk, akıl ve akıbeti dört sembolik kişiyle canlandırmıştır.
+- Sunduğu eser karşılığında Karahanlı sarayında baş mabeyinciliğe getirilmiştir.
+* Kutadgu Bilig|Mesnevi|“Mutluluk veren bilgi” anlamına gelen, devlet yönetimine dair öğütler veren alegorik bir siyasetnamedir.|Kün Togdı, Ay Toldı, Ögdülmiş, Odgurmış
+@kasgarli|Kaşgarlı Mahmut|11. yy|İlk Türk dil bilgini ve sözlükçüsü
+- Araplara Türkçe öğretmek ve Türkçenin zenginliğini göstermek amacıyla yazmıştır.
+- Türk illerini dolaşarak sözcük, sav, sagu ve koşuk örnekleri derlemiştir.
+- Eserini Bağdat'ta Abbasi halifesi Muktedi-Billah'a sunmuştur.
+- Eserine, dönemin Türk dünyasını gösteren bir harita eklemiştir.
+* Divanü Lügati't-Türk|Sözlük|Türkçe sözcüklerin Arapça açıklandığı, sözlü edebiyat örnekleri de içeren ansiklopedik kitaptır.
+@edipahmet|Edip Ahmet Yükneki|12. yy|Atabetü'l-Hakayık'ın şairi
+- Gözlerinin doğuştan görmediği rivayet edilir.
+- Eserini Emir Muhammed Dad İspehsalar'a sunmuştur.
+- Aruz ölçüsüyle ve ağırlıklı olarak dörtlüklerle cömertlik, bilgi, alçak gönüllülük gibi ahlaki konuları işlemiştir.
+- Ayet ve hadislerden yararlanarak “hakikatlerin eşiği” anlamındaki öğüt kitabını yazmıştır.
+* Atabetü'l-Hakayık|Öğretici eser|“Hakikatlerin eşiği” anlamına gelen, bilginin yararı ve cimriliğin zararı gibi konuları işleyen manzum öğüt kitabıdır.
+@yesevi|Hoca Ahmet Yesevi|12. yy|Tasavvufi Türk halk şiirinin öncüsü
+- “Pir-i Türkistan” unvanıyla anılır.
+- Yetiştirdiği dervişlerle Anadolu'nun İslamlaşmasında etkili olmuş, Orta Asya'da ilk büyük Türk tarikatını kurmuştur.
+- Şiirlerine “hikmet” adı verilir.
+- Altmış üç yaşına gelince peygamber sevgisiyle yer altında bir hücrede yaşadığı anlatılır.
+* Divan-ı Hikmet|Şiir|12. yüzyılda dörtlüklerle ve hece ölçüsüyle söylenmiş dinî-tasavvufi şiirlerin toplandığı kitaptır.
+#P halk|Halk Edebiyatı|13. yy ve sonrası|Tekke şairleri, âşıklar ve saz
+#G tekke|Tekke-tasavvuf edebiyatı
+@yunus|Yunus Emre|13-14. yy|İlahi aşkın ve hoşgörünün şairi
+- Tapduk Emre'nin dergâhında yetişmiştir.
+- Sade bir Türkçeyle söylediği ilahilerle tanınır; hem heceyi hem aruzu kullanmıştır.
+- “Yaratılanı hoş gör / Yaratan'dan ötürü” anlayışıyla özdeşleşmiştir.
+- “Bana seni gerek seni” redifli ilahisiyle bilinir.
+* Risaletü'n-Nushiyye|Mesnevi|1307'de aruzla yazılmış, ruh, nefis, akıl ve sabır gibi kavramları işleyen tasavvufi öğüt kitabıdır.
+@bektas|Hacı Bektaş Veli|13. yy|Bektaşiliğin piri
+- Horasan'dan gelip Sulucakarahöyük'e (bugünkü Nevşehir) yerleşmiştir.
+- Düşünceleri çevresinde bir tarikat oluşmuş, Yeniçeri Ocağı onu piri saymıştır.
+- Tasavvufun “dört kapı, kırk makam” öğretisini anlattığı Arapça eseriyle bilinir.
+- Yaşamı ve kerametleri “Velayetname” adlı eserde anlatılır.
+* Makalat|Öğretici eser|Arapça yazılmış; şeriat, tarikat, marifet ve hakikat kapılarını açıklayan tasavvuf kitabıdır.
+@bayram|Hacı Bayram Veli|14-15. yy|Bayramiliğin kurucusu
+- Ankara'da yaşamış, burada kendi tarikatını kurmuştur.
+- Asıl adı Numan'dır; müderrisliği bırakıp Somuncu Baba'ya bağlanmıştır.
+- Fatih'in hocası Akşemsettin onun öğrencisidir.
+- “Çalabım bir şar yaratmış / İki cihan arasında” dizeleriyle tanınır.
+@kaygusuz|Kaygusuz Abdal|14-15. yy|Şathiye ustası
+- Asıl adı Alâeddin Gaybi'dir; Alanya beyinin oğlu olduğu anlatılır.
+- Abdal Musa'nın müridi olmuş, Mısır'da tekke kurmuştur.
+- Nükteli ve alaycı şathiyeleriyle tekke şiirinde özgün bir yer edinmiştir.
+- “Bir kaz aldım ben karıdan” dizesiyle başlayan şathiyesi ünlüdür.
+* Budalaname|Öğretici eser|Bektaşi dervişi bir şairin tasavvuf anlayışını sade bir dille anlattığı mensur kitaptır.
+@pirsultan|Pir Sultan Abdal|16. yy|Alevi-Bektaşi şiirinin gür sesi
+- Sivas'ın Banaz köyündendir; Hızır Paşa tarafından astırıldığı anlatılır.
+- Alevi-Bektaşi geleneğinde “yedi ulu ozan”dan biri sayılır; nefesleriyle tanınır.
+- “Dönen dönsün ben dönmezem yolumdan” dizesiyle bilinir.
+- Tekke şiirinde lirizmi başkaldırı ve kavga duygusuyla birleştirmiştir.
+#G asik|Âşık edebiyatı
+@koroglu|Köroğlu|16. yy|Koçaklama şairi
+- Bolu Beyi'ne karşı verdiği mücadeleyle destanlaşmıştır.
+- “Benden selam olsun Bolu Beyi'ne” dizesiyle tanınır.
+- Asıl adının Ruşen Ali olduğu, Çamlıbel'de yaşadığı anlatılır.
+- Kıratı ve yiğitlik temalı koçaklamalarıyla özdeşleşmiştir.
+@karacaoglan|Karacaoğlan|17. yy|Aşk ve doğa şairi
+- Çukurova ve Toroslarda yaşayan Türkmen aşiretleri arasında yetişmiştir.
+- Aruzu hiç kullanmamış; aşk, doğa, ayrılık ve ölümü yalın bir halk diliyle işlemiştir.
+- “İncecikten bir kar yağar / Tozar Elif Elif diye” dizelerinin şairidir.
+- Güzellemeleriyle âşık şiirinin en lirik temsilcisi sayılır.
+@gevheri|Gevheri|17-18. yy|Divan şiirine yaklaşan saz şairi
+- Asıl adının Mehmet olduğu bilinir; paşaların yanında divan kâtipliği yapmıştır.
+- 17. yüzyılda yaşamış, Kırım ve Rumeli çevresinde bulunmuş saz şairidir.
+- Saz şiirinde divan mazmunlarını kullanan ve şiirleri musiki çevrelerinde okunan 17. yüzyıl şairidir.
+@kulmustafa|Kayıkçı Kul Mustafa|17. yy|Yeniçeri ozanı
+- Bağdat kuşatması sırasında yazdığı destanla ünlenmiş yeniçeri şairidir.
+- 17. yüzyılda ordu içinde yetişmiş, savaşları destanlaştıran bir ordu şairidir.
+- Takma adında bir denizcilik mesleği bulunan asker ozandır.
+- IV. Murat döneminde şehit düşen genç bir kahramanı destanlaştırmıştır.
+* Genç Osman Destanı|Şiir|Bağdat kuşatmasında şehit düşen bir delikanlının kahramanlığını anlatan âşık tarzı şiirdir.
+@dadaloglu|Dadaloğlu|19. yy|Avşarların sesi
+- “Ferman padişahın dağlar bizimdir” dizesiyle tanınır.
+- Güney Anadolu'da göçebe Avşar Türkmenlerinin iskâna karşı direnişini dile getirmiştir.
+- “Kalktı göç eyledi Avşar elleri” dizesiyle başlayan koçaklamanın şairidir.
+- 19. yüzyılda yaşamasına karşın divan şiirinden etkilenmemiş Toroslu bir göçebe ozanıdır.
+@emrah|Erzurumlu Emrah|19. yy|Divan şiirine yakın bir âşık
+- Tokatlı Nuri gibi çıraklar yetiştirerek kendi adıyla anılan bir âşık kolu oluşturmuştur.
+- Medrese öğrenimi görmüş, Nakşibendiliğe bağlanmış ve Niksar'da ölmüş saz şairidir.
+- Adı, Ercişli bir ozanla karıştırılan 19. yüzyıl saz şairidir.
+- “Tutam yâr elinden tutam / Çıkam dağlara dağlara” dizeleriyle bilinir.
+@zihni|Bayburtlu Zihni|1797-1859|Yergi ustası
+- Rus işgalinden sonra harap olan memleketi için “Vardım ki yurdundan ayağ göçürmüş” dizesiyle başlayan koşmayı yazmıştır.
+- Hem divan hem halk şiiri tarzında yazan, keskin yergileriyle tanınan 19. yüzyıl şairidir.
+- Başından geçenleri ve taşlamalarını topladığı “Sergüzeştname” adlı eseri vardır.
+- Memuriyetle pek çok yeri dolaşmış, Doğu Anadolu'dan yetişmiş; aruzla da divan düzenlemiş bir halk şairidir.
+* Sergüzeştname|Mesnevi|Bir halk şairinin başından geçenleri ve görev yerlerindeki kişilere yönelttiği yergileri içeren manzum kitaptır.
+@seyrani|Seyrani|19. yy|Taşlama şairi
+- Kayseri'nin Develi (Everek) ilçesinde yetişmiş taşlama ustasıdır.
+- İstanbul'da devlet büyüklerini eleştiren taşlamaları yüzünden kentten ayrılmak zorunda kalmıştır.
+- Toplumdaki bozuklukları, rüşveti ve adaletsizliği konu alan taşlamalarıyla Develi'den ün salmıştır.
+- Everekli olarak anılan, korkusuz toplum eleştirisiyle bilinen 19. yüzyıl ozanıdır.
+@veysel|Âşık Veysel Şatıroğlu|1894-1973|20. yüzyılın büyük âşığı
+- Sivas'ın Sivrialan köyünde doğmuş, çocukken çiçek hastalığı yüzünden gözlerini kaybetmiştir.
+- 1931'de Sivas'taki Halk Şairleri Bayramı'nda Ahmet Kutsi Tecer tarafından tanıtılmıştır.
+- “Benim sadık yârim kara topraktır” dizesinin şairidir.
+- Köy enstitülerinde saz öğretmenliği yapmıştır.
+* Dostlar Beni Hatırlasın|Şiir|Sivaslı büyük bir âşığın vasiyet niteliğindeki ünlü şiirinin adını taşıyan ve bütün deyişlerini toplayan kitaptır.
+* Sazımdan Sesler|Şiir|Cumhuriyet döneminde yaşamış görme engelli bir âşığın 1950'de yayımlanan deyişleridir.
+#P divan|Divan Edebiyatı|13-19. yy|Aruz, mazmun ve kaside dünyası
+#G divan1|13-16. yüzyıl
+@dehhani|Hoca Dehhani|13. yy|Anadolu'da divan şiirinin öncüsü
+- Anadolu'da din dışı konularda yazan ilk divan şairi kabul edilir.
+- Horasan'dan Anadolu'ya gelmiş, Selçuklu sarayında bulunmuştur.
+- Aşk, şarap ve doğa konulu gazelleriyle 13. yüzyılda tasavvuf dışında kalan şairdir.
+- III. Alâeddin Keykubat'ın isteğiyle bir Selçuklu Şehnamesi yazdığı söylenir.
+@mevlana|Mevlana Celaleddin Rumi|1207-1273|Mevleviliğin ilham kaynağı
+- Belh'te doğmuş, Konya'da yaşamış; eserlerini Farsça yazmıştır.
+- Şems-i Tebrizi ile tanışması yaşamında dönüm noktası olmuştur.
+- Ölüm gecesine “Şebiarus” (düğün gecesi) denir.
+- “Dinle neyden” sözüyle başlayan yaklaşık 26 bin beyitlik eserin sahibidir.
+* Mesnevi-i Manevi|Mesnevi|Altı ciltlik, Farsça yazılmış; öyküler aracılığıyla tasavvuf düşüncesini anlatan büyük eserdir.
+* Divan-ı Kebir|Şiir|Şems için duyulan coşkuyu dile getiren gazel ve rubaileri içeren Farsça şiir kitabıdır.
+* Fihi Ma Fih|Öğretici eser|“Ne varsa içindedir” anlamına gelen, sohbetlerin derlenmesinden oluşan mensur kitaptır.
+@asikpasa|Âşık Paşa|1272-1333|Türkçe bilinciyle yazan mutasavvıf
+- Türkçenin ihmal edilmesinden yakınarak “Türk diline kimsene bakmaz idi” demiştir.
+- Kırşehir'de yaşamış, on bölümden oluşan yaklaşık 12 bin beyitlik mesnevisiyle halka tasavvufu öğretmiştir.
+- Baba İlyas'ın torunu olan Kırşehirli mutasavvıftır.
+- Eserini Türkçeyi bilinçle savunarak kaleme almış 14. yüzyıl Kırşehirli şairidir.
+* Garipname|Mesnevi|1330'da halka tasavvufu öğretmek amacıyla yazılmış; her biri on destandan oluşan on bölümlük eserdir.
+@seyhi|Şeyhi|14-15. yy|Mizahi mesnevinin ustası
+- Asıl mesleği hekimlik olan Kütahyalı şairdir; Çelebi Mehmet'i tedavi ettiği anlatılır.
+- Türk edebiyatının ilk önemli fabl türü yergi eserini yazmıştır.
+- Germiyanlı bir hekimdir; tımarının eski sahiplerince soyulup dövülmesini bir eşeğin öyküsüyle anlatmıştır.
+- Nizami'den esinlenerek bir aşk mesnevisi çevirmiş, hiciv alanında da öncü olmuştur.
+* Harname|Mesnevi|Öküzlere özenip kulağından ve kuyruğundan olan zayıf bir eşeğin öyküsüyle toplumu eleştiren 126 beyitlik yergidir.
+* Hüsrev ü Şirin|Mesnevi|Nizami'den genişletilerek Türkçeye aktarılan, bir İran şahı ile Ermeni prensesinin aşkını anlatan eserdir.
+@suleyman|Süleyman Çelebi|14-15. yy|Mevlid şairi
+- Bursa Ulu Camii'nde imamlık yapmıştır.
+- Peygamber'in doğumunu anlatan eseri halk arasında törenlerde hâlâ okunur.
+- Bir vaizin peygamberler arasında fark olmadığını söylemesi üzerine eserini yazdığı anlatılır.
+- 1409'da tek bir eserle, sehl-i mümteni sayılan bir söyleyişle ün kazanmıştır.
+* Vesiletü'n-Necat|Mesnevi|Peygamber'in doğumunu ve yaşamını anlatan, halk arasında Mevlid adıyla bilinen dinî eserdir.
+@nevai|Ali Şir Nevai|1441-1501|Çağatay edebiyatının zirvesi
+- Türkçe ile Farsçayı karşılaştırarak Türkçenin üstünlüğünü savunmuştur.
+- Türk edebiyatının ilk şairler tezkiresini yazmıştır.
+- Herat'ta Hüseyin Baykara'nın veziri olmuş, Çağatay Türkçesiyle yazmıştır.
+- Türk edebiyatında ilk hamse sahibi şairdir.
+* Muhakemetü'l-Lugateyn|Öğretici eser|1499'da yazılmış; iki dili karşılaştırarak Türkçenin Farsçadan üstün yönlerini kanıtlamaya çalışan kitaptır.
+* Mecalisü'n-Nefais|Biyografi|Çağatay sahasında yazılan, Türk edebiyatındaki ilk şairler tezkiresidir.
+* Mizanü'l-Evzan|Öğretici eser|Çağatay Türkçesiyle yazılmış, aruz ölçüsü ve vezinleri hakkında bilgi veren kitaptır.
+@sinanpasa|Sinan Paşa|1440-1486|Süslü nesrin öncüsü
+- Divan nesrinde süslü (sanatlı) nesrin ilk büyük temsilcisidir.
+- Fatih döneminde vezirlik yapmış, matematikle de ilgilenmiş 15. yüzyıl nesir ustasıdır.
+- Secilerle dolu bir yakarış kitabı kaleme almıştır.
+- İstanbul'un ilk kadısı Hızır Bey'in oğludur.
+* Tazarruname|Öğretici eser|Allah'a yakarışları secili ve süslü bir nesirle dile getiren 15. yüzyıl eseridir.
+* Maarifname|Öğretici eser|15. yüzyılda süslü nesrin ustası tarafından yazılmış, Nasihatname adıyla da bilinen ahlak kitabıdır.
+@fuzuli|Fuzuli|1480?-1556|Aşk ve ıstırap şairi
+- “Aşk ıstırabının şairi” diye anılır; acı çekmekten mutluluk duyar.
+- Azeri Türkçesiyle yazmış; Türkçe, Arapça ve Farsça divan sahibidir.
+- Kendisine bağlanan maaşı alamayınca “Selam verdim, rüşvet değildir deyu almadılar” sözünü yazmıştır.
+- Hz. Muhammed'e duyduğu sevgiyi “su” redifli kasidesinde dile getirmiştir.
+* Leyla ile Mecnun|Mesnevi|Bir çöl aşkının beşerîden ilahi olana yükselişini anlatan 16. yüzyıl aşk eseridir.
+* Şikâyetname|Mektup|Kanuni'nin bağlattığı maaşın ödenmemesi üzerine Nişancı Celalzade Mustafa Çelebi'ye yazılan yergili metindir.
+* Beng ü Bade|Mesnevi|Afyon ile şarabı karşılaştıran, Şah İsmail'e sunulmuş alegorik eserdir.
+* Su Kasidesi|Şiir|Hz. Muhammed'e övgü olarak yazılmış, redifini akan bir varlıktan alan ünlü naattır.
+* Hadikatü's-Süeda|Öğretici eser|Kerbela Olayı'nı ağırlıklı olarak nesirle anlatan maktel türündeki kitaptır.
+@baki|Baki|1526-1600|Sultanü'ş-şuara
+- “Sultanü'ş-şuara” (şairler sultanı) unvanıyla anılır.
+- İstanbul Türkçesini ustalıkla kullanmış, yaşama sevincini ve dünya zevklerini işleyen 16. yüzyıl gazel ustası olmuştur.
+- Kanuni Sultan Süleyman'ın ölümü üzerine yazdığı terkibibent biçimindeki mersiyesi ünlüdür.
+- Çok istediği şeyhülislamlık makamına ulaşamamış 16. yüzyıl İstanbul şairidir.
+* Kanuni Mersiyesi|Şiir|Zigetvar Seferi'nde ölen padişahın ardından terkibibent biçiminde yazılmış ağıttır.
+* Fezailü'l-Cihad|Öğretici eser|16. yüzyılda bir divan şairinin din uğruna savaşmanın erdemleri üzerine Arapçadan çevirdiği mensur kitaptır.
+@ruhi|Bağdatlı Ruhi|?-1605|Terkibibent şairi
+- Toplumsal bozuklukları eleştirdiği Terkibibent'iyle ünlüdür.
+- Yazdığı terkibibende Tanzimat'ta Ziya Paşa nazire yazmıştır.
+- Asıl adı Osman'dır; gezgin yaşamının sonunda Şam'da ölmüştür.
+- “Sanman bizi kim şire-i engür ile mestiz” dizesiyle başlayan terkibibendin şairidir.
+#G divan2|17-19. yüzyıl
+@nefi|Nef'i|1572?-1635|Kaside ve hiciv ustası
+- Divan edebiyatının en büyük kaside şairi kabul edilir.
+- Sert hicivleri yüzünden IV. Murat döneminde boğdurularak öldürülmüştür.
+- Erzurum Hasankaleli olan, kasidelerinde kendini övdüğü fahriye bölümleriyle öne çıkan şairdir.
+- “Tahir Efendi bana kelp demiş” dizesiyle başlayan nükteli kıtasıyla bilinir.
+* Siham-ı Kaza|Şiir|“Kaza okları” anlamına gelen, dönemin ünlülerine yöneltilen sert hicivlerin toplandığı kitaptır.
+@nabi|Nabi|1642-1712|Hikemi şiirin temsilcisi
+- Didaktik (hikemi) şiirin en önemli temsilcisidir.
+- Urfalıdır; oğluna öğütler verdiği bir mesnevi yazmıştır.
+- Edebiyatta düşünceye, hikmete ve öğüde önem veren 17. yüzyılda kendi adıyla anılan bir ekol kurmuştur.
+- Mahlası Arapça ve Farsçada “yok” anlamına gelen iki heceden oluşur.
+* Hayriyye|Mesnevi|Bir babanın, oğlu Ebülhayr Mehmet'e verdiği öğütlerden oluşan didaktik eserdir.
+* Hayrabad|Mesnevi|Attar'dan esinlenilen, Şeyh Galip'in eleştirip kendi eserini yazmasına yol açan aşk ve macera öyküsüdür.
+* Tuhfetü'l-Haremeyn|Gezi yazısı|1678'de çıkılan hac yolculuğunun izlenimlerini süslü nesirle anlatan kitaptır.
+@katip|Kâtip Çelebi|1609-1657|Çok yönlü bilgin
+- Batı kaynaklarında “Hacı Kalfa” adıyla tanınır.
+- Tarih, coğrafya ve bibliyografya alanlarında eser veren 17. yüzyıl bilginidir.
+- Yaklaşık 14 bin 500 kitabı tanıtan Arapça bir bibliyografya sözlüğü hazırlamıştır.
+- Batı'daki bilimsel gelişmeleri izlemiş, coğrafya kitabında atlaslardan yararlanmıştır.
+* Keşfü'z-Zunun|Öğretici eser|Binlerce kitap ve yazarı alfabetik olarak tanıtan Arapça bibliyografya sözlüğüdür.
+* Cihannüma|Öğretici eser|Japonya'dan başlayarak ülkeleri tanıtan ünlü coğrafya kitabıdır.
+* Fezleke|Tarih|1592-1654 yılları arasındaki Osmanlı olaylarını anlatan 17. yüzyıl kitabıdır.
+* Mizanü'l-Hak|Öğretici eser|17. yüzyılda din ve toplum tartışmalarına hoşgörüyle yaklaşan, bilginin son eseridir.
+@evliya|Evliya Çelebi|1611-1682|Büyük gezgin
+- Rüyasında “Şefaat ya Resulallah” diyecekken “Seyahat ya Resulallah” dediğini anlatır.
+- Osmanlı topraklarını ve çevresini kırk yılı aşkın süre gezmiş, izlenimlerini on ciltte toplamıştır.
+- Gezdiği yerlerin insanlarını, yapılarını ve dillerini zaman zaman abartılı ve mizahi bir üslupla aktarmıştır.
+- Kütahyalı bir kuyumcubaşının oğlu olarak İstanbul'da doğmuş, 17. yüzyıl nesrinin en renkli kalemi olmuştur.
+* Seyahatname|Gezi yazısı|17. yüzyılda kırk yılı aşkın yolculuğun izlenimlerini anlatan on ciltlik dev eserdir.
+@nedim|Nedim|1681?-1730|Lale Devri şairi
+- Lale Devri'nin zevk ve eğlence dünyasını yansıtmıştır.
+- Şarkı nazım biçiminin en güzel örneklerini vermiştir.
+- “Bu şehr-i Sıtanbul ki bî-misl ü bahâdır” dizesiyle İstanbul'u övmüştür.
+- “Gülelim oynayalım kâm alalım dünyadan” dizesiyle bilinen, Patrona Halil İsyanı sırasında ölen şairdir.
+@galip|Şeyh Galip|1757-1799|Divan şiirinin son büyük ustası
+- Divan edebiyatının son büyük şairi sayılır.
+- Galata Mevlevihanesi'nin başına geçmiş, III. Selim'in dostluğunu kazanmıştır.
+- Sebk-i Hindî akımının Türk edebiyatındaki en önemli temsilcilerindendir; 18. yüzyılda bir alegorik mesnevi yazmıştır.
+- Nabi'nin bir mesnevisinin övülmesi üzerine altı ayda ondan üstün bir eser yazmıştır.
+* Hüsn ü Aşk|Mesnevi|Kalp ülkesine kimya aramaya giden bir âşığın yolculuğuyla tasavvufi olgunlaşmayı anlatan 18. yüzyıl alegorisidir.|Sühan, Molla-yı Cünun, Gayret, İsmet
+#P tanzimat|Tanzimat Edebiyatı|1860-1896|Batı'ya açılan ilk kapı
+#G tan1|Birinci dönem (toplum için sanat)
+@sinasi|Şinasi|1826-1871|İlklerin yazarı
+- Agâh Efendi ile ilk özel Türkçe gazeteyi çıkarmıştır.
+- Türk edebiyatında ilk makaleyi yazmış, noktalama işaretlerini ilk kez kullanmıştır.
+- Batılı anlamda ilk yerli tiyatro eserinin yazarıdır.
+- Tasvir-i Efkâr gazetesini kurmuş, Fransız şairlerden ilk şiir çevirilerini yapmıştır.
+* Şair Evlenmesi|Tiyatro|Sevdiği kız yerine ablasıyla evlendirilmek istenen bir gencin öyküsüyle görücü usulünü eleştiren tek perdelik töre komedisidir.|Müştak Bey, Kumru Hanım, Sakine Hanım, Hikmet Efendi
+* Tercüme-i Manzume|Şiir|Racine, La Fontaine ve Lamartine gibi Fransız şairlerden yapılan ilk çevirileri içeren kitaptır.
+* Durub-ı Emsal-i Osmaniye|Öğretici eser|Batılı anlamda ilk atasözü derlemesi kabul edilen kitaptır.
+* Müntehabat-ı Eş'ar|Şiir|Tanzimat'ın öncüsü bir gazetecinin kendi seçtiği manzumelerini topladığı kitaptır.
+@ziyapasa|Ziya Paşa|1829-1880|Eski ile yeni arasında
+- Şiir ve İnşa makalesinde halk şiirini savunmuş, sonra bir antolojide divan şiirini övmüştür.
+- “Ayinesi iştir kişinin lafa bakılmaz” dizesinin şairidir.
+- Bağdatlı Ruhi'ye nazire olarak yazdığı terkibibendiyle tanınır.
+- Sadrazam Âli Paşa'yı yeren bir hiciv yazmış, Hürriyet gazetesinde çalışmıştır.
+* Harabat|Antoloji|Ön sözünde divan şiirini övdüğü için eleştirilen, Arap, Fars ve Türk şairlerinden örnekler içeren üç ciltlik kitaptır.
+* Zafername|Şiir|Âli Paşa'yı Girit olayları nedeniyle över gibi görünüp yeren hiciv eseridir.
+* Defter-i Amal|Anı|Çocukluk yıllarını Rousseau'nun İtiraflar'ından etkilenerek anlatan Tanzimat dönemi kitabıdır.
+* Şiir ve İnşa|Makale|Gerçek edebiyatımızın halk edebiyatı olduğunu savunan, 1868'de Hürriyet gazetesinde çıkan yazıdır.
+@namik|Namık Kemal|1840-1888|Vatan ve hürriyet şairi
+- “Vatan şairi” olarak anılır; Hürriyet Kasidesi'nin şairidir.
+- Bir oyununun Gedikpaşa Tiyatrosu'ndaki gösterimi olay yaratınca Magosa'ya sürülmüştür.
+- İlk edebî romanı ve ilk tarihî romanı yazmıştır.
+- Tiyatroyu “eğlencelerin en faydalısı” sayan ve romantizmden etkilenen yazardır.
+* İntibah|Roman|Tecrübesiz bir gencin düşkün bir kadına kapılarak yıkıma sürüklenişini anlatan ilk edebî eserdir.|Ali Bey, Mahpeyker, Dilaşub
+* Cezmi|Roman|16. yüzyıl Osmanlı-İran savaşlarında geçen, edebiyatımızda türünün ilk tarihî örneğidir.|Adil Giray, Perihan, Şehriyar
+* Vatan yahut Silistre|Tiyatro|Sevdiğinin ardından erkek kılığında cepheye giden bir genç kızın öyküsüyle yurt sevgisini işleyen oyundur.|İslam Bey, Zekiye, Sıtkı Bey, Abdullah Çavuş
+* Gülnihal|Tiyatro|Zalim bir sancak beyinin zulmüne karşı verilen mücadeleyi ve bir dadının fedakârlığını anlatan oyundur.|Kaplan Paşa, Muhtar Bey, İsmet Hanım
+* Celaleddin Harzemşah|Tiyatro|Moğollara karşı savaşan bir hükümdarı anlatan, okunmak için yazılmış on beş perdelik eserdir.
+* Tahrib-i Harabat|Eleştiri|Ziya Paşa'nın antolojisine karşı yazılmış, edebiyatımızda alanının ilk örneği sayılan kitaptır.
+@mithat|Ahmet Mithat Efendi|1844-1912|Hace-i evvel
+- “Hace-i evvel” (ilk öğretmen) ve “yazı makinesi” diye anılır.
+- Halkı eğitmek için iki yüze yakın eser vermiş, romanlarında olayın akışını kesip okura bilgi vermiştir.
+- Edebiyatımızda Batılı anlamda ilk öykü kitabını yayımlamıştır.
+- Tercüman-ı Hakikat gazetesini çıkarmış, Rodos'a sürülmüştür.
+* Felatun Bey ile Rakım Efendi|Roman|Batılılaşmayı yanlış anlayan züppe bir tip ile çalışkan ve dengeli bir aydını karşılaştıran eserdir.|Canan, Josephine, Mustafa Meraki Efendi
+* Letaif-i Rivayat|Hikâye|Batılı anlamda öykünün edebiyatımızdaki ilk örneği kabul edilen, 1870'ten başlayarak yayımlanan dizidir.
+* Hasan Mellah|Roman|Monte Kristo Kontu'na nazire olarak yazılmış, bir denizcinin serüvenlerini anlatan eserdir.
+* Henüz On Yedi Yaşında|Roman|Bir gencin, düştüğü kötü yoldan kurtarmaya çalıştığı Rum kızı Kalyopi'nin öyküsünü anlatır.
+* Müşahedat|Roman|Yazarın kendisini de kişilerden biri olarak kurguya kattığı, natüralizme özenen eserdir.
+* Avrupa'da Bir Cevelan|Gezi yazısı|1889'da Stockholm'deki Doğu bilimciler kongresi için çıkılan yolculuğun izlenimlerini anlatır.
+@semsettin|Şemsettin Sami|1850-1904|Sözlük ve ansiklopedi ustası
+- İlk yerli romanımızı yazmıştır.
+- Adında “Türk” sözcüğü geçen ilk sözlüğü hazırlamıştır.
+- Türkçe sözlük ve ansiklopedi çalışmalarıyla dil bilimine katkı sağlamış, Orhun Yazıtları üzerinde de çalışmıştır.
+- Hugo'dan Sefiller'i, Defoe'dan Robenson'u Türkçeye çevirmiş Arnavut asıllı dil bilginidir.
+* Taaşşuk-ı Talat ve Fitnat|Roman|Birbirini seven iki gencin, kızın zorla evlendirilmesi yüzünden trajik biçimde sonlanan aşkını anlatan ilk yerli örnektir.|Ali Bey, Hacı Baba, Şerife Kadın
+* Kamus-ı Türki|Sözlük|1901'de tamamlanan, adında ulusumuzun adı geçen ilk Türkçe sözcük hazinesidir.
+* Kamusu'l-Alam|Ansiklopedi|Tarih, coğrafya ve ünlü kişileri anlatan altı ciltlik ilk ansiklopedimizdir.
+* Besa yahut Ahde Vefa|Tiyatro|Verdiği söz uğruna oğlunu feda eden bir babayı ve Arnavut geleneklerini konu alan oyundur.
+@vefik|Ahmet Vefik Paşa|1823-1891|Molière uyarlamalarının ustası
+- Molière'in oyunlarını yerlileştirerek Türk tiyatrosuna kazandırmıştır.
+- Bursa valiliği sırasında bir tiyatro yaptırmış ve halkı oyunlara yönlendirmiştir.
+- Türkçülük akımının dil ve tarih alanındaki ilk temsilcilerinden olup Meclis-i Mebusan başkanlığı yapmıştır.
+- Ebülgazi Bahadır Han'ın Şecere-i Türk adlı eserini İstanbul Türkçesine aktarmıştır.
+* Lehce-i Osmani|Sözlük|Türkçe kökenli sözcüklerle yabancı sözcükleri iki ayrı bölümde ele alan 1876 tarihli kitaptır.
+* Zor Nikâh|Tiyatro|İvaz Ağa adlı yaşlı bir adamın evlenme macerasını anlatan, Molière'den uyarlanmış komedidir.
+* Zoraki Tabip|Tiyatro|Oduncu bir adamın dayakla hekimlik yapmaya zorlanmasını anlatan, Molière'den uyarlanmış komedidir.
+@cevdet|Ahmet Cevdet Paşa|1822-1895|Tarihçi ve hukukçu
+- Mecelle'yi hazırlayan kurulun başkanıdır.
+- İlk kadın romancılarımızdan Fatma Aliye Hanım'ın babasıdır.
+- On iki ciltlik bir Osmanlı tarihi yazmış hukukçu ve devlet adamıdır.
+- Fuat Paşa ile birlikte ilk Türkçe dil bilgisi kitaplarından Kavaid-i Osmaniye'yi yazmıştır.
+* Kısas-ı Enbiya|Tarih|Peygamberlerin ve halifelerin yaşamını sade bir dille anlatan kitaptır.
+* Tarih-i Cevdet|Tarih|1774-1826 yılları arasındaki Osmanlı olaylarını anlatan on iki ciltlik eserdir.
+* Belagat-ı Osmaniye|Öğretici eser|Tanzimat'ta hukuk mektebi öğrencileri için yazılmış, söz sanatlarını Türkçe örneklerle anlatan ders kitabıdır.
+#G tan2|İkinci dönem (sanat için sanat)
+@ekrem|Recaizade Mahmut Ekrem|1847-1914|Üstat Ekrem
+- “Her güzel şey şiir olabilir.” diyerek şiirin konusunu genişletmiştir.
+- Edebiyat öğretmenliği ve kuramsal kitabıyla Servet-i Fünun topluluğunun hazırlayıcısı olmuştur.
+- “Kafiye kulak içindir” görüşünü savunarak Muallim Naci ile tartışmıştır.
+- Oğlu Nijad'ın ölümünün acısını eserlerine yansıtmıştır.
+* Araba Sevdası|Roman|Lüks bir landoda gördüğü sıradan bir kadını soylu sanıp sevdalanan alafranga züppenin öyküsüyle ilk realist eser sayılır.|Bihruz Bey, Periveş Hanım, Keşfi Bey
+* Zemzeme|Şiir|Ön sözündeki şiir görüşleriyle eski-yeni tartışmasını alevlendiren üç kitaplık dizidir.
+* Talim-i Edebiyat|Öğretici eser|Mülkiye'deki ders notlarından oluşan, edebiyatı Batılı ölçütlerle ele alan kuram kitabıdır.
+* Çok Bilen Çok Yanılır|Tiyatro|Başkasına kurduğu tuzağa kendisi düşen bir kadıyı anlatan, atasözü adlı başarılı komedidir.
+* Nağme-i Seher|Şiir|1871'de yayımlanan, Tanzimat ikinci dönem üstadının ilk şiirlerini topladığı kitaptır.
+@hamit|Abdülhak Hamit Tarhan|1852-1937|Şair-i azam
+- “Şair-i azam” (en büyük şair) unvanıyla anılır.
+- Eşi Fatma Hanım'ın ölümü üzerine yazdığı uzun şiirle ünlenmiştir.
+- Sahnelenmesi güç, okunmak için yazılmış egzotik konulu tiyatrolar kaleme almıştır.
+- Türk şiirine ölüm ve metafizik temasını getirmiş, ilk pastoral şiirleri yazmıştır.
+* Makber|Şiir|Bir eşin Beyrut'ta ölümü üzerine yazılmış, ölüm karşısındaki isyan ve çaresizliği dile getiren kitaptır.
+* Sahra|Şiir|Köy ve kır yaşamını anlatan, edebiyatımızın ilk pastoral şiirlerini içeren kitaptır.
+* Eşber|Tiyatro|Büyük İskender'e karşı vatanını savunan bir Keşmir hükümdarını anlatan manzum trajedidir.|Sumru, İskender, Rukzan
+* Finten|Tiyatro|Londra'da yükselme tutkusuyla suça sürüklenen Avustralyalı bir kadını anlatan oyundur.|Davalaciro, Lord Dick
+* Duhter-i Hindu|Tiyatro|İngiliz sömürgeciliğini bir Hint kızının aşkı üzerinden eleştiren oyundur.|Surucuyi, Tomson
+@sezai|Samipaşazade Sezai|1859-1936|Modern öykünün habercisi
+- Batılı anlamda ilk realist öykü örneklerini vermiştir.
+- Tek romanında Kafkasya'dan getirilen bir cariyenin dramıyla esaret konusunu işlemiştir.
+- Alphonse Daudet'den etkilenmiş, Çamlıca'da bir konakta yetişmiştir.
+- Genç yaşta ölen yeğeni İclal için bir kitap yayımlamıştır.
+* Sergüzeşt|Roman|Esir tüccarlarınca satılan bir Kafkas kızının acı dolu yaşamını ve Nil'de biten öyküsünü anlatır.|Dilber, Celal Bey, Cevher Ağa
+* Küçük Şeyler|Hikâye|1892'de yayımlanan, Batılı anlamda ilk başarılı modern öyküleri içeren kitaptır.
+* Şir|Tiyatro|Tanzimat ikinci döneminin esaret romanıyla ünlü yazarının Batılı tragedya tarzındaki tek oyunudur.
+@nazim|Nabizade Nazım|1862-1893|Köyü edebiyata taşıyan yazar
+- Köy yaşamını konu alan ilk eserimizi yazmıştır.
+- Natüralizmin edebiyatımızdaki ilk temsilcilerinden olup kısa yaşamında askerlik yapmıştır.
+- İlk psikolojik roman denemesini ve ilk köy konulu eseri kaleme almıştır.
+- Bir eserinde Antalya'nın Kaş ilçesine bağlı Beymelek köyünü konu edinmiştir.
+* Karabibik|~Hikâye|Antalya'nın bir köyünde tarlasını sürecek öküz peşinde koşan yoksul çiftçiyi anlatan ilk köy konulu uzun öyküdür.|Huri, Yosturoğlu, Linardi
+* Zehra|Roman|Aşırı kıskanç bir kadının yıkıma götüren öyküsüyle ilk psikolojik deneme kabul edilir.|Suphi, Sırrıcemal, Ürani
+@naci|Muallim Naci|1850-1893|Eski edebiyatın savunucusu
+- Tanzimat ikinci döneminde divan edebiyatı geleneğini savunan sanatçıdır.
+- “Göz için kafiye” anlayışını savunarak Recaizade Mahmut Ekrem ile tartışmıştır.
+- Ahmet Mithat Efendi'nin damadıdır.
+- Köyünü özleyen birinin duygularını “Köylü Kızların Şarkısı”nda sade dille yazmış, aruzu ustalıkla kullanmıştır.
+* Ateşpare|Şiir|“Ateş parçası” anlamına gelen, divan geleneğini sürdüren bir Tanzimat şairinin 1883 tarihli kitabıdır.
+* Demdeme|Eleştiri|Recaizade'nin “Zemzeme”sine karşılık olarak yazılmış tartışma kitabıdır.
+* Ömer'in Çocukluğu|Anı|“Eski”yi savunan Tanzimatçının sekiz yaşına kadarki yaşamını sade bir dille anlattığı kitaptır.
+* Istılahat-ı Edebiye|Öğretici eser|Edebiyat terimlerini ve söz sanatlarını açıklayan, eski edebiyat savunucusu bir öğretmenin kitabıdır.

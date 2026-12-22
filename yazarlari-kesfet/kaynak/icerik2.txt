@@ -1,0 +1,231 @@
+#P servet|Servet-i Fünun ve Fecr-i Ati|1896-1912|Salon, hüzün ve sanat için sanat
+#G sf|Servet-i Fünun (Edebiyat-ı Cedide)
+@fikret|Tevfik Fikret|1867-1915|Servet-i Fünun şiirinin önderi
+- Recaizade'nin önerisiyle Servet-i Fünun dergisinin edebiyat bölümünün başına geçmiştir.
+- Manzum öykü türünü geliştirmiş; anlamı dizeden taşırarak aruzu konuşma diline yaklaştırmıştır.
+- Aşiyan adını verdiği evinde yaşamış, Galatasaray Lisesi müdürlüğü yapmıştır.
+- Serbest müstezadı geliştirmiş, bireysel şiirden toplumsal şiire yönelmiştir.
+* Rübab-ı Şikeste|Şiir|1900'de yayımlanan, “Kırık Saz” anlamına gelen ve bireysel duyguların ağır bastığı kitaptır.
+* Haluk'un Defteri|Şiir|Bir babanın oğlunun kişiliğinde gelecek kuşaklara seslendiği, ilerleme ve bilim temalı kitaptır.
+* Şermin|Şiir|Çocuklar için hece ölçüsüyle ve sade dille yazılmış kitaptır.
+* Sis|Şiir|II. Abdülhamit dönemi İstanbul'unu lanetleyerek anlatan ünlü uzun manzumedir.
+* Tarih-i Kadim|Şiir|Geçmişi ve inançları sorguladığı için Mehmet Akif'le tartışmaya yol açan manzumedir.
+@cenap|Cenap Şahabettin|1870-1934|Sembolizmin habercisi
+- Asıl mesleği hekimlik olup tıp öğrenimi için gittiği Paris'te sembolistlerden etkilenmiştir.
+- “Saat-i semen-fâm” gibi alışılmadık tamlamaları yüzünden dekadanlık tartışmasına yol açmıştır.
+- “Elhan-ı Şita” (kış ezgileri) adlı ünlü şiirin sahibidir.
+- “Yakazat-ı Leyliye” ve “Temaşa-yı Hazan” gibi şiirlerinde müzikaliteyi öne çıkarmıştır.
+* Hac Yolunda|Gezi yazısı|Görevle Cidde'ye giden bir hekimin yolculuk izlenimlerini mektuplar biçiminde anlatır.
+* Avrupa Mektupları|Gezi yazısı|Birinci Dünya Savaşı yıllarında Batı ülkelerinde edinilen izlenimleri içerir.
+* Tiryaki Sözleri|Özdeyiş|Şair bir hekimin kendi vecizelerini topladığı kitaptır.
+* Evrak-ı Eyyam|Makale|Servet-i Fünun'un hekim şairinin 1915'te kitaplaşan düzyazılarıdır.
+@halitziya|Halit Ziya Uşaklıgil|1866-1945|Modern Türk romanının kurucusu
+- Batılı anlamda ilk olgun ve teknik açıdan kusursuz romanları yazmıştır.
+- Romanlarında İstanbul'daki aydın ve zengin çevreleri, öykülerinde Anadolu ve halk insanını da işlemiştir.
+- Edebî yaşamına İzmir'de başlamış, Hizmet gazetesini çıkarmıştır.
+- Realizm ve natüralizmden etkilenmiş, süslü ve sanatlı romanlarını sonradan kendisi sadeleştirmiştir.
+* Mai ve Siyah|Roman|Büyük bir eser yazma hayali kuran genç bir şairin düş kırıklıklarını ve bir kuşağın umutlarını anlatır.|Ahmet Cemil, Lamia, Hüseyin Nazmi, İkbal
+* Aşk-ı Memnu|Roman|Boğaziçi'ndeki bir yalıda, zengin bir dulun genç karısı ile yeğeni arasındaki yasak ilişkiyi işler.|Bihter, Behlül, Adnan Bey, Nihal, Firdevs Hanım
+* Kırık Hayatlar|Roman|Mutlu bir aile kuran Doktor Ömer Behiç'in sadakatsizliğini ve çevresindeki yıkılmış aileleri anlatır.|Ömer Behiç, Vedide, Neyyir
+* Ferdi ve Şürekâsı|Roman|Bir ticarethanede çalışan yoksul gencin, patronunun kızı ile sevdiği kız arasında kalışını anlatır.|İsmail Tayfur, Hacer, Saniha
+* Kırk Yıl|Anı|Yazarın çocukluğundan başlayarak yaşamını ve Edebiyat-ı Cedide yıllarını anlatan beş ciltlik kitaptır.
+* Saray ve Ötesi|Anı|Yazarın Sultan Reşat'ın yanında mabeyin başkâtipliği yaptığı yılları anlatır.
+@rauf|Mehmet Rauf|1875-1931|İlk psikolojik romanın yazarı
+- Edebiyatımızın ilk başarılı psikolojik romanını yazmıştır.
+- Bahriye subayıdır ve Halit Ziya'yı usta kabul etmiştir.
+- Mensur şiir türünde de önemli bir kitap yayımlamış, eski bir deniz subayıdır.
+- Kişilerinin ruh çözümlemelerinde başarılı olan, asıl mesleği denizcilik olan Servet-i Fünun romancısıdır.
+* Eylül|Roman|Evli bir kadın ile kocasının yakın arkadaşı arasındaki sessiz aşkı psikolojik çözümlemelerle anlatır ve yangınla biter.|Suat, Süreyya, Necip
+* Siyah İnciler|Mensur şiir|Servet-i Fünun'un denizci romancısının, duygularını düzyazı içinde şiirsel bir dille anlattığı kitaptır.
+* Genç Kız Kalbi|Roman|İzmir'den İstanbul'a gelen Pervin'in şair Behiç'e duyduğu aşkı günlük biçiminde anlatır.|Pervin, Behiç
+* Pençe|Tiyatro|“Eylül” yazarının evlilik ve ihanet konusunu işleyen oyunudur.
+@hcahit|Hüseyin Cahit Yalçın|1875-1957|Kavgacı gazeteci
+- “Edebiyat ve Hukuk” adlı çeviri makalesi Servet-i Fünun dergisinin kapatılmasına yol açmıştır.
+- Tanin gazetesini çıkarmış, sert polemikleriyle tanınmıştır.
+- Edebiyat-ı Cedide'yi eski edebiyat yanlılarına karşı eleştiri yazılarıyla savunmuştur.
+- İttihat ve Terakki'nin ünlü gazetecisi olarak roman ve öykünün yanında polemikleriyle öne çıkmıştır.
+* Hayal İçinde|Roman|Üniversite öğrencisi Nezih'in Tepebaşı'nda gördüğü İzmaro'ya duyduğu düşsel aşkı anlatır.|Nezih, İzmaro
+* Kavgalarım|Eleştiri|Edebiyat-ı Cedide'yi savunan polemik yazılarının toplandığı kitaptır.
+* Edebî Hatıralar|Anı|Bir gazetecinin Servet-i Fünun yıllarını anlattığı 1935 tarihli kitaptır.
+* Hayat-ı Muhayyel|Hikâye|Servet-i Fünuncuların uzak ülkelere kaçma özlemini yansıtan, “düşlenen yaşam” anlamındaki kitaptır.
+@snazif|Süleyman Nazif|1870-1927|Vatan duygusunu öne çıkaran Servet-i Fünuncu
+- İstanbul'un işgali üzerine “Kara Bir Gün” yazısını yayımlamıştır.
+- Diyarbakırlıdır; Malta'ya sürgün edilmiştir. ~gokalp
+- Faik Âli Ozansoy'un ağabeyidir ve Namık Kemal etkisinde vatan temalı eserler vermiştir.
+- Servet-i Fünun topluluğundan olmasına karşın toplumsal ve ulusal konulara ağırlık veren hatip üsluplu yazardır.
+* Batarya ile Ateş|~Şiir ve nesir|Trablusgarp ve Balkan savaşlarının acısını nazım ve nesirle dile getiren 1917 tarihli kitaptır.
+* Firak-ı Irak|Şiir|Bağdat'ın ve çevresinin elden çıkması üzerine duyulan acıyı anlatan kitaptır.
+* Malta Geceleri|~Şiir ve nesir|İngilizlerce Akdeniz'deki bir adaya sürülen yazarın sürgün duygularını anlatan kitaptır.
+#G fecr|Fecr-i Ati ve dönemin bağımsızları
+@hasim|Ahmet Haşim|1887-1933|Akşam şairi
+- “Akşam şairi” olarak anılır; Bağdat doğumludur.
+- Şiir anlayışını “Şiir Hakkında Bazı Mülahazalar” yazısında açıklamıştır.
+- “Ağır ağır çıkacaksın bu merdivenlerden” dizesinin şairidir.
+- Fecr-i Ati'nin en güçlü şairidir; sembolizm ve empresyonizmden etkilenmiştir.
+* Göl Saatleri|Şiir|1921'de yayımlanan, akşam ve su imgelerinin ağır bastığı izlenimci kitaptır.
+* Piyale|Şiir|Ön sözünde şiirin anlaşılmak için değil duyulmak için yazıldığını savunan 1926 tarihli kitaptır.
+* Bize Göre|Fıkra|İkdam gazetesindeki kısa ve nükteli günlük yazıların toplandığı 1928 tarihli kitaptır.
+* Gurebahane-i Laklakan|Deneme|Adını Bursa'daki leylek hastanesinden alan düzyazı kitabıdır.
+* Frankfurt Seyahatnamesi|Gezi yazısı|Tedavi için gidilen bir Alman kentinin izlenimlerini anlatır.
+@hrahmi|Hüseyin Rahmi Gürpınar|1864-1944|Sokağı edebiyata getiren yazar
+- Sokağı edebiyata getirmiş; mahalle yaşamını natüralist bir gözle anlatmıştır.
+- Halk için sanat anlayışıyla mizah ve toplum eleştirisini birleştirmiş, Heybeliada'da yaşamıştır.
+- Ahmet Mithat geleneğini sürdürerek hurafeleri ve yanlış Batılılaşmayı gülünç yönleriyle işlemiştir.
+- Romanlarında kişileri kendi ağız özellikleriyle konuşturan, “Cadı” romanı üzerine Şahabettin Süleyman'la tartışan yazardır.
+* Şık|Roman|Alafrangalığa özenen Şöhret Bey'in gülünç durumlarını anlatan ilk eseridir.|Şatırzade Şöhret Bey, Potiş
+* Şıpsevdi|Roman|Yanlış Batılılaşan Meftun Bey'in para için evlilik planlarını konu alır.|Meftun Bey, Kasım Efendi, Edibe
+* Mürebbiye|Roman|Paris'ten gelen Anjel'in, çocuk eğitmek için girdiği yalıda erkekleri birbirine düşürmesini anlatır.|Anjel, Dehri Efendi, Şemi
+* Kuyruklu Yıldız Altında Bir İzdivaç|Roman|1910'da Halley'in dünyaya çarpacağı söylentisiyle yayılan korkuyu ve bir evliliği anlatır.|İrfan Galip, Feriha
+* Gulyabani|Roman|Bir çiftlikte cin ve peri korkusu yaratılarak bir hanımın mallarının sömürülmesini anlatır.|Muhsine, Hasan, Şefika Hanım
+@rasim|Ahmet Rasim|1864-1932|İstanbul'un kalemi
+- İstanbul yaşamını fıkra, anı ve sohbetlerinde canlı biçimde anlatmıştır.
+- Darüşşafaka'da yetişmiş, yaşamını yalnızca kalemiyle kazanmış bir gazetecidir.
+- Fıkra ve sohbet türünün ilk ustalarındandır; bestekârlığı da vardır.
+- Servet-i Fünun döneminde topluluğa katılmayan, eski İstanbul'un âdetlerini belgeleyen gazeteci yazardır.
+* Şehir Mektupları|Fıkra|İstanbul'un gündelik yaşamını, eğlencelerini ve âdetlerini nükteyle anlatan gazete yazılarıdır.
+* Eşkâl-i Zaman|Fıkra|“Zamanın biçimleri” anlamına gelen, İstanbul tiplerini anlatan gazete yazılarıdır.
+* Falaka|Anı|Yazarın çocukluğundaki okul yaşamını ve dayak cezasını anlattığı kitaptır.
+* Muharrir Bu Ya|Fıkra|Bir gazetecinin meslek yaşamına ve gündelik olaylara ilişkin 1926 tarihli yazılarıdır.
+@tahsin|Tahsin Nahit|1887-1919|Adalar şairi
+- “Adalar şairi” diye anılan Fecr-i Ati üyesidir.
+- Ruhsan Nevvare ile birlikte oyun yazmış, genç yaşta ölmüş Fecr-i Ati şairidir.
+- Şiirlerinde Büyükada'nın doğasını ve aşkı işleyen Fecr-i Ati sanatçısıdır.
+* Ruh-ı Bikayd|Şiir|“Umursamaz ruh” anlamına gelen, Adalar'da geçen aşk duygularını işleyen Fecr-i Ati dönemi kitabıdır.
+#P milli|Millî Edebiyat|1911-1923|Yeni Lisan, hece ve Anadolu
+#G yeni|Yeni Lisan ve Millî Edebiyat nesri
+@seyfettin|Ömer Seyfettin|1884-1920|Türk öykücülüğünün kurucusu
+- Genç Kalemler'de yayımlanan “Yeni Lisan” makalesinin yazarıdır.
+- Maupassant tarzı (olay) öykücülüğünün edebiyatımızdaki en önemli temsilcisidir.
+- Çocukluk ve askerlik anıları ile tarihî kahramanlıkları sade bir dille öyküleştirmiştir.
+- Gönen doğumlu bir subaydır; Balkan Savaşı'nda Yunanlara esir düşmüştür.
+* Kaşağı|Hikâye|Kardeşine iftira atan bir çocuğun, onun ölümü üzerine duyduğu vicdan azabını anlatır.|Hasan, Dadaruh
+* Forsa|Hikâye|Kırk yıl kürek mahkûmluğu yapan yaşlı bir Türk denizcisinin kurtuluşunu anlatır.|Kara Memiş, Turgut
+* Pembe İncili Kaftan|Hikâye|Şah İsmail'e elçi giden ve onurunu her şeyin üstünde tutan bir kahramanı anlatır.|Muhsin Çelebi
+* Diyet|Hikâye|Kolunun bedelini ödeyen adama minnet etmemek için kolunu kesen demirciyi anlatır.|Koca Ali, Hacı Kasap
+* Bomba|Hikâye|Makedonya'da Bulgar komitacıların genç bir çifte yaptığı zulmü anlatır.|Boris, Magda
+* Efruz Bey|Roman|II. Meşrutiyet'in ilanından sonra kendini kahraman gösteren sahte bir aydını yerer.
+@gokalp|Ziya Gökalp|1876-1924|Türkçülüğün kuramcısı
+- Türkçülük düşüncesini sistemleştirmiş, Türkiye'de sosyolojinin kurucularından olmuştur.
+- Kültür ile uygarlığı “hars” ve “medeniyet” kavramlarıyla ayırmıştır.
+- “Vatan ne Türkiye'dir Türklere ne Türkistan / Vatan büyük ve müebbet bir ülkedir: Turan” dizelerinin şairidir.
+- Diyarbakırlıdır; İstanbul Üniversitesinde ilk sosyoloji derslerini vermiştir.
+* Türkçülüğün Esasları|Öğretici eser|1923'te yayımlanan, bir düşünce akımının ilkelerini sistemli biçimde açıklayan kitaptır.
+* Kızıl Elma|Şiir|Türk ülküsünü masal ve destan havasındaki manzumelerle işleyen 1914 tarihli kitaptır.
+* Altın Işık|~Masal ve destan|Türk masallarını ve Dede Korkut öykülerini nazım ve nesirle yeniden anlatan kitaptır.
+* Türkleşmek İslamlaşmak Muasırlaşmak|Öğretici eser|Üç düşünceyi birbiriyle bağdaştırmaya çalışan, 1918'de kitaplaşan makalelerdir.
+@yontem|Ali Canip Yöntem|1887-1967|Yeni Lisan'ın savunucusu
+- Genç Kalemler dergisinin başyazarlığını yapmıştır.
+- Millî edebiyat konusunda Cenap Şahabettin ile tartışmıştır.
+- Önce Fecr-i Ati'de yer almış, sonra Selanik'te Yeni Lisan hareketine katılıp edebiyat araştırmacılığına yönelmiştir.
+* Geçtiğim Yol|Şiir|Genç Kalemler başyazarının 1918'de yayımlanan ve aruzdan heceye geçişini yansıtan tek kitabıdır.
+@yurdakul|Mehmet Emin Yurdakul|1869-1944|Türk şairi, millî şair
+- “Ben bir Türk'üm, dinim, cinsim uludur” dizesiyle tanınır.
+- 1897 Türk-Yunan Savaşı sırasında yazdığı “Cenge Giderken” şiiriyle millî edebiyatın öncüsü olmuştur.
+- “Türk şairi” ve “millî şair” unvanlarıyla anılmış, heceyi alışılmadık kalıplarla kullanmıştır.
+- Türk Ocağı ve Türk Yurdu dergisinin kurucuları arasında yer almış, sade dille halkçı şiirler yazmıştır.
+* Türkçe Şiirler|Şiir|1899'da yayımlanan, hece ölçüsüyle ve sade bir dille yazılıp millî edebiyata öncülük eden kitaptır.
+* Türk Sazı|Şiir|“Millî şair”in 1914'te yayımladığı, ulusal duyguları işleyen kitaptır.
+* Ey Türk Uyan|Şiir|Adında bir ulusa seslenen, 1914'te yayımlanmış uzun ulusal manzumedir.
+@ykadri|Yakup Kadri Karaosmanoğlu|1889-1974|Toplumun dönemlerini romanlaştıran yazar
+- Tanzimat'tan Cumhuriyet'e toplumdaki değişimi, her romanında bir dönemi ele alarak anlatmıştır.
+- Aydın-köylü kopukluğunu işlediği Kurtuluş Savaşı romanıyla ünlüdür.
+- Kadro dergisinin kurucularındandır ve Tiran, Prag gibi kentlerde elçilik yapmıştır.
+- Fecr-i Ati'de sanata bireysel anlayışla başlamış, sonra toplumsal gerçekliğe yönelmiştir.
+* Yaban|Roman|Bir kolunu savaşta yitiren subayın, sığındığı Anadolu köyünde köylüyle arasındaki uçurumu anlatır.|Ahmet Celal, Mehmet Ali, Emine, Salih Ağa
+* Kiralık Konak|Roman|Üç kuşak arasındaki çatışmayı ve bir ailenin Batılılaşma sürecinde çöküşünü işler.|Naim Efendi, Seniha, Hakkı Celis, Faik Bey, Servet Bey
+* Nur Baba|Roman|Bir Bektaşi tekkesindeki yozlaşmayı konu alır.|Nigâr Hanım, Macit
+* Sodom ve Gomore|Roman|Mütareke döneminde işgal altındaki İstanbul'un ahlaki çöküşünü anlatır.|Leylâ, Necdet, Captain Read
+* Hüküm Gecesi|Roman|II. Meşrutiyet dönemindeki parti kavgalarını bir gazetecinin gözünden anlatır.|Ahmet Kerim, Samiye
+* Zoraki Diplomat|Anı|İstemeden elçilik görevine gönderilen yazarın dış görev yıllarını anlatır.
+@halide|Halide Edip Adıvar|1884-1964|Kurtuluş Savaşı'nın Halide Onbaşısı
+- İzmir'in işgalini kınayan Sultanahmet mitingindeki konuşmasıyla tanınır.
+- Kurtuluş Savaşı'na cephede onbaşı rütbesiyle katılmıştır.
+- Romanlarında güçlü ve idealist kadın kahramanlar yaratmış, bir romanını önce İngilizce yayımlamıştır.
+- 1942 CHP Roman Ödülü'nü İstanbul'un bir mahallesini anlattığı romanıyla kazanmıştır.
+* Ateşten Gömlek|Roman|Kurtuluş Savaşı'nı savaş sürerken anlatan ilk eserdir; aynı kadını seven iki erkeğin cephe öyküsüdür.|Ayşe, Peyami, İhsan
+* Sinekli Bakkal|Roman|II. Abdülhamit döneminde bir hafız kızın çevresinde Doğu-Batı sentezini işler.|Rabia, Kız Tevfik, Peregrini, Vehbi Dede
+* Vurun Kahpeye|Roman|Anadolu'da idealist bir öğretmenin yobazlarca linç edilmesini konu alır.|Aliye, Tosun Bey, Hacı Fettah
+* Handan|Roman|Aydın bir kadının mutsuz evliliğini ve yasak aşkını mektuplar biçiminde anlatır.|Refik Cemal, Neriman, Hüsnü Paşa
+* Mor Salkımlı Ev|Anı|Yazarın çocukluğunu ve 1918'e kadarki yaşamını anlattığı kitaptır.
+* Türk'ün Ateşle İmtihanı|Anı|Kurtuluş Savaşı yıllarını cephedeki bir kadın onbaşının gözünden anlatan kitaptır.
+@resat|Reşat Nuri Güntekin|1889-1956|Anadolu'yu İstanbul'a tanıtan yazar
+- Öğretmenlik ve müfettişlik görevleri sayesinde Anadolu'yu yakından tanımıştır.
+- İdealist bir öğretmenin Anadolu serüvenini anlattığı romanıyla büyük ün kazanmıştır.
+- Romanlarında gözleme dayalı, sevecen bir gerçekçilikle duygusal öyküleri birleştirmiş, müfettişlik gezilerini de yazmıştır.
+- Paris kültür ataşeliği yapmış, tedavi için gittiği Londra'da ölmüştür.
+* Çalıkuşu|Roman|Nişanlısının ihaneti üzerine Anadolu'da öğretmenlik yapan genç bir kızın günlüğüdür.|Feride, Kâmran, Munise, Doktor Hayrullah
+* Yaprak Dökümü|Roman|Yanlış Batılılaşma yüzünden dağılan bir ailenin dramını anlatır.|Ali Rıza Bey, Leyla, Necla, Fikret, Şevket, Ferhunde
+* Yeşil Gece|Roman|Medreseden yetişip gericilikle savaşan idealist bir öğretmeni anlatır.|Ali Şahin
+* Acımak|Roman|Katı yürekli bir öğretmenin, babasının günlüğünü okuyunca değişmesini anlatır.|Zehra, Mürşit Efendi
+* Miskinler Tekkesi|Roman|Dilenciliği meslek edinen bir adamın yaşamını mizahla anlatır.
+* Anadolu Notları|Gezi yazısı|Bir müfettişin yurt içindeki yolculuklarından edindiği izlenimlerdir.
+@refik|Refik Halit Karay|1888-1965|Memleket hikâyecisi
+- Yüzellilikler listesinde yer almış, Halep ve Beyrut'ta uzun yıllar sürgün yaşamıştır.
+- Anadolu insanını ve yaşamını gerçekçi biçimde öyküye taşıyan ilk büyük öykü kitabını yazmıştır.
+- Mizah ve yergi yazılarında “Kirpi” takma adını kullanmıştır.
+- Aydede mizah dergisini çıkarmış, duru İstanbul Türkçesiyle tanınmıştır.
+* Memleket Hikâyeleri|Hikâye|Anadolu kasaba ve köylerini gözleme dayanarak anlatan 1919 tarihli öncü kitaptır.
+* Gurbet Hikâyeleri|Hikâye|Orta Doğu'daki sürgün yıllarının izlenimlerini ve yurt özlemini işleyen kitaptır.
+* İstanbul'un İç Yüzü|Roman|İttihat ve Terakki dönemindeki savaş zenginlerini bir konak kızının ağzından anlatır.|İsmet, Kâni
+* Bugünün Saraylısı|Roman|Kasabadan gelen genç bir kızın, sade bir memur ailesinin yaşamını değiştirmesini anlatır.|Ata Efendi, Ayşen
+* Kirpinin Dedikleri|Mizah|Dönemin siyasetçilerini eleştiren, adını yazarın takma adından alan yazılardır.
+@koprulu|Mehmet Fuat Köprülü|1890-1966|Bilimsel edebiyat tarihçiliğinin kurucusu
+- Türk edebiyatı tarihçiliğini bilimsel yöntemlerle kurmuştur.
+- Demokrat Parti'nin kurucularındandır ve dışişleri bakanlığı yapmıştır.
+- Türkiyat Enstitüsü'nü kurmuş, sadrazamlar yetiştirmiş bir aileden gelen bilim insanıdır.
+- “Türk Edebiyatı Tarihinde Usul” makalesiyle araştırma yöntemini ortaya koymuştur.
+* Türk Edebiyatında İlk Mutasavvıflar|Öğretici eser|Ahmet Yesevi ve Yunus Emre'yi inceleyen 1918 tarihli bilimsel kitaptır.
+#G hece|Beş Hececiler ve bağımsızlar
+@faruk|Faruk Nafiz Çamlıbel|1898-1973|Hecenin en güçlü sesi
+- Beş Hececilerin en ünlüsüdür; “Sanat” şiiriyle memleket edebiyatının bildirisini yazmıştır.
+- Kayseri yolculuğunu konu alan ünlü manzum öykünün şairidir.
+- “Onuncu Yıl Marşı”nın sözlerini Behçet Kemal Çağlar ile birlikte yazmıştır.
+- Hem aruzu hem heceyi başarıyla kullanmış, “Deli Ozan” ve “Çamdeviren” takma adlarıyla mizahi şiirler yazmıştır.
+* Han Duvarları|Şiir|Ulukışla'dan Kayseri'ye yapılan araba yolculuğunu ve Maraşlı Şeyhoğlu'nun dizelerini anlatan ünlü şiirin adını taşır.
+* Çoban Çeşmesi|Şiir|Leyla, Mecnun, Ferhat ve Kerem gibi aşk kahramanlarını anan 1926 tarihli memleketçi kitaptır.
+* Canavar|Tiyatro|Anadolu köylüsünün eşkıyayla ve ağayla sorununu işleyen 1925 tarihli manzum oyundur.
+* Akın|Tiyatro|Orta Asya'dan kuraklık yüzünden göçü konu alan 1932 tarihli manzum oyundur.|İstemi Han, Suna
+@orhon|Orhan Seyfi Orhon|1890-1972|Zarif lirizmin hececisi
+- “Veda” şiiriyle (“Hani o bırakıp giderken seni”) tanınan Beş Hececidir.
+- Yusuf Ziya Ortaç ile birlikte Akbaba dergisini çıkarmıştır.
+- Beş Hececilerden olup konuşma diline yakın, zarif aşk şiirleriyle sevilmiştir; ilk kitabını aruzla yazmıştır.
+* Fırtına ve Kar|Şiir|Bir Beş Hececinin aruzla yazdığı, 1919'da yayımlanan ilk kitabıdır.
+* Peri Kızı ile Çoban Hikâyesi|Şiir|1919'da heceyle yazılmış manzum bir masaldır.
+@ozansoy|Halit Fahri Ozansoy|1891-1971|Aruza veda eden hececi
+- “Aruza Veda” şiiriyle heceye geçtiğini duyurmuştur.
+- Beş Hececilerden olup aşk, ölüm ve hüzün temalı şiirleriyle, Darülbedayi'de sahnelenen manzum oyunuyla tanınır.
+- Servet-i Fünun-Uyanış dergisini yönetmiş, edebiyat anılarını da yazmış bir Beş Hececidir.
+* Baykuş|Tiyatro|1916'da yazılmış, uğursuz sayılan bir kuşun adını taşıyan manzum köy oyunudur.
+* Cenk Duyguları|Şiir|Birinci Dünya Savaşı yıllarında bir Beş Hececi tarafından yayımlanan kahramanlık temalı kitaptır.
+* Edebiyatçılar Geçiyor|Anı|Bir Beş Hececinin tanıdığı sanatçıları anlattığı kitaptır.
+@enis|Enis Behiç Koryürek|1891-1949|Denizci şiirlerin hececisi
+- “Gemiciler” şiiriyle Türk denizcilerini destansı bir havada anlatan Beş Hececidir.
+- Yaşamının son yıllarında Çedikçi Süleyman Çelebi'nin ruhundan geldiğini söylediği tasavvufi şiirler yazmıştır.
+- Beş Hececilerden olup hecenin farklı kalıplarını aynı şiirde kullanmış; ulusal ve destansı konuları işlemiştir.
+* Miras|Şiir|Bir hececinin 1927'de yayımlanan, ulusal ve destansı temaların ağır bastığı kitaptır.
+* Varidat-ı Süleyman|Şiir|Bir mevlevi ruhundan esinlendiği söylenen tasavvufi manzumeleri içeren 1949 tarihli kitaptır.
+@ortac|Yusuf Ziya Ortaç|1895-1967|Akbaba'nın hececisi
+- Heceyle yazılıp sahnelenen ilk başarılı manzum oyunun yazarıdır.
+- Uzun yıllar Akbaba mizah dergisini yönetmiş, portre ve anılar yazmıştır.
+- Beş Hececilerden olup mizah yazarlığı ve milletvekilliğiyle de bilinen, Lale Devri'nde geçen bir oyun yazmış sanatçıdır.
+* Binnaz|Tiyatro|Lale Devri'nde geçen, güzel bir kadın için rekabet eden iki erkeği anlatan heceyle yazılmış ilk başarılı oyundur.
+* Akından Akına|Şiir|1916'da yayımlanan, Birinci Dünya Savaşı'ndaki kahramanlıkları heceyle işleyen kitaptır.
+* Portreler|Biyografi|Mizah dergisi yöneticisi bir Beş Hececinin dönemin ünlülerini anlattığı kitaptır.
+@yahya|Yahya Kemal Beyatlı|1884-1958|Eski şiirin rüzgârı
+- “Ok” dışında bütün şiirlerini aruzla yazmıştır.
+- Türk edebiyatında neoklasik şiirin temsilcisidir; “Sessiz Gemi” şiiriyle tanınır.
+- İstanbul'u, Osmanlı tarihini ve “kökü mazide olan ati” düşüncesini işlemiştir.
+- Üsküp doğumludur; sağlığında kitap yayımlamamış, elçilik görevlerinde bulunmuştur.
+* Kendi Gök Kubbemiz|Şiir|“Süleymaniye'de Bayram Sabahı” ve “Sessiz Gemi” gibi şiirleri içeren kitaptır.
+* Eski Şiirin Rüzgârıyla|Şiir|Divan şiiri tarzındaki gazel ve şarkıları içeren kitaptır.
+* Aziz İstanbul|Deneme|Fethedilen bir kentin tarihini ve ruhunu anlatan düzyazılardan oluşur.
+* Eğil Dağlar|Makale|Millî Mücadele yıllarında gazetelerde çıkan yazılardan oluşur.
+@akif|Mehmet Akif Ersoy|1873-1936|İstiklal Marşı şairi
+- İstiklal Marşı'nın şairidir; ödülünü bir hayır kurumuna bağışlamıştır.
+- Asıl mesleği veterinerliktir; İslamcılık düşüncesinin edebiyattaki temsilcisidir.
+- Manzum öyküde ustadır; “Küfe” ve “Seyfi Baba” ile yoksulluğu anlatmıştır.
+- Sırat-ı Müstakim ve Sebilürreşad dergilerinde yazmış, Kurtuluş Savaşı'nda Kastamonu'da vaaz vermiştir.
+* Safahat|Şiir|Yedi kitaptan oluşan, aruzla yazılmış toplumcu ve gerçekçi şiirlerin tümünü içeren eserdir.
+* Süleymaniye Kürsüsünde|Şiir|Gezgin Abdürreşid İbrahim'in camide verdiği vaazı konuşturan manzum kitaptır.
+* Asım|Şiir|Çanakkale Şehitleri bölümünü içeren ve ideal gençliği simgeleyen karşılıklı konuşma biçimindeki kitaptır.|Hocazade, Köse İmam
+* Gölgeler|Şiir|Mısır yıllarının içe dönük ve dinî duygularını yansıtan, 1933'te basılan yedinci kitaptır.

@@ -1,0 +1,103 @@
+#G nazim|Nazım biçimleri ve türleri
+@kosma|Koşma|Âşık edebiyatı
+- Halk şiirinde 11'li hece ölçüsüyle, en az 3 en çok 5-6 dörtlükle söylenen ve en sık kullanılan biçimdir.
+- Konusuna göre güzelleme, koçaklama, taşlama ve ağıt adlarını alır.
+- Uyak düzeni genellikle abab / cccb / dddb biçimindedir; son dörtlükte ozanın mahlası geçer.
+@mani|Mâni|Anonim halk edebiyatı
+- 7'li hece ölçüsüyle ve aaxa uyak düzeniyle söylenen tek dörtlükten oluşur.
+- İlk iki dizesi hazırlık (doldurma) niteliğindedir; asıl duygu son iki dizede verilir.
+- Düz, kesik (cinaslı), yedekli ve deyiş gibi türleri vardır.
+@semai|Semai|Âşık edebiyatı
+- 8'li hece ölçüsüyle, kendine özgü bir ezgiyle söylenen ve sevgi, doğa konularını işleyen âşık şiiridir.
+- Karacaoğlan'ın “İncecikten bir kar yağar” şiiri gibi 8 heceli ve lirik âşık ürünlerinin adıdır.
+@varsagi|Varsağı|Âşık edebiyatı
+- Toroslardaki bir Türkmen boyunun özel ezgisiyle ve 8'li heceyle söylenir.
+- “Bre, hey, behey” gibi ünlemlerle yiğitçe bir havada söylenir.
+@turku|Türkü|Anonim halk edebiyatı
+- Bent ve kavuştak (nakarat) bölümlerinden oluşur, ezgiyle söylenir.
+- Yöre, konu ve ezgiye göre adlandırılır; kırık hava ve uzun hava diye ayrılır.
+@ilahi|İlahi|Tekke edebiyatı
+- Allah'ı övmek ve ona yakarmak için ezgiyle söylenen dinî şiirdir; en ünlü şairi Yunus Emre'dir.
+- Mevlevilerde ayin, Alevilerde deme adını alan tekke şiiri türüdür.
+@sathiye|Şathiye|Tekke edebiyatı
+- İnançlardan alaycı bir dille söz ediyormuş gibi görünen, yorum gerektiren tasavvufi şiirdir.
+- Kaygusuz Abdal'ın ustası olduğu, simgesel ve şaka yollu tekke şiiridir.
+@gazel|Gazel|Divan edebiyatı
+- Beyit sayısı 5-15 arasında değişen, aşk ve şarap konulu, aa / xa / xa uyaklı biçimdir.
+- İlk beytine matla, son beytine makta, en güzel beytine şah beyit denir.
+- Bütün beyitleri aynı güzellikte olanına yek-avaz, aynı konuyu işleyenine yek-ahenk denir.
+@kaside|Kaside|Divan edebiyatı
+- Din ve devlet büyüklerini övmek için yazılan, 33-99 beyitlik biçimdir.
+- Nesip, girizgâh, methiye, tegazzül, fahriye ve dua bölümlerinden oluşur.
+- Şairin adının geçtiği beytine taç beyit denir; en ünlü ustası Nef'i'dir.
+@mesneviT|Mesnevi|Divan edebiyatı
+- Her beyti kendi arasında uyaklı (aa / bb / cc) olan, beyit sınırlaması bulunmayan biçimdir.
+- Divan edebiyatında roman ve öykünün yerini tutan uzun anlatı biçimidir.
+- Beşinin bir araya gelmesiyle “hamse” oluşur.
+@rubai|Rubai|Divan edebiyatı
+- Kendine özgü 24 aruz kalıbıyla yazılan, aaxa uyaklı tek dörtlüktür.
+- İran edebiyatından geçmiştir; en ünlü ustası Ömer Hayyam'dır.
+@tuyug|Tuyuğ|Divan edebiyatı
+- Türklerin divan edebiyatına kattığı, aruzun yalnızca “fâilâtün fâilâtün fâilün” kalıbıyla yazılan tek dörtlüktür.
+- Mâninin divan edebiyatındaki karşılığı sayılır; Kadı Burhanettin ile Nesimi'nin ünlü olduğu türdür.
+@sarki|Şarkı|Divan edebiyatı
+- Türklerin divan edebiyatına kazandırdığı, bestelenmek için yazılan ve dörtlüklerden oluşan biçimdir.
+- Üçüncü dizesine “miyan”, yinelenen dizesine “nakarat” denir; en ünlü şairi Nedim'dir.
+@terkib|Terkibibent|Divan edebiyatı
+- 5-10 beyitlik bentlerden oluşur; her bendin sonundaki vasıta beyti değişir.
+- Bağdatlı Ruhi ile Ziya Paşa'nın toplumsal eleştirilerini yazdığı bentli biçimdir.
+@sone|Sone|Batı edebiyatı
+- İki dörtlük ve iki üçlükten, toplam 14 dizeden oluşan Batı kaynaklı biçimdir.
+- İtalyan kökenlidir; bizde ilk kez Servet-i Fünun şairleri kullanmıştır.
+@terzarima|Terzarima|Batı edebiyatı
+- Üçer dizelik bentlerden ve sonda tek bir dizeden oluşur; aba / bcb / cdc biçiminde uyaklanır.
+- Dante'nin İlahi Komedya'da kullandığı Batı kaynaklı biçimdir.
+#G nesir|Düzyazı ve tiyatro türleri
+@romanT|Roman|Olay yazısı
+- Olmuş ya da olabilecek olayları geniş zaman, mekân ve kişi kadrosuyla ayrıntılı anlatır.
+- Edebiyatımıza ilk olarak Yusuf Kâmil Paşa'nın Fénelon'dan çevirdiği “Telemak” ile girmiştir.
+@olay|Olay hikâyesi|Olay yazısı
+- Serim, düğüm ve çözüm bölümleri belirgindir; merak ögesi öne çıkar.
+- Kurucusu Maupassant'tır; bizdeki en önemli temsilcisi Ömer Seyfettin'dir.
+@durum|Durum hikâyesi|Olay yazısı
+- Yaşamın bir kesitini verir; belirgin bir sonuca bağlanması gerekmez.
+- Kurucusu Çehov'dur; bizde Sait Faik ve Memduh Şevket Esendal temsil eder.
+@denemeT|Deneme|Düşünce yazısı
+- Yazarın kendisiyle konuşur gibi, kanıtlama amacı gütmeden kişisel görüşlerini anlattığı yazıdır.
+- Kurucusu Montaigne'dir; Nurullah Ataç bu alanda adını duyurmuştur.
+@makaleT|Makale|Düşünce yazısı
+- Bir görüşü kanıtlamak amacıyla nesnel ve bilimsel bir dille yazılır.
+- İlk örneğini Şinasi, Tercüman-ı Ahval'in ön sözü olarak yazmıştır.
+@fikraT|Fıkra|Düşünce yazısı
+- Gazetenin belirli köşesinde güncel konuları kişisel görüşle, kısa ve kanıtlama kaygısı taşımadan işler.
+- Ahmet Rasim'in “Şehir Mektupları” türün ilk başarılı örneklerindendir.
+@sohbetT|Sohbet|Düşünce yazısı
+- Yazar, konusunu okurla karşılıklı konuşuyormuş gibi içten ve senli benli bir havada anlatır.
+- Söyleşi adıyla da bilinir; yazar sık sık soru sorar, cevabını yine kendisi verir.
+@aniT|Anı|Kişisel yaşam yazısı
+- Yaşanmış olayların üzerinden zaman geçtikten sonra kaleme alındığı yazıdır.
+- Yazarı, tanığı olduğu dönemi geçmişe dönerek anlatır; Halit Ziya'nın “Kırk Yıl”ı bu türdendir.
+@gunluk|Günlük|Kişisel yaşam yazısı
+- Olayların ve duyguların günü gününe, tarih atılarak yazıldığı türdür.
+- Divan edebiyatında “ruzname” denen türdür; Ataç ve Salâh Birsel örnekler vermiştir.
+@trajedi|Trajedi|Tiyatro
+- Konusunu tarihten ve mitolojiden alır, üç birlik kuralına uyar ve kişileri soyludur.
+- Seyircide korku ve acıma uyandırarak ruhu arındırmayı (katharsis) amaçlar.
+@komedi|Komedi|Tiyatro
+- Kişileri halktandır; kişilerin ve toplumun gülünç yönlerini göstererek düşündürmeyi amaçlar.
+- Töre, karakter ve entrika çeşitleri vardır; Molière en ünlü ustasıdır.
+@dram|Dram|Tiyatro
+- Acıklı ve gülünç olayları bir arada verir, üç birlik kuralına uymaz.
+- Kurallarını Victor Hugo “Cromwell” ön sözünde belirlemiştir.
+@karagoz|Karagöz|Geleneksel Türk tiyatrosu
+- Deriden kesilmiş tasvirlerin beyaz perdeye yansıtılmasına dayanan gölge oyunudur.
+- Mukaddime, muhavere, fasıl ve bitiş bölümlerinden oluşur; perdeyi hayalî oynatır.
+@ortaoyunu|Orta oyunu|Geleneksel Türk tiyatrosu
+- Palanga denen alanda, çevresi seyircilerle çevrili olarak oynanır.
+- Pişekâr ve Kavuklu başlıca kişileridir; dekoru yeni dünya ve dükkândan oluşur.
+@meddah|Meddah|Geleneksel Türk tiyatrosu
+- Tek kişinin taklitlerle öykü anlattığı gösteridir.
+- Aksesuarı mendil ve sopadır; anlatıcı yüksekçe bir yere oturur.
+@epik|Epik tiyatro|Tiyatro
+- Seyircinin olaya kapılmasını önleyip onu düşündürmeyi amaçlar; kurucusu Bertolt Brecht'tir.
+- Bizdeki ilk örneği Haldun Taner'in “Keşanlı Ali Destanı”dır.
